@@ -1,0 +1,4197 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<title>占星合語 Astro Merge - 星空二合遊戲</title>
+
+<!-- PWA 無網址列全螢幕 App 體驗設定 -->
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="占星合語" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="theme-color" content="#0b1026" />
+<link rel="apple-touch-icon" id="apple-icon-link" href="" />
+<link rel="manifest" id="manifest-link" href="" />
+
+<style>
+  :root {
+    --bg-deep: #0b1026;
+    --bg-mid: #1b1f47;
+    --cell-dark: #162044;
+    --cell-light: #2b3b74;
+    --cell-border: rgba(165, 195, 255, 0.25);
+    --gold: #ffd666;
+    --gold-soft: #ffe58f;
+    --text-main: #f4f6ff;
+    --panel-bg: rgba(18, 25, 56, 0.92);
+    --paper-bg: #f6eedc;
+    --paper-text: #2e251a;
+  }
+
+  * {
+    box-sizing: border-box;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html, body, button, .icon-btn, .nav-btn, .order-btn, .shop-buy-btn,
+  .btn-primary, .btn-ghost, .tut-skip, .close-btn, .claim-btn, .req-item, .tab-pill, .sell-btn, .bag-btn, .store-btn {
+    touch-action: manipulation;
+  }
+
+  img {
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+  }
+
+  body {
+    margin: 0;
+    padding: 0;
+    height: 100dvh;
+    font-family: "PingFang TC", "Microsoft JhengHei", system-ui, -apple-system, sans-serif;
+    color: var(--text-main);
+    background: radial-gradient(circle at 20% 15%, #2a245c 0%, transparent 45%),
+                radial-gradient(circle at 80% 30%, #1c3a6e 0%, transparent 45%),
+                linear-gradient(180deg, var(--bg-deep) 0%, var(--bg-mid) 55%, #0d132e 100%);
+    display: flex;
+    justify-content: center;
+    overflow: hidden;
+    overscroll-behavior-y: none;
+  }
+
+  .stars {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    background-image:
+      radial-gradient(1.5px 1.5px at 10% 20%, #fff, transparent),
+      radial-gradient(1px 1px at 25% 60%, #ffe58f, transparent),
+      radial-gradient(2px 2px at 40% 12%, #d6e4ff, transparent),
+      radial-gradient(1.5px 1.5px at 65% 35%, #fff, transparent),
+      radial-gradient(1px 1px at 80% 70%, #ffd666, transparent),
+      radial-gradient(2px 2px at 90% 18%, #b3d4ff, transparent),
+      radial-gradient(1px 1px at 15% 85%, #fff, transparent),
+      radial-gradient(1.5px 1.5px at 55% 82%, #e6f0ff, transparent);
+    background-size: 260px 260px;
+    opacity: 0.7;
+    animation: twinkle 6s ease-in-out infinite alternate;
+  }
+  @keyframes twinkle {
+    0% { opacity: 0.45; }
+    100% { opacity: 0.85; }
+  }
+
+  .app {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    max-width: 480px;
+    height: 100dvh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* 固定頂部狀態列 */
+  .top-bar {
+    position: relative;
+    flex-shrink: 0;
+    padding: calc(6px + env(safe-area-inset-top)) 8px 8px;
+    background: rgba(11, 16, 38, 0.9);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid rgba(255, 214, 102, 0.2);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 5px;
+    z-index: 20;
+  }
+  .exp-bar-track {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 3px;
+    background: rgba(255, 255, 255, 0.12);
+    overflow: hidden;
+  }
+  .exp-bar-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #faad14, #ffd666, #fffbe6);
+    box-shadow: 0 0 8px rgba(255, 214, 102, 0.85);
+    transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .level-badge {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #2d3875, #181f47);
+    border: 2px solid var(--gold);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 0 10px rgba(255, 214, 102, 0.35);
+    flex-shrink: 0;
+  }
+  .level-badge span:first-child { font-size: 8px; color: var(--gold-soft); line-height: 1; }
+  .level-badge span:last-child { font-size: 13px; font-weight: 800; line-height: 1.1; }
+
+  .resources {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    flex: 1;
+    justify-content: center;
+  }
+  .res-pill {
+    background: rgba(18, 25, 56, 0.92);
+    border: 1px solid rgba(255, 230, 143, 0.35);
+    border-radius: 20px;
+    padding: 3px 7px;
+    font-size: 11px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    white-space: nowrap;
+  }
+  .energy-timer {
+    font-size: 8.5px;
+    color: var(--gold-soft);
+    font-weight: 600;
+  }
+
+  .icon-btn {
+    position: relative;
+    width: 32px;
+    height: 32px;
+    border-radius: 9px;
+    background: rgba(30, 42, 86, 0.88);
+    border: 1px solid rgba(165, 195, 255, 0.35);
+    color: #fff;
+    font-size: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .icon-btn:active { transform: scale(0.92); }
+
+  .btn-ghost {
+    border: 1px solid rgba(255,214,102,0.5);
+    border-radius: 9px;
+    padding: 5px 7px;
+    font-size: 10.5px;
+    font-weight: 700;
+    background: rgba(255,214,102,0.12);
+    color: var(--gold-soft);
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  /* 宇宙碎片：右上貓頭圓形徽章 */
+  .cosmic-cat-badge {
+    position: relative;
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #3d2c7a, #171c42);
+    border: 2px solid #ffd666;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 0 10px rgba(179, 127, 235, 0.55);
+    cursor: pointer;
+    flex-shrink: 0;
+    margin-bottom: 2px;
+    padding: 0;
+  }
+  .cosmic-cat-badge:active { transform: scale(0.92); }
+  .cosmic-cat-badge.locked {
+    filter: grayscale(0.75);
+    opacity: 0.78;
+    border-color: rgba(165, 195, 255, 0.45);
+    box-shadow: none;
+  }
+  .cosmic-cat-badge .cat-ico { font-size: 19px; line-height: 1; transform: translateY(-2px); }
+  .cosmic-cat-pill {
+    position: absolute;
+    bottom: -5px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(10, 14, 34, 0.96);
+    border: 1px solid #ffd666;
+    color: #ffe58f;
+    font-size: 8px;
+    font-weight: 800;
+    padding: 1px 4px;
+    border-radius: 8px;
+    white-space: nowrap;
+    line-height: 1.1;
+  }
+  .cosmic-cat-badge.locked .cosmic-cat-pill {
+    border-color: rgba(165, 195, 255, 0.5);
+    color: #b8c4e8;
+  }
+
+  .cosmic-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    margin: 12px 0;
+  }
+  .cosmic-slot {
+    aspect-ratio: 1 / 1;
+    border-radius: 12px;
+    background: rgba(10, 14, 34, 0.85);
+    border: 1.5px dashed rgba(180, 140, 255, 0.45);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    font-weight: 800;
+    color: rgba(214, 228, 255, 0.45);
+    gap: 2px;
+  }
+  .cosmic-slot.got {
+    border-style: solid;
+    border-color: #ffd666;
+    background: linear-gradient(135deg, rgba(114, 46, 209, 0.55), rgba(255, 214, 102, 0.25));
+    color: #ffe58f;
+    box-shadow: 0 0 10px rgba(255, 214, 102, 0.35);
+  }
+  .cosmic-slot .slot-ico { font-size: 20px; }
+
+  /* 中間多分頁容器：支援上下高度自適應 */
+  .pages {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    overflow-x: hidden;
+    padding: 4px 2px 6px;
+    -webkit-overflow-scrolling: touch;
+  }
+  .page { display: none; flex-direction: column; gap: 6px; }
+  .page.active { display: flex; }
+
+  /* 棋盤頁填滿剩餘高度，上下彈性縮放 */
+  #page-board.active {
+    height: 100%;
+    justify-content: space-between;
+    gap: 4px;
+  }
+  #page-shop, #page-codex, #page-events {
+    padding: 4px 8px 12px;
+    gap: 8px;
+  }
+
+  /* 上方橫向滑動區（活動 + 訂單） */
+  .top-slider {
+    flex: 1 1 auto;
+    min-height: 148px;
+    max-height: 196px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    -webkit-overflow-scrolling: touch;
+    gap: 8px;
+    padding: 4px 6px 6px;
+    cursor: grab;
+  }
+  .top-slider:active { cursor: grabbing; }
+  .top-slider::-webkit-scrollbar { display: none; }
+
+  /* 活動快捷卡片 */
+  .event-banner-card {
+    flex: 0 0 auto;
+    width: 96px;
+    scroll-snap-align: start;
+    background: linear-gradient(180deg, rgba(64, 38, 102, 0.95), rgba(24, 28, 68, 0.95));
+    border: 1.5px solid rgba(255, 214, 102, 0.65);
+    border-radius: 12px;
+    padding: 6px 5px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    text-align: center;
+    color: #fffbe6;
+    box-shadow: 0 3px 8px rgba(0,0,0,0.35);
+    cursor: pointer;
+    position: relative;
+  }
+  .event-banner-card .ev-ico { font-size: 24px; line-height: 1; }
+  .event-banner-card .ev-title { font-size: 10.5px; font-weight: 800; color: var(--gold-soft); }
+  .event-banner-card .ev-sub {
+    font-size: 9px;
+    font-weight: 700;
+    background: rgba(11, 16, 38, 0.85);
+    border: 1px solid rgba(255,214,102,0.45);
+    border-radius: 8px;
+    padding: 1px 6px;
+    color: #d6e4ff;
+    white-space: nowrap;
+  }
+  .event-banner-card.has-reward::after {
+    content: '!';
+    position: absolute;
+    top: -3px;
+    right: -3px;
+    width: 15px;
+    height: 15px;
+    border-radius: 50%;
+    background: #ff4d4f;
+    color: #fff;
+    font-size: 9px;
+    font-weight: 900;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 1.5px solid #fff;
+  }
+
+  /* 星使訂單：無外框人物立繪 + 面前立體托盤 */
+  .order-card {
+    position: relative;
+    flex: 0 0 auto;
+    width: 134px;
+    scroll-snap-align: start;
+    background: transparent;
+    color: var(--paper-text);
+    border: none;
+    padding: 2px 2px 4px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 0;
+    box-shadow: none;
+  }
+  .order-card.cosmic-order .order-reqs {
+    border-color: #b37feb;
+    box-shadow: 0 5px 0 #4a237a, 0 8px 16px rgba(114, 46, 209, 0.55);
+  }
+  .order-header {
+    position: relative;
+    width: 100%;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    z-index: 1;
+    padding-bottom: 0;
+  }
+  .npc-wrap {
+    position: relative;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    width: 100%;
+  }
+  .npc-avatar {
+    width: 78px;
+    height: 82px;
+    border-radius: 16px 16px 0 0;
+    background: radial-gradient(circle at 50% 45%, rgba(255, 248, 225, 0.92), rgba(224, 205, 170, 0.85));
+    border: none;
+    overflow: hidden;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    flex-shrink: 0;
+    box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.28);
+    mask-image: linear-gradient(to bottom, #000 78%, transparent 100%);
+    -webkit-mask-image: linear-gradient(to bottom, #000 78%, transparent 100%);
+  }
+  .npc-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center top;
+    display: block;
+    mix-blend-mode: multiply;
+  }
+  .npc-meta {
+    position: absolute;
+    right: 0;
+    top: 4px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    align-items: flex-end;
+    z-index: 3;
+  }
+  .npc-role {
+    font-size: 9px;
+    font-weight: 800;
+    color: #fffbe6;
+    background: rgba(15, 22, 52, 0.82);
+    border: 1px solid rgba(255, 214, 102, 0.5);
+    padding: 1px 5px;
+    border-radius: 6px;
+    line-height: 1.2;
+    max-width: 62px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .diff-tag { padding: 1px 5px; border-radius: 6px; color: #fff; font-size: 8.5px; font-weight: 800; }
+  .diff-easy { background: #389e0d; }
+  .diff-mid { background: #d48806; }
+  .diff-hard { background: #cf1322; }
+  .diff-cosmic { background: #722ed1; }
+
+  /* 面前立體托盤 */
+  .order-reqs {
+    position: relative;
+    z-index: 2;
+    margin-top: -14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 56px;
+    width: 100%;
+    background: linear-gradient(180deg, #faf3e3 0%, #e8d8b7 78%, #d4be94 100%);
+    border: 1.5px solid #b59256;
+    border-radius: 10px 10px 12px 12px;
+    padding: 5px 6px 6px;
+    box-shadow: 0 4px 0 #8a6936, 0 7px 12px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.8);
+  }
+  .req-item {
+    position: relative;
+    width: 48px;
+    height: 48px;
+    background: radial-gradient(circle at 30% 25%, rgba(44, 58, 110, 0.96), rgba(16, 22, 50, 0.96));
+    border-radius: 10px;
+    border: 1.5px solid rgba(173, 198, 255, 0.85);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 3px;
+    cursor: pointer;
+    overflow: hidden;
+    box-shadow: 0 3px 6px rgba(0, 0, 0, 0.35);
+    transform: translateY(-2px);
+  }
+  .req-item:active { transform: scale(0.92); }
+  .req-item.ready { border-color: #52c41a; box-shadow: 0 0 10px rgba(82, 196, 26, 0.85); }
+  .req-item img { width: 100%; height: 100%; object-fit: contain; pointer-events: none; }
+  .req-item .check {
+    position: absolute;
+    bottom: -1px;
+    right: -1px;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: #52c41a;
+    color: #fff;
+    font-size: 9px;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    font-weight: 900;
+    pointer-events: none;
+  }
+  .req-item.ready .check { display: flex; }
+
+  .order-footer-bar {
+    position: relative;
+    z-index: 2;
+    margin-top: 6px;
+    width: 96%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 5px;
+    background: rgba(15, 22, 52, 0.85);
+    border: 1px solid rgba(255, 214, 102, 0.45);
+    border-radius: 999px;
+    padding: 2px 3px 2px 8px;
+  }
+  .order-reward-row {
+    font-size: 10px;
+    font-weight: 800;
+    color: #ffe58f;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    white-space: nowrap;
+  }
+  .order-btn {
+    border: none;
+    border-radius: 999px;
+    padding: 3px 9px;
+    font-size: 9.5px;
+    font-weight: 800;
+    cursor: pointer;
+    background: #5b6482;
+    color: #dce3f5;
+    white-space: nowrap;
+  }
+  .order-btn.ready {
+    background: linear-gradient(135deg, #52c41a, #237804);
+    color: #fff;
+    box-shadow: 0 2px 8px rgba(82, 196, 26, 0.55);
+  }
+
+  /* 7x8 星空棋盤：極小邊距讓格子最大化 */
+  .board-wrap {
+    flex: 0 0 auto;
+    width: 100%;
+    min-height: 0;
+    padding: 2px;
+    border-radius: 10px;
+    background: rgba(12, 17, 40, 0.94);
+    border: 1.5px solid rgba(255, 214, 102, 0.55);
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.5);
+  }
+  .board {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 0;
+    border-radius: 7px;
+    overflow: hidden;
+    touch-action: none;
+  }
+  .cell {
+    position: relative;
+    aspect-ratio: 1 / 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 0.75px solid var(--cell-border);
+    box-shadow: inset 0 0 6px rgba(0, 0, 0, 0.3);
+    cursor: pointer;
+    overflow: hidden;
+    touch-action: none;
+  }
+  .cell.dark { background-color: var(--cell-dark); }
+  .cell.light { background-color: var(--cell-light); }
+  .cell.selected {
+    box-shadow: inset 0 0 0 2.5px var(--gold), 0 0 12px rgba(255, 214, 102, 0.7);
+    z-index: 3;
+  }
+  .cell.dragging { opacity: 0.35; }
+  .cell.drop-target { box-shadow: inset 0 0 0 2.5px #52c41a; z-index: 3; }
+
+  @keyframes mergeHintPulse {
+    0%, 100% { box-shadow: inset 0 0 0 2.5px #ffd666, inset 0 0 12px rgba(255, 214, 102, 0.45); }
+    50% { box-shadow: inset 0 0 0 3px #fffbe6, inset 0 0 18px rgba(255, 214, 102, 0.85); }
+  }
+  .cell.merge-hint {
+    animation: mergeHintPulse 0.85s ease-in-out infinite;
+    z-index: 4;
+  }
+
+  /* 星光氣泡視覺 */
+  @keyframes bubbleFloat {
+    0%, 100% { transform: translateY(0px) scale(0.95); }
+    50% { transform: translateY(-2.5px) scale(1); }
+  }
+  .bubble-shell {
+    position: relative;
+    width: 90%;
+    height: 90%;
+    border-radius: 50%;
+    background: radial-gradient(circle at 30% 25%, rgba(255,255,255,0.65) 0%, rgba(145,213,255,0.28) 45%, rgba(146,84,222,0.38) 100%);
+    border: 1.5px solid rgba(186, 231, 255, 0.9);
+    box-shadow: inset 0 0 10px rgba(255, 255, 255, 0.5), 0 0 10px rgba(105, 192, 255, 0.6);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 5px;
+    animation: bubbleFloat 1.8s ease-in-out infinite;
+    pointer-events: none;
+  }
+  .bubble-shell img { opacity: 0.9; }
+  .bubble-timer {
+    position: absolute;
+    bottom: 1px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(114, 46, 209, 0.92);
+    color: #fffbe6;
+    font-size: 8px;
+    font-weight: 800;
+    padding: 0 4px;
+    border-radius: 6px;
+    border: 1px solid rgba(255,255,255,0.5);
+    pointer-events: none;
+    white-space: nowrap;
+  }
+
+  @keyframes sourcePing {
+    0%, 100% { box-shadow: inset 0 0 0 3px #40a9ff, 0 0 14px rgba(64, 169, 255, 0.95); }
+    50% { box-shadow: inset 0 0 0 4px #fff, 0 0 24px rgba(105, 192, 255, 1); }
+  }
+  .source-highlight { animation: sourcePing 0.7s ease-in-out 3; z-index: 6; }
+
+  @keyframes genBump {
+    0% { transform: scale(1); }
+    35% { transform: scale(0.84); }
+    70% { transform: scale(1.09); }
+    100% { transform: scale(1); }
+  }
+  .gen-bump .item-visual { animation: genBump 0.28s ease-out; }
+
+  @keyframes popIn {
+    0% { transform: scale(0.3); opacity: 0.4; }
+    65% { transform: scale(1.16); opacity: 1; }
+    100% { transform: scale(1); opacity: 1; }
+  }
+  .pop-in .item-visual { animation: popIn 0.3s cubic-bezier(0.22, 1, 0.36, 1); }
+
+  .item-visual {
+    width: 90%;
+    height: 90%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+  }
+  .item-visual img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.45));
+    pointer-events: none;
+  }
+
+  .gen-badge {
+    position: absolute;
+    bottom: 2px;
+    right: 2px;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #ffe58f, #fa8c16);
+    color: #1f1400;
+    font-size: 8.5px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 900;
+    pointer-events: none;
+  }
+  .tool-badge {
+    position: absolute;
+    bottom: 2px;
+    right: 2px;
+    padding: 0 3px;
+    border-radius: 4px;
+    background: rgba(255, 77, 79, 0.92);
+    color: #fff;
+    font-size: 8px;
+    font-weight: 800;
+    pointer-events: none;
+  }
+  .tool-badge.up { background: rgba(82, 196, 26, 0.92); }
+  .lvl-badge {
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    background: rgba(10, 14, 34, 0.78);
+    color: var(--gold-soft);
+    font-size: 8.5px;
+    font-weight: 700;
+    padding: 0 3px;
+    border-radius: 4px;
+    pointer-events: none;
+  }
+  .sub-dot {
+    position: absolute;
+    top: 2px;
+    right: 2px;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #69c0ff;
+    border: 1px solid #fff;
+    pointer-events: none;
+  }
+
+  .drag-ghost, .fly-item {
+    position: fixed;
+    pointer-events: none;
+    z-index: 980;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.6));
+  }
+  .drag-ghost img, .fly-item img { width: 100%; height: 100%; object-fit: contain; display: block; }
+
+  .fx-particle {
+    position: fixed;
+    pointer-events: none;
+    z-index: 1100;
+    font-weight: 900;
+    line-height: 1;
+    will-change: transform, opacity;
+  }
+  .float-text {
+    position: fixed;
+    pointer-events: none;
+    z-index: 1150;
+    font-size: 13px;
+    font-weight: 900;
+    white-space: nowrap;
+    text-shadow: 0 2px 6px rgba(0, 0, 0, 0.85), 0 0 2px #000;
+    will-change: transform, opacity;
+  }
+
+  /* 底部宣紙風資訊欄 */
+  .info-bar {
+    flex-shrink: 0;
+    background: var(--paper-bg);
+    color: var(--paper-text);
+    border: 2px solid #c9a96e;
+    border-radius: 11px;
+    padding: 5px 7px;
+    margin: 0 2px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 50px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+  }
+  .info-icon {
+    width: 34px;
+    height: 34px;
+    border-radius: 8px;
+    background: #1b244a;
+    padding: 3px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+  .info-icon img { width: 100%; height: 100%; object-fit: contain; }
+  .info-text { flex: 1; min-width: 0; }
+  .info-title { font-size: 12px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .info-desc { font-size: 10px; color: #5c4b34; margin-top: 1px; line-height: 1.2; }
+  .info-actions {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    flex-shrink: 0;
+  }
+  .store-btn {
+    border: none;
+    border-radius: 8px;
+    padding: 5px 6px;
+    font-size: 10px;
+    font-weight: 800;
+    background: linear-gradient(135deg, #40a9ff, #1d39c4);
+    color: #fff;
+    cursor: pointer;
+    display: none;
+  }
+  .store-btn.show { display: block; }
+  .sell-btn {
+    border: none;
+    border-radius: 8px;
+    padding: 5px 6px;
+    font-size: 10px;
+    font-weight: 800;
+    background: linear-gradient(135deg, #ff7875, #cf1322);
+    color: #fff;
+    cursor: pointer;
+    display: none;
+  }
+  .sell-btn.show { display: block; }
+  .bag-btn {
+    border: 1.5px solid #8c6b32;
+    border-radius: 8px;
+    padding: 4px 6px;
+    background: linear-gradient(180deg, #273366, #161e42);
+    color: var(--gold-soft);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-size: 9px;
+    font-weight: 800;
+    line-height: 1.1;
+    cursor: pointer;
+    min-width: 38px;
+  }
+  .bag-btn:active { transform: scale(0.93); }
+  .bag-btn .bag-ico { font-size: 15px; }
+
+  /* 倉庫彈窗網格 */
+  .storage-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    margin: 10px 0;
+  }
+  .storage-slot {
+    position: relative;
+    aspect-ratio: 1 / 1;
+    border-radius: 12px;
+    background: rgba(10, 14, 34, 0.88);
+    border: 1.5px solid rgba(165, 195, 255, 0.35);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 5px;
+    cursor: pointer;
+  }
+  .storage-slot.empty {
+    border-style: dashed;
+    color: rgba(214, 228, 255, 0.35);
+    font-size: 11px;
+    cursor: default;
+  }
+  .storage-slot.locked {
+    background: rgba(10, 14, 34, 0.55);
+    border: 1.5px dashed rgba(255, 214, 102, 0.45);
+    color: #ffe58f;
+    font-size: 10px;
+    font-weight: 800;
+    gap: 2px;
+  }
+  .storage-slot img { width: 82%; height: 82%; object-fit: contain; }
+
+  /* 底部四分頁導覽列 */
+  .bottom-nav {
+    flex-shrink: 0;
+    padding: 4px 8px calc(6px + env(safe-area-inset-bottom));
+    background: rgba(11, 16, 38, 0.96);
+    border-top: 1.5px solid rgba(255, 214, 102, 0.35);
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+    z-index: 20;
+  }
+  .nav-btn {
+    position: relative;
+    border: 1px solid transparent;
+    border-radius: 11px;
+    background: transparent;
+    color: #b8c4e8;
+    padding: 5px 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    font-size: 10px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .nav-btn .ico { font-size: 17px; line-height: 1; }
+  .nav-btn.active {
+    background: rgba(255, 214, 102, 0.16);
+    border-color: rgba(255, 214, 102, 0.55);
+    color: var(--gold-soft);
+  }
+  .notify-dot {
+    position: absolute;
+    top: 2px;
+    right: 18%;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: #ff4d4f;
+    color: #fff;
+    font-size: 9px;
+    font-weight: 900;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    border: 1.5px solid #fff;
+  }
+  .notify-dot.show { display: flex; }
+
+  /* 商店、圖鑑、活動共用卡片 */
+  .panel-card {
+    background: var(--panel-bg);
+    border: 1.5px solid rgba(255, 214, 102, 0.35);
+    border-radius: 14px;
+    padding: 12px;
+  }
+  .section-title {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 13.5px;
+    font-weight: 800;
+    color: var(--gold-soft);
+    margin-bottom: 8px;
+  }
+  .shop-grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+  .shop-grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .shop-card {
+    background: rgba(11, 16, 38, 0.9);
+    border: 1px solid rgba(255, 214, 102, 0.35);
+    border-radius: 12px;
+    padding: 8px 6px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 4px;
+  }
+  .shop-card.special {
+    border-color: #ff9c6e;
+    background: linear-gradient(180deg, rgba(48, 28, 76, 0.94), rgba(14, 19, 44, 0.96));
+  }
+  .shop-card.gem-card {
+    border-color: #69c0ff;
+    background: linear-gradient(180deg, rgba(20, 48, 92, 0.94), rgba(14, 19, 44, 0.96));
+  }
+  .shop-card.sold { opacity: 0.45; }
+  .shop-pic { width: 46px; height: 46px; display: flex; align-items: center; justify-content: center; font-size: 28px; }
+  .shop-name {
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 1.25;
+    min-height: 28px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+  .shop-buy-btn {
+    width: 100%;
+    border: none;
+    border-radius: 8px;
+    padding: 6px 0;
+    font-size: 11px;
+    font-weight: 800;
+    background: linear-gradient(135deg, #ffd666, #fa8c16);
+    color: #2b1d00;
+    cursor: pointer;
+  }
+  .shop-buy-btn.gem-btn {
+    background: linear-gradient(135deg, #69c0ff, #1d39c4);
+    color: #fff;
+  }
+  .shop-buy-btn:disabled { background: #3d4466; color: #9aa2c7; cursor: not-allowed; }
+
+  /* 圖鑑 */
+  .codex-tabs { display: flex; gap: 6px; }
+  .tab-pill {
+    flex: 1;
+    border: 1px solid rgba(165, 195, 255, 0.35);
+    border-radius: 10px;
+    padding: 7px;
+    background: rgba(18, 25, 56, 0.85);
+    color: #d6e4ff;
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  .tab-pill.active { background: var(--gold); color: #2b1d00; border-color: var(--gold); }
+  .card-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 6px; }
+  .codex-card {
+    background: rgba(11, 16, 38, 0.85);
+    border: 1px solid rgba(165, 195, 255, 0.3);
+    border-radius: 10px;
+    padding: 6px 3px;
+    text-align: center;
+    font-size: 10px;
+  }
+  .codex-card.locked { opacity: 0.35; filter: grayscale(1); }
+  .codex-card .mini-pic { width: 40px; height: 40px; margin: 0 auto 3px; }
+  .claim-btn {
+    margin-top: 4px;
+    width: 100%;
+    border: none;
+    border-radius: 6px;
+    padding: 3px 0;
+    font-size: 9.5px;
+    font-weight: 800;
+    background: var(--gold);
+    color: #2b1d00;
+    cursor: pointer;
+  }
+
+  .btn-primary {
+    border: none;
+    border-radius: 10px;
+    padding: 8px 14px;
+    font-weight: 800;
+    font-size: 12.5px;
+    background: linear-gradient(135deg, #ffd666, #fa8c16);
+    color: #2b1d00;
+    cursor: pointer;
+  }
+  .btn-primary:disabled { background: #3d4466; color: #9aa2c7; cursor: not-allowed; }
+
+  .event-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    background: rgba(11, 16, 38, 0.82);
+    border: 1px solid rgba(165, 195, 255, 0.25);
+    border-radius: 10px;
+    padding: 9px 10px;
+    margin-top: 6px;
+    font-size: 12px;
+  }
+
+  .toast {
+    position: fixed;
+    top: calc(68px + env(safe-area-inset-top));
+    left: 50%;
+    transform: translateX(-50%) translateY(-10px);
+    background: rgba(22, 30, 66, 0.96);
+    color: var(--gold-soft);
+    border: 1.5px solid var(--gold);
+    border-radius: 20px;
+    padding: 8px 16px;
+    font-size: 12.5px;
+    font-weight: 700;
+    z-index: 1200;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s, transform 0.2s;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.5);
+    white-space: nowrap;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  .modal-mask {
+    position: fixed;
+    inset: 0;
+    background: rgba(5, 8, 22, 0.78);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+    padding: 14px;
+  }
+  .modal-mask.show { display: flex; }
+  .modal {
+    width: 100%;
+    max-width: 420px;
+    max-height: 82vh;
+    overflow-y: auto;
+    background: #161e42;
+    border: 2px solid var(--gold);
+    border-radius: 16px;
+    padding: 14px;
+    color: #fff;
+  }
+  .modal-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+    font-size: 15.5px;
+    font-weight: 800;
+    color: var(--gold-soft);
+  }
+  .close-btn {
+    background: rgba(255,255,255,0.12);
+    border: none;
+    color: #fff;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    cursor: pointer;
+    font-size: 16px;
+  }
+
+  .source-box {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    background: rgba(11, 16, 38, 0.85);
+    border: 1px solid rgba(165, 195, 255, 0.35);
+    border-radius: 12px;
+    padding: 12px;
+    margin: 10px 0;
+  }
+  .source-node { display: flex; flex-direction: column; align-items: center; gap: 5px; font-size: 12px; font-weight: 700; }
+  .source-pic { width: 54px; height: 54px; border-radius: 12px; background: #1b244a; border: 2px solid var(--gold); padding: 4px; }
+  .source-pic.gen { border-color: #40a9ff; box-shadow: 0 0 12px rgba(64, 169, 255, 0.45); }
+  .source-arrow { font-size: 20px; color: var(--gold-soft); font-weight: 900; }
+
+  .tut-spotlight {
+    position: fixed;
+    pointer-events: none;
+    z-index: 900;
+    border-radius: 12px;
+    border: 3px solid var(--gold);
+    box-shadow: 0 0 0 9999px rgba(5, 8, 22, 0.72), 0 0 22px rgba(255, 214, 102, 0.95);
+    display: none;
+    transition: left 0.2s ease, top 0.2s ease, width 0.2s ease, height 0.2s ease;
+    animation: tutSpotPulse 1.1s ease-in-out infinite;
+  }
+  .tut-spotlight.show { display: block; }
+  @keyframes tutSpotPulse { 0%, 100% { border-color: var(--gold); } 50% { border-color: #fff; } }
+
+  .tut-card {
+    position: fixed;
+    left: 12px;
+    right: 12px;
+    max-width: 456px;
+    margin: 0 auto;
+    background: linear-gradient(135deg, #27326e, #151c40);
+    border: 2px solid var(--gold);
+    border-radius: 14px;
+    padding: 10px 12px;
+    z-index: 950;
+    display: none;
+    flex-direction: column;
+    gap: 6px;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.65);
+  }
+  .tut-card.show { display: flex; }
+  .tut-card-top { display: flex; justify-content: space-between; align-items: center; }
+  .tut-step-tag { font-size: 10.5px; font-weight: 800; color: #2b1d00; background: var(--gold); padding: 2px 8px; border-radius: 8px; }
+  .tut-skip { background: rgba(255, 255, 255, 0.14); border: 1px solid rgba(255, 255, 255, 0.3); color: #e6f0ff; border-radius: 8px; padding: 3px 9px; font-size: 11px; cursor: pointer; }
+  .tut-text { font-size: 13px; line-height: 1.45; color: #fffbe6; font-weight: 600; }
+
+  .tut-finger {
+    position: fixed;
+    font-size: 30px;
+    z-index: 920;
+    pointer-events: none;
+    display: none;
+    transform: translateX(-50%);
+    filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.65));
+    animation: fingerBob 0.85s ease-in-out infinite;
+  }
+  .tut-finger.show { display: block; }
+  @keyframes fingerBob { 0%, 100% { transform: translate(-50%, 0); } 50% { transform: translate(-50%, -8px); } }
+
+  /* 針對特別矮的螢幕自動壓縮上下留白 */
+  @media (max-height: 700px) {
+    .top-bar { padding: calc(4px + env(safe-area-inset-top)) 6px 6px; }
+    .top-slider { min-height: 82px; padding: 2px 6px; }
+    .info-bar { min-height: 44px; padding: 4px 6px; }
+  }
+
+  /* === 電腦版寬螢幕自適應版面 (Desktop >= 900px) === */
+  @media (min-width: 900px) {
+    body {
+      align-items: center;
+      padding: 12px 0;
+    }
+    .app {
+      max-width: 1180px;
+      width: 96vw;
+      height: 96dvh;
+      border-radius: 20px;
+      border: 1.5px solid rgba(255, 214, 102, 0.38);
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.65);
+      overflow: hidden;
+      background: rgba(11, 16, 38, 0.42);
+      backdrop-filter: blur(10px);
+    }
+    .top-bar {
+      padding: 10px 20px 12px;
+      gap: 12px;
+    }
+    .level-badge { width: 42px; height: 42px; }
+    .level-badge span:last-child { font-size: 15px; }
+    .resources { gap: 10px; justify-content: flex-start; padding-left: 8px; }
+    .res-pill { padding: 5px 12px; font-size: 13px; gap: 4px; }
+    .energy-timer { font-size: 10.5px; }
+    .cosmic-cat-badge { width: 44px; height: 44px; }
+    .cosmic-cat-badge .cat-ico { font-size: 22px; }
+    .icon-btn { width: 38px; height: 38px; font-size: 16px; }
+
+    .pages {
+      padding: 12px 18px;
+    }
+
+    /* 電腦版：棋盤上方橫排緊湊 NPC 托盤，下方大棋盤 + 宣紙資訊欄 */
+    #page-board.active {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      gap: 6px;
+      height: 100%;
+    }
+    #page-board .top-slider {
+      flex: 0 0 auto;
+      width: 100%;
+      max-width: 560px;
+      min-height: 0;
+      max-height: none;
+      flex-direction: row;
+      align-items: flex-end;
+      justify-content: center;
+      overflow-x: auto;
+      overflow-y: hidden;
+      gap: 18px;
+      padding: 6px 12px 10px;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(255, 214, 102, 0.65) rgba(255, 255, 255, 0.08);
+    }
+    #page-board .top-slider::-webkit-scrollbar {
+      display: block;
+      height: 7px;
+    }
+    #page-board .top-slider::-webkit-scrollbar-track {
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 999px;
+    }
+    #page-board .top-slider::-webkit-scrollbar-thumb {
+      background: rgba(255, 214, 102, 0.65);
+      border-radius: 999px;
+    }
+    #page-board .top-slider::-webkit-scrollbar-thumb:hover {
+      background: rgba(255, 214, 102, 0.9);
+    }
+    #page-board .order-card {
+      width: 148px;
+      padding: 0 2px 2px;
+    }
+    #page-board .npc-avatar {
+      width: 68px;
+      height: 70px;
+      border-radius: 14px 14px 0 0;
+    }
+    #page-board .npc-meta { top: 4px; right: 0; gap: 2px; }
+    #page-board .npc-role { font-size: 9.5px; max-width: 74px; padding: 1px 5px; }
+    #page-board .diff-tag { font-size: 8.5px; padding: 1px 5px; }
+    #page-board .order-reqs {
+      margin-top: -12px;
+      gap: 6px;
+      min-height: 48px;
+      padding: 4px 6px 5px;
+      border-radius: 10px 10px 12px 12px;
+    }
+    #page-board .req-item { width: 42px; height: 42px; border-radius: 9px; padding: 2px; }
+    #page-board .req-item .check { width: 14px; height: 14px; font-size: 9px; }
+    #page-board .order-footer-bar { padding: 2px 3px 2px 8px; margin-top: 5px; }
+    #page-board .order-reward-row { font-size: 10px; }
+    #page-board .order-btn { padding: 3px 9px; font-size: 9.5px; }
+
+    #page-board .event-banner-card {
+      width: 92px;
+      height: 104px;
+      flex-direction: column;
+      justify-content: space-between;
+      text-align: center;
+      padding: 8px 6px;
+    }
+    #page-board .event-banner-card .ev-ico { font-size: 24px; }
+    #page-board .event-banner-card .ev-title { font-size: 10.5px; }
+    #page-board .event-banner-card .ev-sub { font-size: 9px; padding: 1px 6px; }
+
+    #page-board .board-wrap {
+      width: 100%;
+      max-width: min(560px, calc((96dvh - 300px) * 7 / 8));
+      padding: 5px;
+      border-radius: 14px;
+      margin: 0 auto;
+    }
+    #page-board .info-bar {
+      width: 100%;
+      max-width: 660px;
+      margin: auto auto 0;
+      padding: 7px 12px;
+      min-height: 54px;
+    }
+    .info-icon { width: 44px; height: 44px; }
+    .info-title { font-size: 14px; }
+    .info-desc { font-size: 11.5px; }
+
+    /* 商店、圖鑑、活動頁寬螢幕排版 */
+    #page-shop, #page-codex, #page-events {
+      padding: 8px 18px 20px;
+      gap: 12px;
+    }
+    .card-grid {
+      grid-template-columns: repeat(6, 1fr);
+      gap: 10px;
+    }
+    .codex-card { padding: 10px 6px; font-size: 11.5px; }
+    .codex-card .mini-pic { width: 52px; height: 52px; }
+    .shop-grid-3 {
+      grid-template-columns: repeat(6, 1fr);
+      gap: 10px;
+    }
+
+    .bottom-nav {
+      padding: 6px 24px 8px;
+      gap: 16px;
+    }
+    .nav-btn {
+      flex-direction: row;
+      justify-content: center;
+      gap: 8px;
+      padding: 8px 0;
+      font-size: 13px;
+    }
+    .nav-btn .ico { font-size: 19px; }
+    .notify-dot { top: 4px; right: 28%; }
+  }
+
+  .codex-card { cursor: pointer; transition: transform 0.15s, border-color 0.15s; }
+  .codex-card:not(.locked):hover { border-color: var(--gold); transform: translateY(-2px); }
+  .codex-detail-pic {
+    width: 140px;
+    height: 140px;
+    margin: 0 auto 12px;
+    border-radius: 16px;
+    background: radial-gradient(circle at 30% 25%, rgba(255,214,102,0.18), rgba(11,16,38,0.92));
+    border: 2px solid var(--gold);
+    padding: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.45);
+  }
+  .codex-detail-pic img { width: 100%; height: 100%; object-fit: contain; }
+  .codex-lore-box {
+    background: rgba(11, 16, 38, 0.85);
+    border: 1px solid rgba(165, 195, 255, 0.3);
+    border-radius: 12px;
+    padding: 12px 14px;
+    font-size: 13px;
+    line-height: 1.65;
+    color: #eef2ff;
+    margin-bottom: 10px;
+  }
+  .codex-lore-box.en {
+    font-size: 12px;
+    color: #c6d4ff;
+    line-height: 1.55;
+  }
+  .codex-lore-tag {
+    display: inline-block;
+    font-size: 10px;
+    font-weight: 800;
+    color: #2b1d00;
+    background: var(--gold);
+    padding: 1px 7px;
+    border-radius: 6px;
+    margin-bottom: 6px;
+  }
+
+  /* === 升級特效與光環 === */
+  .lvlup-flash {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 1250;
+    background: radial-gradient(circle at 50% 42%, rgba(255, 238, 170, 0.52) 0%, rgba(255, 214, 102, 0.18) 38%, transparent 72%);
+    animation: lvlFlashFade 0.85s ease-out forwards;
+  }
+  @keyframes lvlFlashFade {
+    0% { opacity: 0; transform: scale(0.7); }
+    25% { opacity: 1; transform: scale(1.05); }
+    100% { opacity: 0; transform: scale(1.25); }
+  }
+  .lvlup-ring {
+    position: fixed;
+    left: 50%;
+    top: 42%;
+    width: 90px;
+    height: 90px;
+    border-radius: 50%;
+    border: 4px solid #ffd666;
+    box-shadow: 0 0 28px #ffd666, inset 0 0 18px #fffbe6;
+    pointer-events: none;
+    z-index: 1255;
+    transform: translate(-50%, -50%) scale(0.4);
+    animation: lvlRingExpand 0.78s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  }
+  @keyframes lvlRingExpand {
+    0% { opacity: 0.95; transform: translate(-50%, -50%) scale(0.4); }
+    100% { opacity: 0; transform: translate(-50%, -50%) scale(4.2); border-width: 1px; }
+  }
+  .lvlup-modal-box {
+    text-align: center;
+    padding: 6px 0 2px;
+  }
+  .lvlup-crest {
+    width: 82px;
+    height: 82px;
+    margin: 0 auto 10px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #ffe58f, #d48806 68%, #613400);
+    border: 3px solid #fffbe6;
+    box-shadow: 0 0 26px rgba(255, 214, 102, 0.75);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    color: #2b1d00;
+    animation: popIn 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .lvlup-crest span:first-child { font-size: 11px; font-weight: 900; line-height: 1; }
+  .lvlup-crest span:last-child { font-size: 28px; font-weight: 900; line-height: 1.05; }
+  .lvlup-rewards {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin: 12px 0;
+  }
+  .lvlup-reward-pill {
+    background: rgba(11, 16, 38, 0.88);
+    border: 1.5px solid rgba(255, 214, 102, 0.6);
+    border-radius: 12px;
+    padding: 8px 12px;
+    font-size: 13px;
+    font-weight: 800;
+    color: #ffe58f;
+    min-width: 86px;
+  }
+  .lvlup-milestone {
+    background: linear-gradient(135deg, rgba(114, 46, 209, 0.45), rgba(255, 214, 102, 0.2));
+    border: 1px solid #ffd666;
+    border-radius: 10px;
+    padding: 8px 10px;
+    font-size: 12px;
+    color: #fffbe6;
+    margin-bottom: 12px;
+    line-height: 1.45;
+  }
+
+  /* 可交付時直接覆蓋在訂單托盤上的醒目「交付」大按鈕 */
+  .order-reqs.is-ready {
+    border-color: #52c41a;
+    box-shadow: 0 4px 0 #237804, 0 0 18px rgba(82, 196, 26, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+  }
+  .deliver-overlay-btn {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 5;
+    border: 1.5px solid #fffbe6;
+    border-radius: 999px;
+    padding: 4px 12px;
+    background: linear-gradient(135deg, rgba(82, 196, 26, 0.86), rgba(35, 120, 4, 0.9));
+    color: #fff;
+    font-size: 11.5px;
+    font-weight: 900;
+    letter-spacing: 0.5px;
+    white-space: nowrap;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.42), 0 0 12px rgba(82, 196, 26, 0.72);
+    backdrop-filter: blur(2px);
+    animation: deliverPulse 1.15s ease-in-out infinite;
+  }
+  .deliver-overlay-btn:active { transform: translate(-50%, -50%) scale(0.94); }
+  .deliver-overlay-btn:active { transform: scale(0.95); }
+  @keyframes deliverPulse {
+    0%, 100% { transform: translate(-50%, -50%) scale(1); filter: brightness(1); }
+    50% { transform: translate(-50%, -50%) scale(1.05); filter: brightness(1.12); }
+  }
+
+  /* 底部五分頁導覽列 */
+  .bottom-nav {
+    grid-template-columns: repeat(5, 1fr) !important;
+    gap: 4px !important;
+  }
+  .notify-dot { right: 12%; }
+
+  /* 頁尾版權列 */
+  .copyright-footer {
+    flex-shrink: 0;
+    background: rgba(7, 10, 24, 0.98);
+    border-top: 1px solid rgba(255, 214, 102, 0.18);
+    padding: 4px 10px calc(5px + env(safe-area-inset-bottom));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    font-size: 10px;
+    color: rgba(214, 228, 255, 0.82);
+    z-index: 20;
+  }
+  .copyright-footer img {
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    object-fit: contain;
+    flex-shrink: 0;
+  }
+  .copyright-footer a {
+    color: #ffe58f;
+    text-decoration: none;
+    font-weight: 700;
+  }
+  .copyright-footer a:hover { text-decoration: underline; }
+  /* 讓底部導覽列在版權列上方，減少重複 safe-area 空白 */
+  .bottom-nav { padding-bottom: 4px !important; }
+</style>
+</head>
+<body>
+<div class="stars"></div>
+
+<div class="app">
+  <!-- 固定頂部狀態列 -->
+  <div class="top-bar">
+    <div class="level-badge" id="ui-level-badge" title="經驗值 0/50"><span>LV</span><span id="ui-level">1</span></div>
+    <div class="resources">
+      <div class="res-pill" title="少於 100 時每 1 分鐘回復 1 點體力">
+        ⚡<span id="ui-energy">60</span><span class="energy-timer" id="ui-energy-timer"></span>
+      </div>
+      <div class="res-pill">🪙<span id="ui-gold">150</span></div>
+      <div class="res-pill">💎<span id="ui-gems">30</span></div>
+    </div>
+    <button class="cosmic-cat-badge locked" id="btn-cosmic-cat" title="宇宙獎賞（12 塊碎片）">
+      <span class="cat-ico">🐱</span>
+      <span class="cosmic-cat-pill" id="ui-cosmic-pill">Lv.5</span>
+    </button>
+    <button class="icon-btn" id="btn-settings" title="設定">⚙️</button>
+    <div class="exp-bar-track"><div class="exp-bar-fill" id="ui-exp-fill"></div></div>
+  </div>
+
+  <!-- 中間多分頁內容區 -->
+  <div class="pages" id="pages">
+    <!-- 分頁 1：棋盤頁 -->
+    <div class="page active" id="page-board">
+      <!-- 上方可左右滑動的「活動 + 訂單」整合區 -->
+      <div class="top-slider" id="top-slider"></div>
+
+      <div class="board-wrap">
+        <div class="board" id="board"></div>
+      </div>
+
+      <div class="info-bar">
+        <div class="info-icon" id="info-icon">✨</div>
+        <div class="info-text">
+          <div class="info-title" id="info-title">歡迎來到占星合語 Astro Merge</div>
+          <div class="info-desc" id="info-desc">拖曳相同物件合成；高階合成有機會掉出星光氣泡！</div>
+        </div>
+        <div class="info-actions">
+          <button class="store-btn" id="btn-store">存入</button>
+          <button class="sell-btn" id="btn-sell">出售</button>
+          <button class="bag-btn" id="btn-bag" title="星穹倉庫">
+            <span class="bag-ico">🎒</span>
+            <span id="ui-bag-count">0/4</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 分頁 2：商店頁 -->
+    <div class="page" id="page-shop"></div>
+
+    <!-- 分頁 3：圖鑑頁 -->
+    <div class="page" id="page-codex">
+      <div class="codex-tabs">
+        <button class="tab-pill active" id="codex-tab-main">主線圖鑑 (36)</button>
+        <button class="tab-pill" id="codex-tab-sub">副線圖鑑 (23)</button>
+      </div>
+      <div id="codex-content"></div>
+    </div>
+
+    <!-- 分頁 4：獎賞頁 -->
+    <div class="page" id="page-rewards"></div>
+
+    <!-- 分頁 5：活動頁 -->
+    <div class="page" id="page-events"></div>
+  </div>
+
+  <!-- 底部五分頁導覽列 -->
+  <nav class="bottom-nav">
+    <button class="nav-btn active" id="nav-board" onclick="switchTab('board')">
+      <span class="ico">🕹️</span><span>棋盤</span>
+    </button>
+    <button class="nav-btn" id="nav-shop" onclick="switchTab('shop')">
+      <span class="ico">🛒</span><span>商店</span>
+    </button>
+    <button class="nav-btn" id="nav-codex" onclick="switchTab('codex')">
+      <span class="ico">📖</span><span>圖鑑</span>
+      <span class="notify-dot" id="dot-codex">!</span>
+    </button>
+    <button class="nav-btn" id="nav-rewards" onclick="switchTab('rewards')">
+      <span class="ico">🎁</span><span>獎賞</span>
+      <span class="notify-dot" id="dot-rewards">!</span>
+    </button>
+    <button class="nav-btn" id="nav-events" onclick="switchTab('events')">
+      <span class="ico">🎪</span><span>活動</span>
+      <span class="notify-dot" id="dot-events">!</span>
+    </button>
+  </nav>
+
+  <!-- 最底部版權列 -->
+  <footer class="copyright-footer">
+    <img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEkAAABQCAYAAABVqliPAAAWQElEQVR42u1cd3Bd1Zn/feec+6q6LWyMQcayMG4UlxAgjixaZpMAYRMpJAwEU7NhwmaBhcxsNs9iy2wCS0LIJmAgsBtCBmmBJdTY2JIMwYALYCRXSe5yUbHaa/fec779476nYku2mmUyw53x2Jbevfed3/l9/fsOcIovBogZFIlAcASCOfUnAhHx/k8A6FR+RxpvQBABVaNYAEA1akx5OcxQ7q2ogMyvK6Ylc07jZXWVPNT7/ipAYgZVVkKUohRUVqmP+X1FqVzbUZdNSmc5RoYckGVJYs2wg4q6gXjnF2+s7xzo2VWRYtU8p4bLyqD/KkGKRCCWoFiUlNe46Z+98egMf3YOZmvQQmiaDxIzGTiTYfJY6wxm4yNiAIBhYiKZJKG6BInDRHoXw9QJ0IYgzIaFN9c3HA3YkmU1mgj8mQeJIxCVc0Dp3a369ewMK1tfZrS5lpmKiVAYDlpgdmEnonAcB0w+CJUJYWVACB8YDNYJaKcLxu2GJA2fLwDLH4JhQizm2ESoFYQVIPmnL31v69q+zERppRlLsGisxSoNzjvPFs5hyKUAf8tviQIpgKQrkEw6cO1OV/mzkTN5EeWdsZgyJ55PwaypsPw5RMICwDBuku1EK2Ltjeg4tIHb9q/hzpZPGdolK5gt/RbBUoxEkgHwBmbxe9b6+S/fWt+cBovKKo2nCj8DIHEFJKXAqfld4XxB8j4QfzMUkL540sB22AghjWN3COXLElNmfhtnnPtdhPNmDmMTDI40vYd9tb9D864VDCFZqZAxRsugn8iyBOIJcwiEp12TfKxk6e6DaYU/Wp1Fo2UPloGoHKZq+Yypyid+CvAtAb+Q3TEDZnaJhCAi4SSOYGLBlSi6+J8Rzp3Z8wBmAxABbAASIBLer4zr/Tz9RUn2/Ltl90psX/sgYu31sAK5MMY1YDZKCRUOCMQS5jDAD7290/pVeflmuyoCVVIOd6TrlCO9saICcu5cmPIa8DvPFt2hlHghEBCLE0kWSdtoIiISQgJM2ulG4aL7Mav4IfiCE8FGe7vTAwqDhAQRwbW7ATYQ0gciAQL1Asee9IRzZmDyjOsQ79iJzuZPoHwZBLAwBpy0jRaCMsNBedVZmfprN3w9b+tl97btTPlboqZm+OI3IiZVRYpVSXmN+9qvCybnZPp+G/DLb8QSBq5rXCJSvY9maDeOWV9+CFPOvT61SPQsOkUZgATaD3yAnRt/iVjHTpBQyJm8CIWL7oc/fDrA3I9VzLqHWVvX3I+9dc+mwHd7CQrWoYBUWjMbzf/65Vt2RADwSMRv2CBVVRWrkpIa9+3lRYuDAXrOb9FZnVHtAiSJep9HJOAkOzB7ySOYcu53wMYFCdnvlcwGRAKte6vxyZs3wbALKQMAANfuREbeLMy/uhL+0KT0Q/uBy6n3bK76BzRtfR5WcEIPUCmwDBGQnSFFd9ysPOI4N157+85D6U0e6prFsBlUUuOueqrwxkCAVgE4qyOqXSJS/QASCk7iCM6e//d9AFJH7QmDiGB0EjvWPgiAYflzQcICCQv+8OnoatuMnRsfBYjARzvYKVFkNphV/BByp1wKN9nZT3cRQQAQR7pcN+inKyf6rL+sfGL6vJLyGrcqUqzGHKSqKg/9quUzfpQZUv/juqySNhvRI169DHLtTuROuQTTF93viYaQAyh9BkCIttcj3rkLwgqDjZOy2AxjbCgrE+0HP/RAJnmsNU8xi4TC7JJfQPmzUs/oLyCCSHVGtSsEFQaDqnrVE4WXDAcoMSwRe7Lo3sxM9YtY3GhjenbqmMUTKRRdUt5H9wwu1aydY1nSVxsYnQJ0kE+QABsXwawCTLvwbjh254CbIohUPKE1GHnBoHgrDVRFxYmNlxg6QIW3ZWeIh6Nx7RqG6Ctefc20a3diUuHVyMo/r5+CPfaz3u2hnOnwBSaCtd3vs0JYMG4M4bxzIKSVUvoDg01CAmwwdfZNCOcUwbjx/vqr53Mkbcdow5TpD8jXVz4xfV5ZGfSJgBInMvMlJTXu6uWFXwkF5PJY3GhtIAcCKK1nhLAwdfZNQ3B0CcwaypeFaRf+EE6yHUYnvcURwUm0Q/oyMe3Cu4f4LIa0Qjj9nG/BdaLH2xxp20ZLQTl+v3z17SfPnlRaBhOJDI6FOF4MVlYGvfLpouk+n/ij1oA2oMEAIhLQbgwZE2Yh67T5xziAA98jwWwwdc73MHvJI7ACeWBtg42LzAlzcOFXn0PmxLme10onID15Lkf+2V+F8mX1s3IDMSqW1G7QLwqkVC+AQcvmlBIPQlUaPA4rFfl1h4kK9r8bDMiLolGtSQy+ahISdrwNBed/H+dcUu45jGKIvmrKD3LtbsQ6GiGkDxl5M1MMMScGqN+jNNa99DV0t22GVKEe32xg3rOTk6msIx36Z5ffvuPHqXhPD41JlaWirKxS66n7I1lhdVF3TLvHA6gv4ln5540gOEqLXgay8s9DRt65IwaISCJjwiwYbZ/QDSSQ6urWbiggHlj99IxiKqscUD+JgfQQlVXqd54uOj/oFz/uimot6MQAMTOECiCYVXCs4zcknDwTz2x6wo/hANTDSAChrLN7Y8ITvFYbCAaDgOVVzxQESks9A31ckEpLPS1pMz+mFClthuiZs4GQflj+3FHF29QTz9GI7gcAX3AiKBUWDYHEIp40bnaGOsdo331EMKgsFYOCVBUpVkQwq5+a8c2ssFwcjWlNNJQgmDxFJhSE9I9/8vwoDStUMJVZGPLWyO64Nkri/nefmjkFpZX9rF0/kKpRY6oixQpEy1wXTENeasoupFMfp7oCw3q4KpFcl01GUGY6ZO4nAi+bU0rHgFQVKVbl5TB85v5rM0NibjypDWg4qRSCMTa0E03DdirQ6QmOh6iT+inF7rhmQbi15vfnnk5llTrNJtGXRan3/MiY4bCo108ybgLJ2KFedp2iK9ndNBJJJa1ZZ4RkhnH0rQCwJFX6EmnHsbwcpuqZogssS1wajRsMj0VeVG6Mg+iR7R5AfApASlnD7iPbIYQa9ncgIpGwDVjz0tqK2b6S8hrd89R0sZAN3xAOCAJYj4TqRBLtB9el9kWMt6z1ZCC627ZAyMBI9KNI2mxCQTm9pdsuBsBcUSoEACopr9FPPLHAAtO1CduAaPgrZDaQVggdB9fBjrf2pGXHDSLj+VbtBz5Aomt/ysqO4P3ERiliw1QGANX5h0lUVEAA4HNk9/mWRUVJm3m4ybie4Fb6kYgeQPPON/p88fESNa9l4MD2/x3V5hBIJG1DMHxlbcVsX0lJjSvy84sJAJj0ZSG/wIhErS+bVAB7657xwgKicWFTOnzpaq1Dy+6VXoA78mWIpMPs84mCg93JuQAgmptrvFUwLdaGhx9PHOV1SyuErpY67Kt7JpUQ0+MhawCAhg9/BqMToNHqQ2YdDAgIQ18E4KVD1j+xwCLieY7LIBplLc4YWP4sNK7/T0TbtoGEGs2uDuF9Xv58/5Y/oGX3n6F82aN/X1oACIt6XIAodU1l4AzH5TGIKDwrZ9wEalfdBdfu7MkbnSyAOg5twPb3fpoSs9G/h0DkaAYxZvWAZEgXhPxSGS/ZTGOhI6QvA12tddi04nZoN+6J3hgyKg1Qd9s2bPrzrQCbgYsFI3PchesRZuq7T83M9ISX5JlKUa9wj9EirEAu2vbV4OM3b4SdaPUYZdxROZrpVIrHoPX46PXr4SSPjNQvGlTctGEwKC+p9Gkek8CTxUkwRB5QeWhveg8bXrkO7Qc+9OpvqSTbcJWzl1TzUin7Nz+Hj177DpxkeyoDOXYsJYCMAQQhSJomerEJcc7JVKzKn41452589Pr12LH2QSSjhzCEPN4xIQeRRFfzJnzy1lJsWXMfQICU/pNiGJjBShFAJkd5P6DQybXQGlIFwWyw++P/wsH6lzF5xnWYNv9uWP7s/smggcw7Ebpa6rBz46No3VsN40Zh+XP7ZDFPim/KRCDBHEo5FKzGwq6dSJcAgBXMg5vswq6PfoV41x6ky0HHv4/QvOst7N/yHIS0+pj5k+uoEgGahUqBRA6NU3bDq6Ior+5PQy7HQ6ggLH/OiJJqo0lPCbCTsm4cHe+IfdhMSCnucczfkTEACYqqlJS14fPraFEjVzO7rmhPi9tBw3yK++6Pz7xxTbsALAQA5pjyUXMapL2Ow6Dxz5SdKM7sUdzD0V9j4CexkgQGtXbZnYc9ULTZlbA5KQiCT2Vyut9eejGgkD5oJwon2Z4SAzn6KH8IKlNJAhHvvubOAzEFAM059QcmdhbtsSwqMk6qu+qUihYBBBysfxn7ap+Fk2gDs4YVyEUydhBSBSFV+KQpciZmpQgMqgMAlW4SWP0UPrEsKko4xpw6seOUz8T4dMUd6GrZhMIvPIDsSYu8ABmM7pZaNG54BF0ttbD8OSfP4jFA4A8BQFTnH053C9fQMKqeJ0cHecn8T1feAdfuwMXXvwOjHXy68g6sf+Ub2FJ9D5xkBxZe+womFV4LJ9k+/PBmaKkSGY1rQ4reBwC1pNqrt0nm1dG4NnQy3jpEJU0kcXDHS+hqqcWl330fm/58Cw7seAnTLrgLRjto2vocmne9hda9qzH3iscR79yJ7rYtJ2yxGSaBTMBHIpE021rC9dsZIEHlMMygVXvqt2rNtQGfIAbGvVadToju2fQkzrnkQRzYVoE9nz6D2Usewcwv/RtmFf8cZ867A1YgD03bXsCBbS9gxkX/BO3Ex1aFMhu/JSAEvVlWBl1dVSy9ult1sSwvhwHhRZ9FGP+CPgMk4CSOQDvdyJw4F/u3/AFWIAvKl9nzKcufBaOT8AUmYP+W5xHOmwl/eDLMAB23I3civQKlY0wlADQ317DyQPJEjix+vjuuf0Lj6ZSkgyQCnGQ7hAqAjYtk7CAsfzYa1z0MMKDdGPbW/g7Klwk2Bnb8cE9iz+3sAik5FvpUB3xCxJN60xV7Gz5gr9VcCwAoL4epqIAsuamh3nV5RTgoiMHu+MmaxwLly4DRNkgoKF8WQBJ2ogV1VT/E1nceSKWBJZhdKF82iBRcuyvVfTsmhoN9FhEJepLKYaqXFUtggCKkkuaRVDFUjKdGAthrviKFeNceTJp+NZx4K5QVhhXIgxXI65kWcBJHMKnwaiSiTUh2N0GkZuRGeRlLCdkZ080g+zkGaMmyGt0PpLIyaI5AFN/SuDqa0H8JB6UAQ4+fxHnhx5Rzv436tQ9i2vy7kXP6RYh17oFxk2DjgLWNeNce5E65BAUX3IXGdQ+lxjFGfxlmEwoKAvNjJUt3t1dHimV6+rIfWyrneNpPMP/EjLO/lC47nTnvVgDA1jUPYNF1r2P6gnvgC00ECQVf6DRMX3APFlzzEho+/A+07lk1VmUk4/cJ0dWtD0E4jzH3smjAXGR61Gn1UzNezAqrv+3sdvVQOm+HK15sHCy87lVkTpjT22Xbo8A7sfHVUigrjKKLI/CHJ0O7cUgVhJNoQ+P6h3G48XVYgdwxMcTM7GZnKNXere+4/LYdTx7dqnwMSByBwDLw6qdnnWUptxZAyHUHb3IfU5B6LJ3Xnty47iEcangFQvqhfJlw7U5E2xvARsPyZ49JSMIMHQ4KGY2ZtTX7dnxpTp8h60FBAnpnat9+asb3czPVb9u7XFeMqVtwHJD6AAUAxk0i2lGPvZ8+jX2b/9ubfWMeK4BYSRghyE2yXnD5zQ117M3N9KPngBaMyqCrIsXqitvqH+/o1H/KzlDK8Pi6BF4uSUMoPzInzEH2pAUQwjemlWAidjNCUiZsfd/lNzfUcQXk0QABwKDsqEaNiUQgbFhL43F3XdAvpieSPMSW5dFbunQI2bpnNdoPrUfrntXQbhyuE4XsqdaO3LoYZjc3U1ntXe4fr7i94ddVkWJFZQNPUx5Xz6SV+KrfFp0fCOFdzRR2XeaB5tzGStzSgW7H4Y+wpeZesHGRlX8+AhlT4DoxtB/4AF0ttVBWCBByRCVzw+xmhaSKJc06qy1efPE9+5IAeLADF46rZ8pSYlfydzWfrHy8sDQckq+xhNAaZvRADc6g1r3V2LTiNhQuegBnzru1n75i46BpWwV2rC3vHVsdBlCG2Q0HpYonucHAvuaSe/fFuROCygen5QkXWlJe41ZVFasrv9/wVjRuvm1JYiUhmMc4U8DenFiyuwm1q+7C3Mt/g7POux2U1k/G7RmqOWPWDZh35ROeyA0ToIygVI5rdnXG+aqSpbsPVlRA0glO0BkSG0pKUkDdWf9izMY3paSkz0eCzdilBdMzuQ3rH0b+tKuQP+2qHlCIZGokw+c1hRmNCWeWYOrs78FNdgxpZMwwu1lhqWzHbIslk5d9/Qc7Goc6/j5kkUkDdcVt2/8vYfNVBBwKh6UcG6vnHZ5gjIOOg+sxdc7SnvaavoWBpq0vYM+m5d6EJRucPrMU0godt4HVOyMAbm6mUgmb17S1u8VfuWPPzuGcDzAsvVJS4k1AX37bjjUdcXOp4/D7uZlKeRs1CvFLiYwdOwwiQjCrINViQ6meS8KB7ZWoXfUDbFnzj9i18VGABALhKfAF8wec4PYkmLWSRJkhoaJxs/xAo7ry2h/tPDTcAxSGrXzTE9BfvbO+oalRFUfj+hG/j0TAT8Iwu8wjt8u9NTY6qnoCuHYX0qR17M7eFMsA/eLMMGDozAwphURbd9QsXXzz9jvLyjfbkUjvyTxDvUbkRZeVQUciEGXlm20A91Y/OeMt5aeHczLVedG4dxzH0SdODCWf5A/mg1kjGT0IZWV4xSXhtfidMesG2PFmOIl2TF9wD8AGdqwFTrwV6eOEGDBg5oBfSCkJSZtfjkf5vitT+qe0DIZGcMzZaOMx4goIKoN+JlIQKJzmv5sI94YC4rRYwsBxjSavhnbUlN+xflK6IXXTitsQzJqGoi/+BEY7ENIaJJNJ2Lnxl6j/4N/Z8k8wzJoCfhKWItg2f2yYH1x8846X+4ZZI13kaH0dptRc/dLy3YkvL93+c5eT50cT+l8Y3JSVIWUw4B1QwswuGHpwcfQSb9MX3of9m3+PrpZa7zwA4/ZxAZLpsXjuat2id3/8uPYFsikjBBkOCqE1Poon9S21f8n8wuKbd7ycPmGQTuX5SUc/qypSLNMHpbz15NS8sBUsBXAjMy4OB6VwNSNpM1wDw8Y2C7/xGrImziFjNAkhkf573+Y/YMfacsy74jc8seCKtGJKg0sdB96Rje/dCzfZgoTj7yLoFUz87KrG+jfSpwaOxeFSJwOktCRQ9bJesABgzbPnnCeBv3GZv8KMC/yWyFXSxcKyakBOHfA5bXveRMP7DyJzQhHyC5bAH5wAJ9GK9qb3sHv7ysNgfscXyH7DdeIri29p2NubwRi7Y8pOGkhHg3X0iX0bK2bkx2JyruMkLph/zYuzw7nnng0Sk4lUjiARANinjWGpfEk71hxr3PirIwe2PNfk2keiRKadjb02L2/uqwtv2NDSN8ZMGZQxBWd8K0YRiKpIsTreURd79lQE+cjOnK6DDZO4sym/ZfsbWczsIxlOGeH+B5dWVECe6JmfeSYdj2GVlRD5dcW0ZNkyAEsMER3XLFeUQqK0FPl1Xt/CyTpP8jMD0nFit0HOQKG/TvH5/Pr8+vwayfX/mRKtezBkMM4AAAAASUVORK5CYII=" alt="陳糖工作室 Logo" />
+    <span>創作及版權歸 陳糖工作室 @療癒圖書館 所有 <a href="https://www.chantongcandy.com" target="_blank" rel="noopener">www.chantongcandy.com</a></span>
+  </footer>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<div class="modal-mask" id="modal-mask">
+  <div class="modal">
+    <div class="modal-head">
+      <span id="modal-title">視窗</span>
+      <button class="close-btn" id="modal-close">×</button>
+    </div>
+    <div id="modal-body"></div>
+  </div>
+</div>
+
+<div class="tut-spotlight" id="tut-spotlight"></div>
+<div class="tut-card" id="tut-card">
+  <div class="tut-card-top">
+    <span class="tut-step-tag" id="tut-step-tag">新手教學 1/11</span>
+    <button class="tut-skip" id="tut-skip">略過</button>
+  </div>
+  <div class="tut-text" id="tut-text"></div>
+</div>
+<div class="tut-finger" id="tut-finger">👆</div>
+
+<script>
+// === 可選：若想把特定小圖轉成 Base64 內嵌，可貼在這裡 ===
+const BASE64_ASSETS = {
+  // 範例：planet_01: 'data:image/webp;base64,...'
+};
+
+// === 1. PWA 動態 Manifest 與圖示 ===
+(function setupPWA() {
+  try {
+    const iconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192">
+      <rect width="192" height="192" rx="40" fill="#131b40"/>
+      <circle cx="96" cy="96" r="68" fill="none" stroke="#ffd666" stroke-width="8"/>
+      <text x="96" y="122" text-anchor="middle" font-size="88">🪐</text>
+    </svg>`;
+    const iconUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(iconSvg);
+    document.getElementById('apple-icon-link').href = iconUrl;
+
+    const manifest = {
+      name: '占星合語 Astro Merge - 星空二合遊戲',
+      short_name: '占星合語',
+      start_url: location.href,
+      display: 'standalone',
+      orientation: 'portrait',
+      background_color: '#0b1026',
+      theme_color: '#0b1026',
+      icons: [{ src: iconUrl, sizes: '192x192', type: 'image/svg+xml', purpose: 'any maskable' }]
+    };
+    const blob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+    document.getElementById('manifest-link').href = URL.createObjectURL(blob);
+  } catch (e) {}
+})();
+
+let deferredPrompt = null;
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  deferredPrompt = e;
+});
+
+// === 1.5 Web Audio 合成音效引擎 ===
+const SFX = (() => {
+  let ctx = null;
+  function getCtx() {
+    if (typeof state !== 'undefined' && state.muted) return null;
+    try {
+      if (!ctx) {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return null;
+        ctx = new AudioCtx();
+      }
+      if (ctx.state === 'suspended') ctx.resume();
+      return ctx;
+    } catch (e) { return null; }
+  }
+
+  function playTone(freq, type, duration, vol = 0.14, delay = 0, freqEnd = null) {
+    const c = getCtx();
+    if (!c) return;
+    const now = c.currentTime + delay;
+    const osc = c.createOscillator();
+    const gain = c.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, now);
+    if (freqEnd) osc.frequency.exponentialRampToValueAtTime(freqEnd, now + duration);
+    gain.gain.setValueAtTime(0.0001, now);
+    gain.gain.linearRampToValueAtTime(vol, now + 0.012);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+    osc.connect(gain);
+    gain.connect(c.destination);
+    osc.start(now);
+    osc.stop(now + duration + 0.02);
+  }
+
+  const MERGE_SCALE = [523.25, 587.33, 659.25, 783.99, 880.00, 1046.50, 1174.66, 1318.51, 1567.98, 1760.00, 2093.00, 2349.32];
+
+  return {
+    tap() { playTone(540, 'sine', 0.055, 0.08, 0, 360); },
+    spawn() { playTone(340, 'sine', 0.095, 0.13, 0, 720); },
+    bubble() {
+      playTone(680, 'sine', 0.14, 0.12, 0, 1120);
+      playTone(1046.5, 'sine', 0.18, 0.09, 0.06, 1480);
+    },
+    merge(lvl = 2) {
+      const idx = Math.max(0, Math.min(MERGE_SCALE.length - 1, lvl - 2));
+      const base = MERGE_SCALE[idx];
+      playTone(base, 'triangle', 0.22, 0.16, 0);
+      playTone(base * 1.5, 'sine', 0.28, 0.1, 0.045);
+      if (lvl >= 5) playTone(base * 2, 'sine', 0.32, 0.08, 0.09);
+    },
+    coin() {
+      playTone(987.77, 'sine', 0.12, 0.12, 0);
+      playTone(1318.51, 'sine', 0.22, 0.13, 0.07);
+    },
+    order() {
+      [523.25, 659.25, 783.99, 1046.50].forEach((f, i) => playTone(f, 'triangle', 0.22, 0.13, i * 0.065));
+    },
+    levelUp() {
+      [523.25, 659.25, 783.99, 1046.50, 1318.51].forEach((f, i) => playTone(f, 'sine', 0.3, 0.14, i * 0.07));
+    },
+    tool() {
+      playTone(620, 'triangle', 0.14, 0.13, 0, 1180);
+      playTone(930, 'sine', 0.18, 0.1, 0.06, 1520);
+    },
+    error() { playTone(190, 'triangle', 0.12, 0.11, 0, 130); }
+  };
+})();
+
+// === 1.6 星光粒子與飄字特效 ===
+function getCellCenter(idx) {
+  const cell = document.querySelector(`.cell[data-index="${idx}"]`);
+  if (!cell) return null;
+  const r = cell.getBoundingClientRect();
+  return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+}
+
+function spawnParticles(idx, lvl = 2) {
+  const pos = getCellCenter(idx);
+  if (!pos) return;
+  const count = lvl >= 6 ? 14 : 9;
+  const glyphs = ['✦', '✨', '★', '·'];
+  const colors = lvl >= 6
+    ? ['#fffbe6', '#ffd666', '#91d5ff', '#d3adf7']
+    : ['#fffbe6', '#ffd666', '#ffe58f', '#bae7ff'];
+
+  for (let i = 0; i < count; i++) {
+    const p = document.createElement('div');
+    p.className = 'fx-particle';
+    p.textContent = glyphs[i % glyphs.length];
+    p.style.left = `${pos.x}px`;
+    p.style.top = `${pos.y}px`;
+    p.style.color = colors[i % colors.length];
+    p.style.fontSize = `${10 + Math.random() * 10}px`;
+    p.style.textShadow = `0 0 8px ${colors[i % colors.length]}`;
+    document.body.appendChild(p);
+
+    const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.45;
+    const dist = 26 + Math.random() * 32;
+    const dx = Math.cos(angle) * dist;
+    const dy = Math.sin(angle) * dist - 8;
+    const dur = 420 + Math.random() * 220;
+
+    if (p.animate) {
+      const anim = p.animate([
+        { transform: 'translate(-50%, -50%) scale(0.4) rotate(0deg)', opacity: 1 },
+        { transform: `translate(calc(-50% + ${dx * 0.65}px), calc(-50% + ${dy * 0.65}px)) scale(1.25) rotate(90deg)`, opacity: 0.95, offset: 0.55 },
+        { transform: `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px)) scale(0.2) rotate(180deg)`, opacity: 0 }
+      ], { duration: dur, easing: 'cubic-bezier(0.16, 1, 0.3, 1)' });
+      anim.onfinish = () => p.remove();
+    } else {
+      p.remove();
+    }
+  }
+}
+
+function spawnFloatText(target, text, color = '#ffe58f', offsetY = 0) {
+  let x = window.innerWidth / 2;
+  let y = window.innerHeight * 0.4;
+  if (typeof target === 'number') {
+    const pos = getCellCenter(target);
+    if (pos) { x = pos.x; y = pos.y; }
+  } else if (target && target.getBoundingClientRect) {
+    const r = target.getBoundingClientRect();
+    x = r.left + r.width / 2;
+    y = r.top + r.height / 2;
+  }
+
+  const el = document.createElement('div');
+  el.className = 'float-text';
+  el.textContent = text;
+  el.style.left = `${x}px`;
+  el.style.top = `${y + offsetY}px`;
+  el.style.color = color;
+  document.body.appendChild(el);
+
+  if (el.animate) {
+    const anim = el.animate([
+      { transform: 'translate(-50%, -50%) scale(0.75)', opacity: 0 },
+      { transform: 'translate(-50%, -85%) scale(1.12)', opacity: 1, offset: 0.2 },
+      { transform: 'translate(-50%, -185%) scale(1)', opacity: 0 }
+    ], { duration: 860, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' });
+    anim.onfinish = () => el.remove();
+  } else {
+    el.remove();
+  }
+}
+
+// === 2. 遊戲常數與資料設定 ===
+const COLS = 7;
+const ROWS = 8;
+const TOTAL = COLS * ROWS;
+const SAVE_KEY = 'star_merge_v4_full';
+const MAX_REGEN_ENERGY = 100;
+const REGEN_MS = 60 * 1000;
+const MAX_STORAGE_SLOTS = 12;
+const BUBBLE_DURATION_MS = 60 * 1000;
+
+const NPCS = [
+  { id: 'npc_01', name: 'CEO', file: 'npc_01.jpeg', sym: '👑', tier: 'boss' },
+  { id: 'npc_02', name: '事務長', file: 'npc_02.jpeg', sym: '📋', tier: 'easy' },
+  { id: 'npc_03', name: 'CIO', file: 'npc_03.jpg', sym: '💻', tier: 'mid' },
+  { id: 'npc_04', name: 'PR', file: 'npc_04.jpeg', sym: '🎨', tier: 'easy' },
+  { id: 'npc_05', name: 'Sales', file: 'npc_05.jpeg', sym: '🛡️', tier: 'mid' },
+  { id: 'npc_06', name: '業務拓展長', file: 'npc_06.jpeg', sym: '🌍', tier: 'hard' },
+  { id: 'npc_07', name: '核數教官', file: 'npc_07.jpeg', sym: '⚖️', tier: 'hard' },
+  { id: 'npc_08', name: '創新科技長', file: 'npc_08.jpg', sym: '⚡', tier: 'mid' },
+  { id: 'npc_09', name: '創意總監', file: 'npc_09.jpeg', sym: '🎭', tier: 'mid' },
+  { id: 'npc_10', name: '企業重組顧問', file: 'npc_10.jpeg', sym: '♟️', tier: 'boss' }
+];
+
+const SERIES = {
+  planet: {
+    label: '占星主線（星球）', isSub: false, maxLvl: 12, genId: 'gen_planet',
+    names: ['太陽','月亮','水星','金星','火星','木星','土星','天王星','海王星','冥王星','地球','南北交點'],
+    symbols: ['☉','☽','☿','♀','♂','♃','♄','♅','♆','♇','⊕','☊'],
+    colors: ['#ffb82e','#8ab4f8','#8d99ae','#d4a373','#d64933','#bc8a5f','#d4a03a','#38b6c9','#3a66c9','#8e5c7e','#5aa87b','#4c3a94']
+  },
+  zodiac: {
+    label: '星座主線', isSub: false, maxLvl: 12, genId: 'gen_zodiac',
+    names: ['白羊／牡羊座','金牛座','雙子座','巨蟹座','獅子座','處女座','天秤座','天蠍座','人馬／射手座','山羊／摩羯座','水瓶座','雙魚座'],
+    symbols: ['♈','♉','♊','♋','♌','♍','♎','♏','♐','♑','♒','♓'],
+    colors: ['#6b3fa0','#2e6b4f','#315b8c','#9e3b50','#c27824','#7a6b48','#4a5f9e','#6e2b64','#65418c','#2c6a73','#2a6fa1','#3a4a9c']
+  },
+  house: {
+    label: '宮位主線', isSub: false, maxLvl: 12, genId: 'gen_house',
+    names: ['第一宮','第二宮','第三宮','第四宮','第五宮','第六宮','第七宮','第八宮','第九宮','第十宮','第十一宮','第十二宮'],
+    symbols: ['1','2','3','4','5','6','7','8','9','10','11','12'],
+    colors: ['#d97b66','#5aa87b','#4f94c4','#c96f8b','#e0a83a','#7c9e5e','#6b7ed4','#8f4f85','#7a5ec7','#46969e','#3a86b5','#5e52a8']
+  },
+  planet_person: {
+    label: '小行星及虛點（占星副線）', isSub: true, maxLvl: 8, genId: 'gen_planet',
+    names: ['凱龍星','莉莉絲','福點','宿命點','灶神星','智神星','穀神星','婚神星'],
+    symbols: ['⚷','⚸','⊗','Vx','⚶','⚴','⚳','⚵'],
+    colors: ['#6ec78c','#7b61b8','#ffd666','#4a5f9e','#e0663c','#38b6c9','#d4a03a','#5aa87b']
+  },
+  zodiac_spirit: {
+    label: '星座元素及形態（星座副線）', isSub: true, maxLvl: 7, genId: 'gen_zodiac',
+    names: ['火象星座','土象星座','風象星座','水象星座','開創星座','固定星座','變動星座'],
+    symbols: ['🔥','🌿','🌬️','💧','🔑','⚓','🦋'],
+    colors: ['#cf4520','#6b8e23','#5aa8c4','#2a6fa1','#7b5ea7','#c27824','#b37feb']
+  },
+  house_relic: {
+    label: '相位符號（宮位副線）', isSub: true, maxLvl: 8, genId: 'gen_house',
+    names: ['合相 0°','對分相 180°','四分相 90°','三分相 120°','六分相 60°','八分相 45°','補八分相 135°','梅花相 150°'],
+    symbols: ['☌','☍','□','△','⚹','∠','⚼','⚻'],
+    colors: ['#ffd666','#ff9c6e','#ff7875','#5cdbd3','#69c0ff','#95de64','#d3adf7','#b37feb']
+  }
+};
+
+const CODEX_LORE = {
+  "planet": [
+    {
+      "title": "太陽 - 阿波羅 (Sun - Apollo)",
+      "zh": "在占星學中，「太陽」（圖中以希臘太陽神阿波羅 Apollo 及其符號「☉」象徵）是星盤的核心，代表我們最真實的自我、核心性格與生命力。太陽星座揭示了一個人的內在驅動力、人生目標與展現光芒的方式，如同阿波羅的光輝照亮世界，引領我們追求自我實現、創造力與榮耀。",
+      "en": "In astrology, the Sun (symbolized here by Apollo, the Greek god of the sun, and the glyph \"☉\") is the core of the birth chart, representing our truest self, core identity, and vitality. It reveals our inner drive, life purpose, and how we shine. Like Apollo’s radiance illuminating the world, it guides us toward self-realization, creativity, and glory."
+    },
+    {
+      "title": "月亮 - 阿提密斯 (Moon - Artemis)",
+      "zh": "在占星學中，「月亮」（以希臘狩獵與月亮女神阿提密斯 Artemis 及其符號「☽」象徵）掌管著我們的潛意識、情緒與內在安全感。月亮星座揭示了人們在私下最真實的本能反應與情感需求，如同阿提密斯在黑夜中散發的柔和銀光，溫柔地照護著我們的直覺、記憶與靈魂深處的歸屬感。",
+      "en": "In astrology, the Moon (symbolized by Artemis, the Greek goddess of the moon and the hunt, and the glyph \"☽\") governs our subconscious, emotions, and inner security. It reveals our instinctive reactions and private emotional needs. Like Artemis’s gentle silver light piercing the night, it nurtures our intuition, memories, and deep sense of belonging."
+    },
+    {
+      "title": "水星 - 赫密士 (Mercury - Hermes)",
+      "zh": "在占星學中，「水星」（以希臘神使赫密士 Hermes 及其符號「☿」象徵）主導著思維模式、溝通表達與學習能力。水星星座展現了我們處理資訊、邏輯推理與連結外界的方式，如同長著雙翼、敏捷穿梭於神人之間的赫密士，賦予我們機智的反應、好奇心與傳遞思想的靈巧力量。",
+      "en": "In astrology, Mercury (symbolized by Hermes, the Greek messenger god, and the glyph \"☿\") rules our thought processes, communication, and learning styles. It shows how we process information, apply logic, and connect with others. Like the swift, winged Hermes traveling between realms, it gifts us with wit, curiosity, and the agility to share ideas."
+    },
+    {
+      "title": "金星 - 維納斯 (Venus - Aphrodite/Venus)",
+      "zh": "在占星學中，「金星」（以愛與美之神維納斯 Venus 及其符號「♀」象徵）代表著愛情觀、審美品味、價值觀與人際魅力。金星星座揭示了我們如何去愛、被愛以及吸引豐盛的事物，如同維納斯所散發的迷人光采，引領我們在生命中追尋和諧、藝術、愉悅與心靈的共鳴。",
+      "en": "In astrology, Venus (symbolized by the goddess of love and beauty, Venus, and the glyph \"♀\") represents love, aesthetics, values, and personal charm. It reveals how we give and receive affection and attract abundance. Like Venus’s captivating allure, it inspires us to seek harmony, art, pleasure, and heartfelt connection in life."
+    },
+    {
+      "title": "火星 - 阿瑞斯 (Mars - Ares)",
+      "zh": "在占星學中，「火星」（以希臘戰神阿瑞斯 Ares 及其符號「♂」象徵）是行動力、慾望、勇氣與競爭本能的泉源。火星星座展現了我們面對挑戰時的爆發力與捍衛自我的方式，如同英勇無畏的阿瑞斯，點燃我們內心的火焰，驅動我們突破障礙、開創未來並堅定地追求目標。",
+      "en": "In astrology, Mars (symbolized by Ares, the Greek god of war, and the glyph \"♂\") is the source of our action, desire, courage, and competitive drive. It shows how we assert ourselves and confront challenges. Like the fearless Ares, it ignites our inner fire, propelling us to break through obstacles, pioneer new paths, and boldly pursue our goals."
+    },
+    {
+      "title": "木星 - 宙斯 (Jupiter - Zeus)",
+      "zh": "在占星學中，「木星」（以希臘眾神之王宙斯 Zeus 及其符號「♃」象徵）代表著擴張、幸運、智慧與遠大的願景。木星星座揭示了我們生命中最容易獲得恩典與成長的領域，如同宙斯寬廣而威嚴的氣度，鼓勵我們保持樂觀與信念，不斷探索真理、開拓視野並迎向更宏大的機遇。",
+      "en": "In astrology, Jupiter (symbolized by Zeus, the king of the Greek gods, and the glyph \"♃\") signifies expansion, luck, wisdom, and grand vision. It highlights the areas of life where we naturally find growth and grace. Like Zeus’s vast and majestic presence, it encourages optimism and faith, urging us to seek truth, broaden our horizons, and embrace great opportunities."
+    },
+    {
+      "title": "土星 - 克洛諾斯 (Saturn - Cronus)",
+      "zh": "在占星學中，「土星」（以希臘時間之神克洛諾斯 Cronus 及其符號「♄」象徵）掌管著紀律、責任、限制與人生的考驗。土星星座指出了我們需要透過時間與努力去克服的課題，如同手持鐮刀、嚴謹公正的克洛諾斯，教導我們在壓力中建立穩固的根基，最終收穫無可取代的成就與成熟智慧。",
+      "en": "In astrology, Saturn (symbolized by Cronus, the Greek god of time, and the glyph \"♄\") governs discipline, responsibility, limits, and life’s tests. It points to the lessons we must master through patience and hard work. Like the stern yet just Cronus, it teaches us to build solid foundations under pressure, ultimately rewarding us with lasting mastery and mature wisdom."
+    },
+    {
+      "title": "天王星 - 烏拉諾斯 (Uranus - Uranus)",
+      "zh": "在占星學中，「天王星」（以希臘天空之神烏拉諾斯 Uranus 及其符號「♅」象徵）代表著革新、自由、突變與超越時代的靈感。天王星揭示了我們打破傳統框架、追求獨創性的潛能，如同劃破天際的閃電與廣袤蒼穹，喚醒我們內在的覺醒力量，勇於擁抱改變並開創嶄新的未來。",
+      "en": "In astrology, Uranus (symbolized by the Greek sky god Uranus and the glyph \"♅\") represents innovation, freedom, sudden change, and visionary inspiration. It reveals our potential to break free from tradition and embrace originality. Like a flash of lightning across the vast heavens, it awakens our revolutionary spirit, empowering us to pioneer a bold new future."
+    },
+    {
+      "title": "海王星 - 波賽頓 (Neptune - Poseidon)",
+      "zh": "在占星學中，「海王星」（以希臘海神波賽頓 Poseidon 及其符號「♆」象徵）主導著夢境、靈性、想像力與無條件的慈悲。海王星揭示了我們對理想境界的渴望以及與宇宙萬物合一的直覺，如同波賽頓掌管的深邃海洋，包覆著神秘與溫柔，引領我們跨越現實界線，在藝術與靈魂中找到救贖。",
+      "en": "In astrology, Neptune (symbolized by Poseidon, the Greek god of the sea, and the glyph \"♆\") governs dreams, spirituality, imagination, and universal compassion. It reflects our longing for the ideal and our intuitive connection to the cosmos. Like Poseidon’s vast and mysterious ocean, it invites us to transcend earthly boundaries, finding solace and inspiration in art and the soul."
+    },
+    {
+      "title": "冥王星 - 黑帝斯 (Pluto - Hades)",
+      "zh": "在占星學中，「冥王星」（以希臘冥王黑帝斯 Hades 及其符號「♇」象徵）代表著毀滅與重生、極致的權力與深層的蛻變。冥王星揭示了我們靈魂深處的執著與強大的再生力量，如同掌管地底寶藏的黑帝斯，引導我們勇敢直面陰影、放下過去的束縛，在徹底的淬鍊中如鳳凰般浴火重生。",
+      "en": "In astrology, Pluto (symbolized by Hades, the Greek god of the underworld, and the glyph \"♇\") represents death and rebirth, profound power, and deep transformation. It reveals our hidden desires and immense capacity for regeneration. Like Hades guarding the underworld’s treasures, it guides us to face our shadows, release the past, and rise transformed from the ashes."
+    },
+    {
+      "title": "地球 - 蓋亞 (Earth - Gaia)",
+      "zh": "在占星學中，「地球」（以希臘大地之母蓋亞 Gaia 及其符號「⊕」象徵）是我們在物質世界紮根的座標，代表著當下的生命體驗與靈魂落實的方向。位於太陽正對面的地球點，提醒我們如何將宇宙的靈感轉化為實際的貢獻，如同慈愛的蓋亞承載萬物，教導我們在現實中保持平衡、懷抱感恩並與自然共生。",
+      "en": "In astrology, Earth (symbolized by Gaia, the Greek mother goddess of the Earth, and the glyph \"⊕\") anchors our physical existence, representing our present reality and grounded purpose. Sitting directly opposite the Sun, it shows how we manifest cosmic inspiration into tangible service. Like the nurturing Gaia, it teaches us balance, gratitude, and harmony with the natural world."
+    },
+    {
+      "title": "南北交點 - 牛郎織女/羅睺計都 (Lunar Nodes - Cowherd & Weaver Girl / Rahu & Ketu)",
+      "zh": "在占星學中，「南北交點」（東方以牛郎織女的宿命相會及印度的羅睺、計都，並以符號「☊ / ☋」象徵）是串聯前世今生的業力軸線。南交點（計都）代表我們與生俱來的天賦與過去的慣性，北交點（羅睺）則是此生靈魂渴望進化與跨越的目標，如同跨越銀河的指引，引領我們完成命運的圓滿與昇華。",
+      "en": "In astrology, the Lunar Nodes (symbolized by the fateful bond of the Cowherd and Weaver Girl, the Vedic Rahu and Ketu, and the glyphs \"☊ / ☋\") form the karmic axis linking past and present. The South Node holds our innate talents and past habits, while the North Node illuminates the growth our soul seeks in this lifetime, guiding us across the cosmos toward destiny and fulfillment."
+    }
+  ],
+  "planet_person": [
+    {
+      "title": "凱龍星",
+      "zh": "在占星學中，「凱龍星」（以希臘神話中睿智的半人馬賢者奇倫 Chiron 及其符號「⚷」象徵）被稱為「受傷的治療師」。它揭示了我們靈魂深處難以磨滅的痛楚與自我懷疑，同時亦蘊藏著最強大的智慧與同理心。如同奇倫雖無法醫治自身傷痛卻能醫治眾人，凱龍星引領我們接納脆弱，將生命的傷痕轉化為療癒自己與照亮他人的溫柔力量。",
+      "en": "In astrology, Chiron (symbolized by the wise Greek centaur Chiron and the glyph \"⚷\") is known as the \"Wounded Healer.\" It reveals the deep-seated pain and self-doubt within our soul, while also holding our greatest wisdom and empathy. Like Chiron, who could heal others despite his own unhealable wound, it guides us to embrace our vulnerability and transform our scars into a gentle power that heals both ourselves and those around us."
+    },
+    {
+      "title": "莉莉絲 (Lilith)",
+      "zh": "在占星學中，「莉莉絲」（又稱暗月，以神話中拒絕屈服的亞當首任妻子及符號「⚸」象徵）代表了我們內心最原始、不受馴化的陰影與慾望。它揭示了靈魂深處被壓抑的恐懼、叛逆與禁忌，同時亦蘊藏著最強大的直覺與獨立力量。莉莉絲引領我們誠實面對內在的黑暗面，擁抱最真實的自我，將被排斥的特質轉化為無所畏懼的生命張力。",
+      "en": "In astrology, Lilith (also known as the Black Moon, symbolized by the mythical first wife of Adam who refused to submit and the glyph \"⚸\") represents our most primal, untamed shadow and desires. It reveals the repressed fears, rebellion, and taboos deep within our soul, while also holding our fiercest intuition and independence. Lilith guides us to honestly confront our inner darkness, embrace our most authentic self, and transform rejected traits into fearless vitality."
+    },
+    {
+      "title": "福點 (Part of Fortune)",
+      "zh": "在占星學中，「福點」（又稱幸運點，以融合太陽、月亮與上升點的符號「⊗」象徵）是宇宙在星盤中留給我們的恩典座標。它揭示了我們最容易獲得豐盛、順遂與內在滿足的領域，同時亦指引著靈魂與物質世界和諧共振的方向。福點提醒我們順應天賦與直覺而行，在真誠投入的過程中自然吸引幸運，活出輕鬆而富足的生命狀態。",
+      "en": "In astrology, the Part of Fortune (symbolized by the glyph \"⊗\" combining the Sun, Moon, and Ascendant) is the coordinate of grace left by the universe in our birth chart. It reveals the areas where we most easily find abundance, flow, and inner fulfillment, while pointing toward where our soul harmonizes with the material world. The Part of Fortune reminds us to move with our natural talents and intuition, effortlessly attracting luck and living a life of ease and prosperity through genuine engagement."
+    },
+    {
+      "title": "宿命點 (Vertex)",
+      "zh": "在占星學中，「宿命點」（以星盤中代表命中注定之交會的隱形軸點及符號「Vx」象徵）被稱為「命運的轉折門」。它揭示了我們生命中難以預料、卻又充滿宿命感的相遇與際遇，往往牽動著靈魂成長的重大課題。宿命點引領我們在關鍵時刻敞開心扉，接納那些超出計劃的安排，並透過與他人的深刻連結，喚醒未知的潛能與人生新篇章。",
+      "en": "In astrology, the Vertex (symbolized by the glyph \"Vx,\" representing a hidden axis of fated intersections in the chart) is known as the \"Gate of Destiny.\" It reveals the unpredictable yet seemingly fated encounters and turning points in our lives that often trigger profound soul growth. The Vertex guides us to keep our hearts open at pivotal moments, embrace the unexpected, and awaken untapped potential and new chapters through deep connections with others."
+    },
+    {
+      "title": "灶神星 (Vesta)",
+      "zh": "在占星學中，「灶神星」（以希臘與羅馬神話中守護聖火的女神維斯塔 Vesta 及其符號「⚶」象徵）代表了靈魂的專注力與神聖的奉獻。它揭示了我們願意傾注全部心血、守護不熄熱忱的領域，同時亦提醒著我們保持內在的純粹與完整。如同終年不滅的爐火，灶神星引領我們在喧囂中沉澱心神，點燃屬於自己的光與熱，成為自我生命最堅定的守護者。",
+      "en": "In astrology, Vesta (symbolized by the Greek and Roman goddess of the hearth and the glyph \"⚶\") represents the soul's focus and sacred devotion. It reveals where we are willing to pour our entire heart and guard an undying passion, while reminding us to preserve our inner purity and wholeness. Like the eternal flame of the hearth, Vesta guides us to center our minds amidst the noise, ignite our own inner light, and become the steadfast guardian of our own life force."
+    },
+    {
+      "title": "智神星 (Pallas)",
+      "zh": "在占星學中，「智神星」（以希臘神話中從宙斯頭顱誕生的智慧女神雅典娜 Pallas Athena 及其符號「⚴」象徵）代表了卓越的洞察力與策略智慧。它揭示了我們解決問題、整合資訊與展現創意的獨特天賦，同時亦蘊藏著剛柔並濟的守護力量。智神星引領我們運用清晰的邏輯與敏銳的直覺看穿表象，在複雜的世界中運籌帷幄，以智慧開創屬於自己的秩序。",
+      "en": "In astrology, Pallas (symbolized by Pallas Athena, the Greek goddess of wisdom born from Zeus's head, and the glyph \"⚴\") represents sharp insight and strategic intelligence. It reveals our unique gifts for problem-solving, pattern recognition, and creativity, while holding a protective strength that balances grace and grit. Pallas guides us to see beyond the surface with clear logic and keen intuition, navigating a complex world with wisdom to carve out our own path."
+    },
+    {
+      "title": "穀神星 (Ceres)",
+      "zh": "在占星學中，「穀神星」（以希臘與羅馬神話中掌管豐收與大地的女神狄蜜特／刻瑞斯 Ceres 及其符號「⚳」象徵）代表了無條件的滋養與生命的循環。它揭示了我們給予愛、照顧他人以及渴望被呵護的方式，同時亦教導我們面對失去、分離與放手的課題。穀神星引領我們溫柔地耕耘內在花園，學會先好好滋養自己，在四季的更迭中重獲豐盛與重生。",
+      "en": "In astrology, Ceres (symbolized by the Greek and Roman goddess of harvest and the earth, and the glyph \"⚳\") represents unconditional nurturing and the cycles of life. It reveals how we give love, care for others, and long to be held, while teaching us how to navigate loss, separation, and letting go. Ceres guides us to gently tend our inner garden, learning to nourish ourselves first so that we may experience abundance and renewal through every season of life."
+    },
+    {
+      "title": "婚神星 (Juno)",
+      "zh": "在占星學中，「婚神星」（以希臘與羅馬神話中守護婚姻與承諾的天后赫拉／朱諾 Juno 及其符號「⚵」象徵）代表了靈魂對深層承諾與平等伴侶關係的渴望。它揭示了我們在長期關係中真正需要什麼、如何建立信任與平衡付出，同時亦映照出內在對忠誠與歸屬的標準。婚神星引領我們在親密關係中保持尊嚴與自我，與靈魂契合的夥伴攜手同行，共同締結穩固而滋養的盟約。",
+      "en": "In astrology, Juno (symbolized by Hera/Juno, the Greek and Roman queen of the gods and guardian of marriage, and the glyph \"⚵\") represents the soul's longing for deep commitment and equal partnership. It reveals what we truly need in a long-term union, how we build trust and balance give-and-take, and our inner standards for loyalty and belonging. Juno guides us to preserve our dignity and individuality in intimacy, walking hand in hand with a kindred partner to forge a bond that is both enduring and deeply nourishing."
+    }
+  ],
+  "zodiac": [
+    {
+      "title": "白羊／牡羊座 (Aries)",
+      "zh": "白羊座的核心能量是「自我主張」與「開拓精神」。就像初生的嫩芽般充滿衝勁，他們行事直接、坦率、熱情且不畏挑戰，天生具備領袖氣質與勇氣。然而，這股強烈的火星能量有時也容易表現為急躁、衝動或三分鐘熱度。在星盤中，白羊座代表的領域，通常是我們最渴望突破、最積極展現個人意志的地方。",
+      "en": "The core energy of Aries is \"self-assertion\" and \"pioneering spirit.\" Like a newly sprouted shoot bursting with momentum, they are direct, candid, passionate, and fearless of challenges, naturally possessing leadership qualities and courage. However, this intense Mars energy can sometimes manifest as impatience, impulsiveness, or short-lived enthusiasm. In a birth chart, the area ruled by Aries is typically where we most desire breakthroughs and actively express our personal will."
+    },
+    {
+      "title": "金牛座 (Taurus)",
+      "zh": "金牛座的核心能量是「穩定根基」與「感官享受」。就像扎根大地的參天大樹般沉穩可靠，他們重視安全感、物質基礎與實際價值，天生具備耐性與鑑賞力。然而，這股強烈的金星能量有時也容易表現為固執、抗拒改變或過於物質主義。在星盤中，金牛座代表的領域，通常是我們最渴望累積資源、建立長久安全感的地方。",
+      "en": "The core energy of Taurus is \"stability\" and \"sensory pleasure.\" Like a deeply rooted tree that stands steady and reliable, they value security, material foundations, and practical worth, naturally possessing patience and an eye for beauty. However, this strong Venus energy can sometimes manifest as stubbornness, resistance to change, or materialism. In a birth chart, the area ruled by Taurus is typically where we seek to accumulate resources and build lasting security."
+    },
+    {
+      "title": "雙子座 (Gemini)",
+      "zh": "雙子座的核心能量是「好奇探索」與「資訊交流」。就像穿梭於林間的微風般靈動多變，他們思維敏捷、健談、適應力強且熱愛學習，天生具備溝通天賦與機智。然而，這股強烈的水星能量有時也容易表現為分心、善變或流於表面。在星盤中，雙子座代表的領域，通常是我們最渴望連結外界、吸收新知與表達想法的地方。",
+      "en": "The core energy of Gemini is \"curious exploration\" and \"information exchange.\" Like a nimble breeze weaving through the trees, they are quick-witted, talkative, adaptable, and eager to learn, naturally gifted in communication and cleverness. However, this strong Mercury energy can sometimes manifest as distraction, fickleness, or superficiality. In a birth chart, the area ruled by Gemini is typically where we most seek to connect with the outside world, absorb knowledge, and express our ideas."
+    },
+    {
+      "title": "巨蟹座 (Cancer)",
+      "zh": "巨蟹座的核心能量是「情感滋養」與「守護本能」。就像潮起潮落的月下海洋般細膩深沉，他們重視家庭、記憶與內在安全感，天生具備強烈的同理心與直覺。然而，這股強烈的月亮能量有時也容易表現為情緒化、敏感多疑或過度防備。在星盤中，巨蟹座代表的領域，通常是我們最需要建立歸屬感、投入情感與尋求心靈庇護的地方。",
+      "en": "The core energy of Cancer is \"emotional nurturing\" and \"protective instinct.\" Like the ocean tides shifting beneath the moon, they are delicate and deep, valuing family, memories, and inner security, naturally possessing strong empathy and intuition. However, this intense Moon energy can sometimes manifest as moodiness, oversensitivity, or defensiveness. In a birth chart, the area ruled by Cancer is typically where we most need to build a sense of belonging, invest emotions, and seek sanctuary."
+    },
+    {
+      "title": "獅子座 (Leo)",
+      "zh": "獅子座的核心能量是「創造表達」與「王者風範」。就像耀眼的盛夏太陽般充滿光熱，他們慷慨、自信、熱情且重視尊嚴，天生具備舞台魅力與感染力。然而，這股強烈的太陽能量有時也容易表現為愛面子、自我中心或渴望過度關注。在星盤中，獅子座代表的領域，通常是我們最希望發光發熱、發揮創造力與展現自我價值的地方。",
+      "en": "The core energy of Leo is \"creative expression\" and \"regal presence.\" Like the radiant midsummer sun bursting with warmth, they are generous, confident, passionate, and proud, naturally possessing charisma and a magnetic presence. However, this strong Sun energy can sometimes manifest as vanity, self-centeredness, or an excessive need for attention. In a birth chart, the area ruled by Leo is typically where we most want to shine, unleash our creativity, and express our self-worth."
+    },
+    {
+      "title": "處女座 (Virgo)",
+      "zh": "處女座的核心能量是「分析整理」與「精益求精」。就像細心修剪枝葉的園丁般務實謹慎，他們講究細節、邏輯與效率，天生具備解決問題的能力與服務精神。然而，這股強烈的水星能量有時也容易表現為過度挑剔、焦慮或陷入完美主義的束縛。在星盤中，處女座代表的領域，通常是我們最注重秩序、追求自我改善與付出實際貢獻的地方。",
+      "en": "The core energy of Virgo is \"analysis\" and \"refinement.\" Like a diligent gardener carefully tending each leaf, they are practical and meticulous, valuing details, logic, and efficiency, naturally gifted with problem-solving skills and a spirit of service. However, this strong Mercury energy can sometimes manifest as being overly critical, anxious, or trapped by perfectionism. In a birth chart, the area ruled by Virgo is typically where we focus most on order, self-improvement, and practical contribution."
+    },
+    {
+      "title": "天秤座 (Libra)",
+      "zh": "天秤座的核心能量是「和諧平衡」與「關係連結」。就像追求對稱的精緻藝術品般優雅迷人，他們重視公平、美感與合作，天生具備圓融的社交手腕與協調能力。然而，這股強烈的金星能量有時也容易表現為優柔寡斷、過於迎合他人或逃避衝突。在星盤中，天秤座代表的領域，通常是我們最渴望建立夥伴關係、尋求共識與體現美感的地方。",
+      "en": "The core energy of Libra is \"harmony\" and \"connection.\" Like a refined work of art seeking symmetry, they are graceful and charming, valuing fairness, aesthetics, and cooperation, naturally gifted with diplomacy and social grace. However, this strong Venus energy can sometimes manifest as indecisiveness, people-pleasing, or conflict avoidance. In a birth chart, the area ruled by Libra is typically where we most desire partnerships, seek consensus, and cultivate beauty."
+    },
+    {
+      "title": "天蠍座 (Scorpio)",
+      "zh": "天蠍座的核心能量是「深度轉化」與「極致洞察」。就像深不見底的幽靜深潭般神秘強大，他們意志堅定、專注且重情重義，天生具備看透本質的直覺與驚人韌性。然而，這股強烈的冥王星能量有時也容易表現為執念過深、猜忌心重或渴望掌控。在星盤中，天蠍座代表的領域，通常是我們最容易經歷蛻變、直面內心渴望與展現強大生命力的地方。",
+      "en": "The core energy of Scorpio is \"deep transformation\" and \"penetrating insight.\" Like a bottomless, quiet pool, they are mysterious and powerful, possessing fierce determination, focus, and loyalty, along with keen intuition and remarkable resilience. However, this intense Pluto energy can sometimes manifest as obsession, suspicion, or a desire for control. In a birth chart, the area ruled by Scorpio is typically where we undergo profound change, confront our deepest desires, and display immense inner strength."
+    },
+    {
+      "title": "人馬／射手座 (Sagittarius)",
+      "zh": "人馬座的核心能量是「自由擴張」與「真理追尋」。就像劃破天際的飛箭般目標遠大，他們樂觀、豁達、熱愛冒險且心胸寬廣，天生具備哲學視野與開拓未來的信念。然而，這股強烈的木星能量有時也容易表現為粗心大意、好高騖遠或逃避承諾。在星盤中，人馬座代表的領域，通常是我們最渴望突破限制、拓展視野與探索生命意義的地方。",
+      "en": "The core energy of Sagittarius is \"expansive freedom\" and \"seeking truth.\" Like an arrow soaring across the sky toward a distant target, they are optimistic, open-minded, adventurous, and broad-hearted, naturally possessing a philosophical outlook and faith in the future. However, this strong Jupiter energy can sometimes manifest as carelessness, overpromising, or a fear of commitment. In a birth chart, the area ruled by Sagittarius is typically where we most yearn to break boundaries, broaden our horizons, and explore life's meaning."
+    },
+    {
+      "title": "山羊／摩羯座 (Capricorn)",
+      "zh": "山羊座的核心能量是「紀律建構」與「務實登頂」。就像穩步攀登高峰的山羊般堅毅耐勞，他們重視責任、長遠規劃與社會成就，天生具備組織能力與抗壓性。然而，這股強烈的土星能量有時也容易表現為過於嚴肅、壓抑情感或過度功利。在星盤中，山羊座代表的領域，通常是我們最願意付出時間努力、克服考驗與建立權威的地方。",
+      "en": "The core energy of Capricorn is \"disciplined structure\" and \"pragmatic ambition.\" Like a mountain goat steadily climbing toward the summit, they are resilient and hardworking, valuing responsibility, long-term planning, and tangible achievement, naturally gifted with organizational skill and endurance. However, this strong Saturn energy can sometimes manifest as rigidity, emotional repression, or excessive pragmatism. In a birth chart, the area ruled by Capricorn is typically where we are most willing to invest time, overcome tests, and build lasting authority."
+    },
+    {
+      "title": "水瓶座 (Aquarius)",
+      "zh": "水瓶座的核心能量是「獨立革新」與「人道願景」。就像突破框架的電流般前衛獨特，他們崇尚自由、理性客觀且重視群體理想，天生具備原創思維與超越時代的洞察力。然而，這股強烈的天王星能量有時也容易表現為疏離冷漠、叛逆固執或過於抽離現實。在星盤中，水瓶座代表的領域，通常是我們最渴望展現獨特性、打破傳統與連結志同道合社群的地方。",
+      "en": "The core energy of Aquarius is \"independent innovation\" and \"humanitarian vision.\" Like an electric current breaking through conventions, they are progressive and unique, cherishing freedom, objectivity, and collective ideals, naturally gifted with original thinking and foresight. However, this strong Uranus energy can sometimes manifest as emotional detachment, stubborn rebellion, or aloofness. In a birth chart, the area ruled by Aquarius is typically where we most seek to express our individuality, challenge tradition, and connect with like-minded communities."
+    },
+    {
+      "title": "雙魚座 (Pisces)",
+      "zh": "雙魚座的核心能量是「靈性合一」與「無限包容」。就像包容萬物的浩瀚海洋般溫柔夢幻，他們富有想像力、慈悲心與藝術天賦，天生具備跨越現實界線的直覺與感性。然而，這股強烈的海王星能量有時也容易表現為缺乏邊界、逃避現實或過度犧牲。在星盤中，雙魚座代表的領域，通常是我們最容易產生共鳴、釋放執著與體驗靈魂圓滿的地方。",
+      "en": "The core energy of Pisces is \"spiritual unity\" and \"boundless compassion.\" Like a vast ocean embracing all things, they are gentle and dreamy, rich in imagination, empathy, and artistic talent, naturally gifted with intuition that transcends earthly limits. However, this strong Neptune energy can sometimes manifest as weak boundaries, escapism, or excessive self-sacrifice. In a birth chart, the area ruled by Pisces is typically where we most easily feel resonance, let go of attachments, and experience spiritual fulfillment."
+    }
+  ],
+  "zodiac_spirit": [
+    {
+      "title": "火象星座 (Fire Signs)",
+      "zh": "火象星座（白羊、獅子、人馬座）的核心能量是「熱情行動」與「直覺驅動」。就像熊熊燃燒的營火般充滿活力與溫度，他們坦率、自信、富有創造力且敢於冒險，天生具備鼓舞他人的感染力。然而，這股熾熱的能量有時也容易表現為急躁、衝動或忽略他人感受。在星盤中，火象元素代表我們生命力最旺盛、最渴望突破與展現自我的動力來源。",
+      "en": "The core energy of Fire signs (Aries, Leo, Sagittarius) is \"passionate action\" and \"intuitive drive.\" Like a roaring campfire brimming with vitality and warmth, they are candid, confident, creative, and adventurous, naturally inspiring those around them. However, this fiery energy can sometimes manifest as impatience, impulsiveness, or overlooking others' feelings. In a birth chart, the Fire element represents our vital life force and the spark that drives us to break through and express ourselves."
+    },
+    {
+      "title": "土象星座 (Earth Signs)",
+      "zh": "土象星座（金牛、處女、山羊座）的核心能量是「務實建構」與「穩定落實」。就像厚實穩固的大地般值得信賴，他們重視現實基礎、安全感與實際成果，天生具備耐性、條理與驚人的毅力。然而，這股沉穩的能量有時也容易表現為固執、保守或過於執著於物質與細節。在星盤中，土象元素代表我們如何在現實世界紮根，並將理想轉化為具體價值的能力。",
+      "en": "The core energy of Earth signs (Taurus, Virgo, Capricorn) is \"pragmatic building\" and \"grounded manifestation.\" Like solid, fertile ground that can be relied upon, they value practical foundations, security, and tangible results, naturally possessing patience, structure, and remarkable perseverance. However, this steady energy can sometimes manifest as stubbornness, conservatism, or excessive attachment to material details. In a birth chart, the Earth element represents how we anchor ourselves in reality and turn ideals into lasting value."
+    },
+    {
+      "title": "風象星座 (Air Signs)",
+      "zh": "風象星座（雙子、天秤、水瓶座）的核心能量是「理性思考」與「交流連結」。就像自由流動的空氣般輕盈開放，他們思維敏捷、客觀公正且熱愛探索新知，天生具備溝通、分析與社交的卓越天賦。然而，這股靈動的能量有時也容易表現為情感抽離、流於理論或難以定性。在星盤中，風象元素代表我們如何處理資訊、連結社群，並透過思想與外界互動的方式。",
+      "en": "The core energy of Air signs (Gemini, Libra, Aquarius) is \"rational thought\" and \"communicative connection.\" Like freely flowing air that is light and open, they are quick-witted, objective, and eager to explore new ideas, naturally gifted in communication, analysis, and socializing. However, this nimble energy can sometimes manifest as emotional detachment, over-intellectualizing, or restlessness. In a birth chart, the Air element represents how we process information, connect with communities, and engage with the world through ideas."
+    },
+    {
+      "title": "水象星座 (Water Signs)",
+      "zh": "水象星座（巨蟹、天蠍、雙魚座）的核心能量是「情感共振」與「深度直覺」。就像流動不息的海洋與溪流般細膩敏銳，他們重情重義、富有同理心與想像力，天生具備感知他人情緒與洞察潛意識的能力。然而，這股深邃的能量有時也容易表現為情緒起伏、缺乏邊界或過度依賴安全感。在星盤中，水象元素代表我們內心最真實的情感需求、心靈療癒與靈魂連結的領域。",
+      "en": "The core energy of Water signs (Cancer, Scorpio, Pisces) is \"emotional resonance\" and \"deep intuition.\" Like ever-flowing oceans and streams, they are delicate and perceptive, deeply loyal, empathetic, and imaginative, naturally attuned to others' feelings and the subconscious. However, this profound energy can sometimes manifest as mood swings, weak boundaries, or an overreliance on emotional security. In a birth chart, the Water element represents our deepest emotional needs, healing capacity, and spiritual connections."
+    },
+    {
+      "title": "開創星座 (Cardinal Signs)",
+      "zh": "開創星座（白羊、巨蟹、天秤、山羊座）位於四季的開端，核心能量是「啟動開創」與「主動引領」。他們具備敏銳的危機意識與行動力，擅長發起新計劃、設定目標並推動環境改變，是天生的先鋒與開拓者。然而，這股向前衝刺的特質有時也容易表現為急於求成或後繼無力。在星盤中，開創特質凸顯了我們在面對新局勢時，主動出擊並掌握主導權的方式。",
+      "en": "Cardinal signs (Aries, Cancer, Libra, Capricorn) mark the start of each season, embodying the core energy of \"initiation\" and \"proactive leadership.\" Possessing sharp instincts and drive, they excel at launching new projects, setting goals, and spurring change as natural pioneers. However, this forward-driving trait can sometimes manifest as impatience for results or difficulty sustaining momentum. In a birth chart, Cardinal energy highlights how we take charge and initiate action when facing new beginnings."
+    },
+    {
+      "title": "固定星座 (Fixed Signs)",
+      "zh": "固定星座（金牛、獅子、天蠍、水瓶座）位於四季的中段，核心能量是「堅守穩定」與「持續專注」。他們擁有強大的意志力與耐力，擅長鞏固既有成果、維持秩序並貫徹始終，是天生的守護者與執行者。然而，這股深植其中的特質有時也容易表現為固執己見、抗拒變通或過度執著。在星盤中，固定特質展現了我們在長期投入中，展現忠誠度、韌性與累積實力的領域。",
+      "en": "Fixed signs (Taurus, Leo, Scorpio, Aquarius) occupy the middle of each season, embodying the core energy of \"stability\" and \"sustained focus.\" Blessed with strong willpower and endurance, they excel at consolidating results, maintaining order, and seeing things through to completion as natural stabilizers. However, this deeply rooted trait can sometimes manifest as stubbornness, resistance to change, or rigidity. In a birth chart, Fixed energy reveals where we display loyalty, resilience, and the power to build lasting strength."
+    },
+    {
+      "title": "變動星座 (Mutable Signs)",
+      "zh": "變動星座（雙子、處女、人馬、雙魚座）位於四季的交替之際，核心能量是「靈活適應」與「過渡轉化」。他們心態開放、反應迅速且具彈性，擅長在變動中尋找平衡、整合資源並迎接新階段，是天生的溝通者與調適者。然而，這股流動的特質有時也容易表現為搖擺不定、缺乏方向感或容易妥協。在星盤中，變動特質代表我們如何順應時勢、化解衝突並擁抱變化的智慧。",
+      "en": "Mutable signs (Gemini, Virgo, Sagittarius, Pisces) fall at the transition between seasons, embodying the core energy of \"adaptability\" and \"fluid transition.\" Open-minded, quick-reacting, and flexible, they excel at finding balance amid change, integrating resources, and bridging into new phases as natural communicators. However, this flowing trait can sometimes manifest as indecisiveness, a lack of direction, or over-compromising. In a birth chart, Mutable energy represents our wisdom in going with the flow, resolving conflict, and embracing transformation."
+    }
+  ],
+  "house": [
+    {
+      "title": "第一宮 (1st House)",
+      "zh": "第一宮的核心能量是「自我形象」與「生命起點」。它就像是星盤中的第一道曙光，掌管著我們給外界的第一印象、外貌氣質、本能反應以及展開新事物的態度。在占星學中，第一宮代表我們如何戴上人格面具面對世界，並展現出最直接的個人意志與生命活力。",
+      "en": "The core energy of the 1st House is \"self-image\" and \"new beginnings.\" Like the first light of dawn in a birth chart, it governs our first impressions, physical appearance, instinctive reactions, and how we initiate new experiences. In astrology, the 1st House represents the persona we present to the world and how we express our most direct personal will and vitality."
+    },
+    {
+      "title": "第二宮 (2nd House)",
+      "zh": "第二宮的核心能量是「物質資源」與「自我價值」。它就像是支撐生命運作的根基，掌管著個人的金錢收入、資產累積、消費習慣以及對安全感的需求。在占星學中，第二宮不僅反映我們如何賺取與管理財富，更深刻地揭示了我們內在擁有的天賦資源與建立自信的方式。",
+      "en": "The core energy of the 2nd House is \"material resources\" and \"self-worth.\" Serving as the foundation that sustains our daily lives, it governs personal income, accumulated assets, spending habits, and our need for security. In astrology, the 2nd House reflects not only how we earn and manage wealth, but also the innate talents we possess and how we build inner confidence."
+    },
+    {
+      "title": "第三宮 (3rd House)",
+      "zh": "第三宮的核心能量是「思維溝通」與「日常連結」。它就像是連結四周的情報網絡，掌管著表達方式、學習能力、短途旅行以及與兄弟姊妹、鄰居的互動。在占星學中，第三宮展現了我們如何吸收並傳遞資訊，以及透過好奇心去探索身邊環境與建立人際橋樑的方式。",
+      "en": "The core energy of the 3rd House is \"communication\" and \"everyday connections.\" Like an information network linking our immediate surroundings, it governs our expression, learning style, short journeys, and interactions with siblings and neighbors. In astrology, the 3rd House reveals how we absorb and share ideas, using curiosity to explore our environment and build bridges with others."
+    },
+    {
+      "title": "第四宮 (4th House)",
+      "zh": "第四宮的核心能量是「情感根基」與「內在歸屬」。它就像是滋養大樹的深層土壤，掌管著原生家庭、居家環境、童年記憶以及我們內心最深處的安全感。在占星學中，第四宮代表我們卸下防備後的私密空間，揭示了靈魂在人生下半場或獨處時最渴望尋求的心靈庇護。",
+      "en": "The core energy of the 4th House is \"emotional roots\" and \"inner belonging.\" Like the deep soil nourishing a tree, it governs our family of origin, home environment, childhood memories, and deepest sense of security. In astrology, the 4th House represents the private space where we lower our guard, revealing the emotional sanctuary our soul seeks when alone or later in life."
+    },
+    {
+      "title": "第五宮 (5th House)",
+      "zh": "第五宮的核心能量是「創造表達」與「愉悅體驗」。它就像是綻放在陽光下的舞台，掌管著戀愛火花、藝術創作、娛樂休閒、子女緣分以及發自內心的玩樂精神。在占星學中，第五宮展現了我們如何全情投入所愛之事，透過展現個人才華與熱情，體驗生命的精彩與喜悅。",
+      "en": "The core energy of the 5th House is \"creative expression\" and \"joyful experiences.\" Like a stage illuminated by warm sunlight, it governs romance, artistic creation, leisure, children, and our playful spirit. In astrology, the 5th House shows how we pour our heart into what we love, experiencing the brilliance and delight of life through our unique talents and passions."
+    },
+    {
+      "title": "第六宮 (6th House)",
+      "zh": "第六宮的核心能量是「日常秩序」與「務實服務」。它就像是精密運作的時鐘齒輪，掌管著工作環境、生活習慣、身心健康、寵物以及解決實際問題的能力。在占星學中，第六宮提醒我們如何透過自律與調整細節來改善生活品質，並在日常付出中實踐個人責任與自我完善。",
+      "en": "The core energy of the 6th House is \"daily order\" and \"practical service.\" Like the finely tuned gears of a clock, it governs our work environment, daily routines, physical health, pets, and problem-solving skills. In astrology, the 6th House shows how we refine our quality of life through discipline and attention to detail, fulfilling responsibilities and pursuing self-improvement in everyday tasks."
+    },
+    {
+      "title": "第七宮 (7th House)",
+      "zh": "第七宮的核心能量是「一對一關係」與「合作平衡」。它就像是反映自我的一面鏡子，掌管著婚姻伴侶、長期商業合夥、重要承諾以及我們對外建立的平等連結。在占星學中，第七宮揭示了我們在親密關係中渴望的特質，並教導我們如何在互動中學習妥協、理解與互補。",
+      "en": "The core energy of the 7th House is \"one-on-one relationships\" and \"balanced partnership.\" Like a mirror reflecting ourselves, it governs marriage, long-term business alliances, significant commitments, and equal connections. In astrology, the 7th House reveals the qualities we seek in close companions, teaching us how to navigate compromise, mutual understanding, and harmony in our interactions."
+    },
+    {
+      "title": "第八宮 (8th House)",
+      "zh": "第八宮的核心能量是「深度轉化」與「資源共享」。它就像是蘊藏秘密的深層水域，掌管著共有財務、投資遺產、親密關係的融合、潛意識慾望以及生命的生死蛻變。在占星學中，第八宮代表我們面對危機與執念的地方，引導我們勇敢放下舊我，在信任與考驗中獲得重生的力量。",
+      "en": "The core energy of the 8th House is \"deep transformation\" and \"shared resources.\" Like deep waters holding hidden treasures, it governs joint finances, investments, inheritances, deep intimacy, subconscious desires, and cycles of rebirth. In astrology, the 8th House highlights where we confront crises and attachments, guiding us to release the old self and emerge reborn through trust and resilience."
+    },
+    {
+      "title": "第九宮 (9th House)",
+      "zh": "第九宮的核心能量是「視野擴張」與「真理追尋」。它就像是引領遠航的指南針，掌管著高等教育、長途旅行、哲學信仰、跨文化交流以及人生的遠大理想。在占星學中，第九宮激發我們對未知世界的好奇與信念，鼓勵我們跨越熟悉的界線，透過探索與學習建立屬於自己的人生觀。",
+      "en": "The core energy of the 9th House is \"expanded horizons\" and \"seeking truth.\" Like a compass guiding a distant voyage, it governs higher education, long-distance travel, philosophy, faith, cross-cultural exchange, and grand ideals. In astrology, the 9th House sparks our curiosity and belief in the unknown, encouraging us to step beyond familiar borders and shape our own worldview through exploration."
+    },
+    {
+      "title": "第十宮 (10th House)",
+      "zh": "第十宮的核心能量是「社會成就」與「事業目標」。它就像是整張星盤的最高點，掌管著職業生涯、公眾形象、社會地位、人生志向以及我們對外展現的權威感。在占星學中，第十宮揭示了我們最渴望達到的世俗高度，並指明了我們如何透過時間與責任感，在社會中留下具影響力的足跡。",
+      "en": "The core energy of the 10th House is \"social achievement\" and \"career ambition.\" As the highest point in the birth chart, it governs our profession, public reputation, social status, life calling, and sense of authority. In astrology, the 10th House reveals the heights we strive to reach in the outer world and how we leave a lasting impact through dedication and responsibility."
+    },
+    {
+      "title": "第十一宮 (11th House)",
+      "zh": "第十一宮的核心能量是「社群連結」與「未來願景」。它就像是匯聚眾人智慧的星河，掌管著朋友圈、團體組織、人道關懷、社會改革以及對未來的遠大夢想。在占星學中，第十一宮展現了我們如何與志同道合的人並肩同行，透過群體的力量突破現狀，將個人理想融入更宏大的集體目標中。",
+      "en": "The core energy of the 11th House is \"community connection\" and \"future vision.\" Like a constellation gathering collective light, it governs friendships, groups, humanitarian ideals, social innovation, and long-term dreams. In astrology, the 11th House reveals how we collaborate with like-minded peers, using the power of community to push boundaries and align personal hopes with broader collective goals."
+    },
+    {
+      "title": "第十二宮 (12th House)",
+      "zh": "第十二宮的核心能量是「潛意識整合」與「靈性沉澱」。它就像是包羅萬象的浩瀚宇宙，掌管著夢境、直覺、隱秘活動、內在療癒以及超越物質世界的無條件慈悲。在占星學中，第十二宮代表我們需要暫別喧囂、獨自消化的心靈領域，引領我們放下自我執著，在靜謐中尋得與萬物合一的平靜。",
+      "en": "The core energy of the 12th House is \"subconscious integration\" and \"spiritual retreat.\" Like the boundless cosmos encompassing all things, it governs dreams, intuition, solitude, inner healing, and universal compassion beyond the material realm. In astrology, the 12th House represents the quiet inner sanctuary where we step back from the noise, release ego attachments, and discover profound peace in unity with all."
+    }
+  ],
+  "house_relic": [
+    {
+      "title": "合相 (Conjunction)",
+      "zh": "合相（0°，符號「☌」）的核心能量是「能量融合」與「強烈聚焦」。當兩顆行星重疊在同一位置時，它們的特質會彼此交織、互相放大，形成極為鮮明的個人特色與生命焦點。這股集中而純粹的力量通常沒有絕對的好壞之分，視乎相關行星的本質而定，在星盤中往往是我們最直覺展現、也最容易發揮影響力的核心領域。",
+      "en": "The core energy of a Conjunction (0°, glyph \"☌\") is \"fusion\" and \"intense focus.\" When two planets align at the same degree, their traits intertwine and amplify one another, creating a vivid personal trait and life focus. This concentrated power is neither purely harmonious nor challenging, depending on the planets involved. In a birth chart, it marks where we naturally express our strongest and most instinctive energy."
+    },
+    {
+      "title": "對分相 (Opposition)",
+      "zh": "對分相（180°，符號「☍」）的核心能量是「兩極拉鋸」與「鏡像平衡」。當兩顆行星遙遙相對時，它們代表兩種截然不同卻又彼此依存的需求，容易在內心或外在關係中引發張力、投射與抉擇的課題。然而，這股張力亦能帶來極高的覺察力，在星盤中引領我們透過學習協調與整合對立面，達至更成熟的動態平衡。",
+      "en": "The core energy of an Opposition (180°, glyph \"☍\") is \"polarity\" and \"mirrored balance.\" When two planets sit directly across from each other, they represent distinct yet interdependent needs, often sparking tension, projection, or difficult choices in relationships. However, this dynamic fosters keen awareness. In a birth chart, it guides us to integrate opposing forces and achieve a more mature, lasting balance."
+    },
+    {
+      "title": "四分相 (Square)",
+      "zh": "四分相（90°，符號「□」）的核心能量是「內在衝突」與「行動驅力」。當兩顆行星形成直角時，它們彼此的能量會互相摩擦與挑戰，常常帶來挫折感、壓力或必須克服的現實障礙。然而，正是這股不安與張力成為推動我們成長的最強引擎，在星盤中激發我們的勇氣、韌性與突破現狀的實際行動力。",
+      "en": "The core energy of a Square (90°, glyph \"□\") is \"friction\" and \"dynamic action.\" Forming a right angle, the two planets challenge each other, frequently bringing frustration, pressure, or obstacles that demand resolution. Yet this very tension acts as a powerful catalyst for growth. In a birth chart, it sparks our courage, resilience, and practical drive to break through limitations and achieve real progress."
+    },
+    {
+      "title": "三分相 (Trine)",
+      "zh": "三分相（120°，符號「△」）的核心能量是「和諧順流」與「天然天賦」。當兩顆行星同屬相同元素並形成三角形時，它們的能量會自然而順暢地互通，賦予我們不費吹灰之力的才華、幸運與內在自信。不過，這份過於安逸的順遂有時亦容易令人缺乏危機意識或流於怠惰，在星盤中提醒我們主動善用優勢，將天賦轉化為具體成果。",
+      "en": "The core energy of a Trine (120°, glyph \"△\") is \"effortless flow\" and \"natural talent.\" Linking two planets of the same element, their energies harmonize smoothly, gifting us ease, good fortune, and quiet confidence. Still, this comfort can sometimes lead to complacency or taking gifts for granted. In a birth chart, it highlights our innate strengths and encourages us to channel them actively into tangible results."
+    },
+    {
+      "title": "六分相 (Sextile)",
+      "zh": "六分相（60°，符號「⚹」）的核心能量是「合作機會」與「主動發揮」。當兩顆行星處於相互支援的元素並形成和諧角度時，它們能帶來靈感、友善的互動與潛在的發展契機。與三分相的被動順遂不同，六分相更像是一扇半開的門，在星盤中鼓勵我們保持開放與好奇，主動伸出手去把握機遇，才能真正綻放其創造力。",
+      "en": "The core energy of a Sextile (60°, glyph \"⚹\") is \"opportunity\" and \"active collaboration.\" Connecting planets in compatible elements, it fosters inspiration, supportive interactions, and promising openings. Unlike the effortless ease of a trine, a sextile acts more like a half-open door. In a birth chart, it invites us to stay curious and take initiative, unlocking its creative potential through conscious effort."
+    },
+    {
+      "title": "八分相 (Semi-square)",
+      "zh": "八分相（45°，符號「∠」）的核心能量是「微妙摩擦」與「逐步調整」。它屬於四分相的縮小版，兩顆行星之間的張力較為隱蔽而持續，通常表現為日常生活中的小煩躁、內心不安或反覆出現的瑣碎阻力。然而，這股細微的推力能促使我們保持警覺，在星盤中引導我們透過持續的修正與自我察覺，為未來更大的突破累積能量。",
+      "en": "The core energy of a Semi-square (45°, glyph \"∠\") is \"subtle friction\" and \"gradual adjustment.\" Acting as a smaller version of the square, the tension between the two planets is quieter yet persistent, often showing up as minor irritations or recurring obstacles in daily life. Still, this gentle pressure keeps us alert. In a birth chart, it encourages ongoing refinement and self-awareness, building momentum for larger breakthroughs."
+    },
+    {
+      "title": "補八分相 (Sesquiquadrate)",
+      "zh": "補八分相（135°，符號「⚼」）的核心能量是「累積張力」與「尋求釋放」。它如同八分相的進階版，代表兩種能量在表面平靜之下暗中角力，有時會在不經意間引發突如其來的情緒波動或計劃受阻。在星盤中，這個相位提醒我們留意那些被忽略的細小矛盾，學會主動疏導壓力並彈性調整步調，以避免阻力在日後演變成更大的衝突。",
+      "en": "The core energy of a Sesquiquadrate (135°, glyph \"⚼\") is \"building tension\" and \"seeking release.\" As a sharper cousin to the semi-square, it reflects two energies quietly wrestling beneath the surface, occasionally triggering unexpected restlessness or sudden delays. In a birth chart, it reminds us to notice subtle, overlooked conflicts and learn to adjust our pace proactively before minor pressures swell into bigger challenges."
+    },
+    {
+      "title": "半六合／梅花相 (Quincunx / Inconjunct)",
+      "zh": "梅花相（150°，符號「⚻」）的核心能量是「錯位調適」與「不斷磨合」。當兩顆行星在元素與特質上皆毫無交集時，彼此就像講著不同語言的人，容易令人感到尷尬、難以捉摸或兩難。在星盤中，梅花相並沒有直接的衝突或絕對的和諧，它是一項長期的修練，引導我們培養彈性、創意與包容心，在不協調中找出獨特的平衡之道。",
+      "en": "The core energy of a Quincunx (150°, glyph \"⚻\") is \"awkward adjustment\" and \"continuous adaptation.\" Connecting two planets that share neither element nor modality, they behave like people speaking different languages, often creating discomfort, confusion, or tricky trade-offs. Neither directly conflicting nor naturally harmonious, it serves as a lifelong lesson in the birth chart, nurturing flexibility, creativity, and acceptance as we discover a unique balance amid differences."
+    }
+  ]
+};
+
+const GENERATORS = {
+  gen_planet: { name: '星球生成器', series: 'planet', subSeries: 'planet_person', subChance: 0.20, img: './images/gen_planet.png', color: '#ffb82e', sym: '🪐' },
+  gen_zodiac: { name: '星座生成器', series: 'zodiac', subSeries: 'zodiac_spirit', subChance: 0.18, img: './images/gen_zodiac.png', color: '#72b5ff', sym: '✨' },
+  gen_house:  { name: '宮位生成器', series: 'house',  subSeries: 'house_relic',   subChance: 0.15, img: './images/gen_house.png',  color: '#6ec78c', sym: '🏠' }
+};
+
+const TOOLS = {
+  scissors: { name: '星象剪刀', sym: '✂️', price: 2000, desc: '拖曳到 Lv.2 以上的星象物件上，可將其拆分成兩個低一級的物件。' },
+  upgrader: { name: '星穹升級器', sym: '⬆️', price: 20000, desc: '拖曳到未滿級的星象物件上，可直接將其提升一級。' }
+};
+
+function getItemKey(series, lvl) { return `${series}_${String(lvl).padStart(2, '0')}`; }
+function getItemImgPath(series, lvl) { return `./images/${getItemKey(series, lvl)}.png`; }
+function getItemName(series, lvl) { return SERIES[series].names[lvl - 1] || series; }
+function getItemMaxLvl(series) { return SERIES[series].maxLvl; }
+
+function getTodayStr() {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+
+function makeFallbackSvg(item) {
+  if (item.type === 'tool') {
+    const t = TOOLS[item.toolId];
+    const stroke = item.toolId === 'scissors' ? '#ff7875' : '#73d13d';
+    return `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="50" cy="50" r="40" fill="#1b2654" stroke="${stroke}" stroke-width="5"/>
+      <text x="50" y="64" text-anchor="middle" font-size="40">${t.sym}</text>
+    </svg>`;
+  }
+  if (item.type === 'gen') {
+    const g = GENERATORS[item.genId];
+    return `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="50" cy="50" r="40" fill="#1b2654" stroke="${g.color}" stroke-width="5"/>
+      <text x="50" y="63" text-anchor="middle" font-size="38">${g.sym}</text>
+    </svg>`;
+  }
+  const s = SERIES[item.series];
+  const color = s.colors[item.lvl - 1] || '#4a5f9e';
+  const sym = s.symbols[item.lvl - 1] || '★';
+  if (s.isSub) {
+    return `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+      <rect x="14" y="14" width="72" height="72" rx="18" fill="${color}" stroke="#fff" stroke-width="3.5"/>
+      <text x="50" y="64" text-anchor="middle" font-size="38">${sym}</text>
+    </svg>`;
+  }
+  if (item.series === 'house') {
+    return `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+      <polygon points="50,12 12,44 88,44" fill="${color}" stroke="#ffe58f" stroke-width="3"/>
+      <rect x="22" y="44" width="56" height="42" rx="5" fill="#23305e" stroke="#ffe58f" stroke-width="3"/>
+      <text x="50" y="74" text-anchor="middle" font-size="28" fill="#fff" font-weight="bold">${sym}</text>
+    </svg>`;
+  }
+  if (item.series === 'zodiac') {
+    return `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="50" cy="50" r="39" fill="${color}" stroke="#ffd666" stroke-width="3.5"/>
+      <text x="50" y="63" text-anchor="middle" font-size="38" fill="#fff3bf">${sym}</text>
+    </svg>`;
+  }
+  return `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+    <circle cx="50" cy="50" r="36" fill="${color}" stroke="#ffe58f" stroke-width="3"/>
+    <text x="50" y="62" text-anchor="middle" font-size="34" fill="#fffbe6" font-weight="bold">${sym}</text>
+  </svg>`;
+}
+
+function renderItemHtml(item) {
+  if (item.type === 'tool') {
+    return `<img src="data:image/svg+xml;charset=utf-8,${encodeURIComponent(makeFallbackSvg(item))}" alt="" />`;
+  }
+  const key = item.type === 'gen' ? item.genId : getItemKey(item.series, item.lvl);
+  const base64Src = BASE64_ASSETS[key];
+  const path = base64Src || (item.type === 'gen' ? GENERATORS[item.genId].img : getItemImgPath(item.series, item.lvl));
+  const fallback = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(makeFallbackSvg(item))}`;
+  return `<img src="${path}" alt="" onerror="this.onerror=null;this.src='${fallback}'" />`;
+}
+
+function renderNpcAvatar(npcIdx) {
+  const npc = NPCS[npcIdx % NPCS.length];
+  const fallbackSvg = `<svg viewBox="0 0 64 84" xmlns="http://www.w3.org/2000/svg">
+    <rect width="64" height="84" fill="#233064"/>
+    <text x="32" y="48" text-anchor="middle" font-size="30">${npc.sym}</text>
+  </svg>`;
+  const fallback = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(fallbackSvg)}`;
+  return `<img src="./images/${npc.file || (npc.id + '.png')}" alt="${npc.name}" onerror="this.onerror=null;this.src='${fallback}'" />`;
+}
+
+// === 3. 遊戲狀態 ===
+let state = {
+  level: 1,
+  exp: 0,
+  energy: 60,
+  lastEnergyTime: Date.now(),
+  gold: 150,
+  gems: 30,
+  board: Array(TOTAL).fill(null),
+  storage: [],
+  storageCapacity: 4,
+  unlocked: {},
+  codexClaimed: {},
+  koiScore: 0,
+  koiClaimed: {},
+  dailyDay: 1,
+  dailyClaimed: false,
+  lastDailyDate: '',
+  mythShards: 0,
+  mythClaimed: false,
+  cosmicShards: 0,
+  cosmicSetCount: 0,
+  cosmicHardSpawned: false,
+  orders: [],
+  shopItems: [],
+  tutStep: 0,
+  tutSubGenId: null,
+  tutSubSeries: null,
+  tutStep8Clicks: 0,
+  muted: false
+};
+
+let currentTab = 'board';
+let codexFilter = 'main';
+let selectedIdx = null;
+let dragIdx = null;
+let isDragging = false;
+let startX = 0;
+let startY = 0;
+let dragGhostEl = null;
+let pendingPopIdx = null;
+let pendingBumpIdx = null;
+let highlightGenId = null;
+let highlightGenTimer = null;
+let toastTimer = null;
+
+function showToast(msg) {
+  const el = document.getElementById('toast');
+  if (!el) return;
+  el.textContent = msg;
+  el.classList.add('show');
+  if (toastTimer) clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), 1800);
+}
+
+function checkDailyReset() {
+  const today = getTodayStr();
+  if (state.dailyClaimed && state.lastDailyDate && state.lastDailyDate !== today) {
+    state.dailyClaimed = false;
+    state.dailyDay = (state.dailyDay % 7) + 1;
+    saveState();
+    return true;
+  }
+  return false;
+}
+
+function updateEnergyRegen() {
+  const now = Date.now();
+  if (!state.lastEnergyTime) state.lastEnergyTime = now;
+  if (state.energy >= MAX_REGEN_ENERGY) {
+    state.lastEnergyTime = now;
+    return false;
+  }
+  const elapsed = now - state.lastEnergyTime;
+  if (elapsed >= REGEN_MS) {
+    const gained = Math.floor(elapsed / REGEN_MS);
+    state.energy = Math.min(MAX_REGEN_ENERGY, state.energy + gained);
+    state.lastEnergyTime = state.energy >= MAX_REGEN_ENERGY ? now : state.lastEnergyTime + gained * REGEN_MS;
+    saveState();
+    return true;
+  }
+  return false;
+}
+
+function renderEnergyUI() {
+  const eEl = document.getElementById('ui-energy');
+  const tEl = document.getElementById('ui-energy-timer');
+  if (eEl) eEl.textContent = state.energy;
+  if (!tEl) return;
+  if (state.energy >= MAX_REGEN_ENERGY) {
+    tEl.textContent = '';
+    return;
+  }
+  const remainMs = Math.max(0, REGEN_MS - (Date.now() - state.lastEnergyTime));
+  const totalSec = Math.ceil(remainMs / 1000);
+  tEl.textContent = `(${String(Math.floor(totalSec / 60)).padStart(2, '0')}:${String(totalSec % 60).padStart(2, '0')})`;
+}
+
+// === 星光氣泡倒數與到期轉金幣 ===
+function getBubbleGemCost(lvl) {
+  return Math.max(4, (lvl - 2) * 4);
+}
+function getBubbleGoldFallback(lvl) {
+  return lvl * 15;
+}
+
+function tickBubbles() {
+  const now = Date.now();
+  let changed = false;
+  for (let i = 0; i < TOTAL; i++) {
+    const it = state.board[i];
+    if (!it || it.type !== 'bubble') continue;
+    const remainSec = Math.ceil((it.expireAt - now) / 1000);
+    if (remainSec <= 0) {
+      const goldGain = getBubbleGoldFallback(it.lvl);
+      state.board[i] = null;
+      state.gold += goldGain;
+      if (selectedIdx === i) selectedIdx = null;
+      SFX.coin();
+      if (currentTab === 'board') spawnFloatText(i, `🫧→ +🪙${goldGain}`, '#ffd666');
+      changed = true;
+    } else if (currentTab === 'board') {
+      const badge = document.querySelector(`.cell[data-index="${i}"] .bubble-timer`);
+      if (badge) badge.textContent = `${remainSec}s`;
+    }
+  }
+  if (changed) {
+    saveState();
+    renderAll();
+  }
+}
+
+function generateShopItems() {
+  const mainKeys = ['planet', 'zodiac', 'house'];
+  const list = [];
+  for (let i = 0; i < 6; i++) {
+    const series = mainKeys[Math.floor(Math.random() * mainKeys.length)];
+    const lvl = 1 + Math.floor(Math.random() * 5);
+    list.push({ series, lvl, price: lvl * 35 + (lvl >= 4 ? 40 : 0), sold: false });
+  }
+  return list;
+}
+
+function pickNpc(pool) { return pool[Math.floor(Math.random() * pool.length)]; }
+
+function makeOrder(diff) {
+  const mainKeys = ['planet', 'zodiac', 'house'];
+  const pickMain = () => mainKeys[Math.floor(Math.random() * mainKeys.length)];
+  const cosmicUnlocked = state.level >= 5;
+
+  const EASY_NPCS = [1, 3];          // 事務長, PR
+  const MID_NPCS = [2, 4, 7, 8];     // CIO, Sales, 創新科技長, 創意總監
+  const HARD_NPCS = [5, 6];          // 業務拓展長, 核數教官
+  const BOSS_NPCS = [0, 9];          // CEO, 企業重組顧問
+
+  const buildCandidate = () => {
+    if (diff === 'cosmic' && cosmicUnlocked) {
+      if (!state.cosmicHardSpawned) {
+        return {
+          _markHard: true,
+          diff: 'cosmic', npcIdx: pickNpc(BOSS_NPCS), gold: 420, exp: 110, shards: 3, cosmicShard: 1,
+          reqs: [{ series: pickMain(), lvl: 8 }]
+        };
+      }
+      return {
+        diff: 'cosmic', npcIdx: pickNpc([...BOSS_NPCS, ...HARD_NPCS]), gold: 160, exp: 50, shards: 2, cosmicShard: 1,
+        reqs: [{ series: pickMain(), lvl: 3 + Math.floor(Math.random() * 3) }]
+      };
+    }
+
+    if (diff === 'easy') {
+      return {
+        diff: 'easy', npcIdx: pickNpc(EASY_NPCS), gold: 55, exp: 25, shards: 1,
+        cosmicShard: cosmicUnlocked && Math.random() < 0.45 ? 1 : 0,
+        reqs: [{ series: pickMain(), lvl: 2 + Math.floor(Math.random() * 2) }]
+      };
+    }
+    if (diff === 'mid') {
+      return {
+        diff: 'mid', npcIdx: pickNpc(MID_NPCS), gold: 105, exp: 40, shards: 2,
+        cosmicShard: cosmicUnlocked && Math.random() < 0.65 ? 1 : 0,
+        reqs: [{ series: pickMain(), lvl: 2 + Math.floor(Math.random() * 2) }, { series: pickMain(), lvl: 2 + Math.floor(Math.random() * 2) }]
+      };
+    }
+    return {
+      diff: 'hard', npcIdx: pickNpc([...BOSS_NPCS, ...HARD_NPCS]), gold: 195, exp: 65, shards: 3,
+      cosmicShard: cosmicUnlocked ? 1 : 0,
+      reqs: [{ series: pickMain(), lvl: 3 + Math.floor(Math.random() * 2) }, { series: pickMain(), lvl: 2 + Math.floor(Math.random() * 2) }]
+    };
+  };
+
+  let candidate = buildCandidate();
+  // 最多重試 8 次，避免剛交付完又立刻出現可直接交付的超簡單單
+  for (let attempt = 0; attempt < 8; attempt++) {
+    if (!canFulfill(candidate)) break;
+    candidate = buildCandidate();
+  }
+  if (candidate._markHard) {
+    state.cosmicHardSpawned = true;
+    delete candidate._markHard;
+  }
+  return candidate;
+}
+
+function initNewGame() {
+  const prevMuted = !!state.muted;
+  state = {
+    level: 1,
+    exp: 0,
+    energy: 60,
+    lastEnergyTime: Date.now(),
+    gold: 150,
+    gems: 30,
+    board: Array(TOTAL).fill(null),
+    storage: [],
+    storageCapacity: 4,
+    unlocked: {},
+    codexClaimed: {},
+    koiScore: 0,
+    koiClaimed: {},
+    dailyDay: 1,
+    dailyClaimed: false,
+    lastDailyDate: '',
+    mythShards: 0,
+    mythClaimed: false,
+    cosmicShards: 0,
+    cosmicSetCount: 0,
+    cosmicHardSpawned: false,
+    orders: [],
+    shopItems: [],
+    tutStep: 0,
+    tutSubGenId: null,
+    tutSubSeries: null,
+    tutStep8Clicks: 0,
+    muted: prevMuted
+  };
+  state.board[2] = { type: 'gen', genId: 'gen_planet' };
+  state.board[3] = { type: 'gen', genId: 'gen_zodiac' };
+  state.board[4] = { type: 'gen', genId: 'gen_house' };
+  state.orders = [
+    { diff: 'easy', npcIdx: 1, gold: 45, exp: 20, shards: 1, cosmicShard: 0, reqs: [{ series: 'planet', lvl: 2 }] },
+    makeOrder('mid'),
+    makeOrder('hard')
+  ];
+  state.shopItems = generateShopItems();
+  saveState();
+}
+
+function loadState() {
+  const raw = localStorage.getItem(SAVE_KEY);
+  if (raw) {
+    const parsed = JSON.parse(raw);
+    if (!parsed || !Array.isArray(parsed.board) || parsed.board.length !== TOTAL) {
+      initNewGame();
+      return;
+    }
+    state = Object.assign(state, parsed);
+    if (!Array.isArray(state.storage)) state.storage = [];
+    if (!state.storageCapacity) state.storageCapacity = 4;
+    if (typeof state.muted !== 'boolean') state.muted = false;
+    if (!state.orders || state.orders.length !== 3) {
+      state.orders = [makeOrder('easy'), makeOrder('mid'), makeOrder('hard')];
+    }
+    if (!state.shopItems || state.shopItems.length === 0) {
+      state.shopItems = generateShopItems();
+    }
+    checkDailyReset();
+    updateEnergyRegen();
+    tickBubbles();
+    return;
+  }
+  initNewGame();
+}
+
+function saveState() {
+  try { localStorage.setItem(SAVE_KEY, JSON.stringify(state)); } catch (e) {}
+}
+
+function markUnlocked(series, lvl) {
+  if (SERIES[series]) state.unlocked[getItemKey(series, lvl)] = true;
+}
+
+function spawnLevelUpEffect() {
+  const flash = document.createElement('div');
+  flash.className = 'lvlup-flash';
+  document.body.appendChild(flash);
+  setTimeout(() => flash.remove(), 900);
+
+  const ring = document.createElement('div');
+  ring.className = 'lvlup-ring';
+  document.body.appendChild(ring);
+  setTimeout(() => ring.remove(), 820);
+
+  const cx = window.innerWidth / 2;
+  const cy = window.innerHeight * 0.42;
+  const glyphs = ['✦', '✨', '★', '🌟', '💫', '🎉'];
+  const colors = ['#fffbe6', '#ffd666', '#91d5ff', '#d3adf7', '#ffadd2'];
+  const count = 26;
+  for (let i = 0; i < count; i++) {
+    const p = document.createElement('div');
+    p.className = 'fx-particle';
+    p.textContent = glyphs[i % glyphs.length];
+    p.style.left = `${cx}px`;
+    p.style.top = `${cy}px`;
+    p.style.color = colors[i % colors.length];
+    p.style.fontSize = `${14 + Math.random() * 14}px`;
+    p.style.textShadow = `0 0 10px ${colors[i % colors.length]}`;
+    document.body.appendChild(p);
+
+    const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.35;
+    const dist = 70 + Math.random() * 130;
+    const dx = Math.cos(angle) * dist;
+    const dy = Math.sin(angle) * dist - 20;
+    const dur = 700 + Math.random() * 450;
+
+    if (p.animate) {
+      const anim = p.animate([
+        { transform: 'translate(-50%, -50%) scale(0.3) rotate(0deg)', opacity: 1 },
+        { transform: `translate(calc(-50% + ${dx * 0.72}px), calc(-50% + ${dy * 0.72}px)) scale(1.25) rotate(120deg)`, opacity: 1, offset: 0.55 },
+        { transform: `translate(calc(-50% + ${dx}px), calc(-50% + ${dy + 35}px)) scale(0.25) rotate(240deg)`, opacity: 0 }
+      ], { duration: dur, easing: 'cubic-bezier(0.16, 1, 0.3, 1)' });
+      anim.onfinish = () => p.remove();
+    } else {
+      p.remove();
+    }
+  }
+}
+
+function showLevelUpModal(oldLvl, newLvl, rewards, milestones) {
+  const milestoneHtml = milestones.length
+    ? `<div class="lvlup-milestone">${milestones.map(m => `<div>✨ ${m}</div>`).join('')}</div>`
+    : '';
+  openModal(`🎉 恭喜升級！Lv.${oldLvl} ➜ Lv.${newLvl}`, `
+    <div class="lvlup-modal-box">
+      <div class="lvlup-crest"><span>LV</span><span>${newLvl}</span></div>
+      <div style="font-size:13.5px;color:#d6e4ff;margin-bottom:4px;">星穹能量提升，獲得升級獎賞：</div>
+      <div class="lvlup-rewards">
+        <div class="lvlup-reward-pill">⚡ +${rewards.energy}</div>
+        <div class="lvlup-reward-pill">🪙 +${rewards.gold.toLocaleString()}</div>
+        <div class="lvlup-reward-pill">💎 +${rewards.gems}</div>
+      </div>
+      ${milestoneHtml}
+      <button class="btn-primary" style="width:100%;" onclick="closeModal()">收下獎賞</button>
+    </div>
+  `);
+}
+
+function addExp(n) {
+  state.exp += n;
+  const oldLvl = state.level;
+  let totalEnergy = 0;
+  let totalGold = 0;
+  let totalGems = 0;
+  const milestones = [];
+
+  while (state.exp >= state.level * 50) {
+    state.exp -= state.level * 50;
+    const prevLvl = state.level;
+    state.level++;
+    const prevEnergy = state.energy;
+    const rGold = state.level * 50;
+    const rGems = state.level % 5 === 0 ? 15 : 5;
+    if (state.energy < 100) {
+      state.energy = 100;
+    } else {
+      state.energy += 20;
+    }
+    const rEnergy = state.energy - prevEnergy;
+    state.gold += rGold;
+    state.gems += rGems;
+    totalEnergy += rEnergy;
+    totalGold += rGold;
+    totalGems += rGems;
+
+    if (prevLvl < 5 && state.level >= 5) {
+      state.orders[2] = makeOrder('cosmic');
+      milestones.push('解鎖 <strong>宇宙獎賞</strong>（完成訂單蒐集 12 塊宇宙碎片）！');
+    }
+    if (prevLvl < 10 && state.level >= 10) {
+      milestones.push('解鎖 <strong>神話卡冊</strong>（完成訂單蒐集 16 片神話碎片）！');
+    }
+  }
+
+  if (state.level > oldLvl) {
+    SFX.levelUp();
+    spawnLevelUpEffect();
+    spawnFloatText(document.getElementById('ui-level-badge'), `🎉 LV.${state.level}!`, '#ffd666', 18);
+    setTimeout(() => {
+      showLevelUpModal(oldLvl, state.level, { energy: totalEnergy, gold: totalGold, gems: totalGems }, milestones);
+    }, 220);
+  }
+}
+
+function findEmptyCell() {
+  const empties = [];
+  for (let i = 0; i < TOTAL; i++) if (!state.board[i]) empties.push(i);
+  if (!empties.length) return -1;
+  return empties[Math.floor(Math.random() * empties.length)];
+}
+
+function getSellPrice(item) {
+  if (!item || item.type !== 'item') return 0;
+  return Math.max(5, item.lvl * 12 + (SERIES[item.series].isSub ? 10 : 0));
+}
+
+function isValidMergeOrToolTarget(srcIdx, dstIdx) {
+  if (srcIdx === null || srcIdx === dstIdx) return false;
+  const src = state.board[srcIdx];
+  const dst = state.board[dstIdx];
+  if (!src || !dst || dst.type !== 'item') return false;
+  if (src.type === 'item') {
+    return src.series === dst.series && src.lvl === dst.lvl && src.lvl < getItemMaxLvl(src.series);
+  }
+  if (src.type === 'tool') {
+    if (src.toolId === 'scissors') return dst.lvl >= 2;
+    if (src.toolId === 'upgrader') return dst.lvl < getItemMaxLvl(dst.series);
+  }
+  return false;
+}
+
+function applyMergeHints(srcIdx) {
+  clearMergeHints();
+  if (srcIdx === null) return;
+  for (let i = 0; i < TOTAL; i++) {
+    if (isValidMergeOrToolTarget(srcIdx, i)) {
+      const cell = document.querySelector(`.cell[data-index="${i}"]`);
+      if (cell) cell.classList.add('merge-hint');
+    }
+  }
+}
+
+function clearMergeHints() {
+  document.querySelectorAll('.cell.merge-hint').forEach(c => c.classList.remove('merge-hint'));
+}
+
+// === 4. 分頁切換 ===
+window.switchTab = (tab) => {
+  SFX.tap();
+  currentTab = tab;
+  ['board', 'shop', 'codex', 'rewards', 'events'].forEach(t => {
+    document.getElementById(`page-${t}`).classList.toggle('active', t === tab);
+    document.getElementById(`nav-${t}`).classList.toggle('active', t === tab);
+  });
+  if (tab === 'shop') renderShopPage();
+  if (tab === 'codex') renderCodexPage();
+  if (tab === 'rewards') { checkDailyReset(); renderRewardsPage(); }
+  if (tab === 'events') {
+    checkDailyReset();
+    renderEventsPage();
+  }
+  updateTutorialOverlay();
+};
+
+// === 5. 飛出動畫與拖曳殘影 ===
+function playFlyAnimation(fromIdx, toIdx, item) {
+  const fromCell = document.querySelector(`.cell[data-index="${fromIdx}"]`);
+  const toCell = document.querySelector(`.cell[data-index="${toIdx}"]`);
+  if (!fromCell || !toCell) return;
+
+  const fromRect = fromCell.getBoundingClientRect();
+  const toRect = toCell.getBoundingClientRect();
+  const size = Math.min(toRect.width, toRect.height) * 0.88;
+  const startX = fromRect.left + (fromRect.width - size) / 2;
+  const startY = fromRect.top + (fromRect.height - size) / 2;
+  const endX = toRect.left + (toRect.width - size) / 2;
+  const endY = toRect.top + (toRect.height - size) / 2;
+
+  const flyEl = document.createElement('div');
+  flyEl.className = 'fly-item';
+  flyEl.style.width = `${size}px`;
+  flyEl.style.height = `${size}px`;
+  flyEl.style.left = `${startX}px`;
+  flyEl.style.top = `${startY}px`;
+  flyEl.innerHTML = renderItemHtml(item);
+  document.body.appendChild(flyEl);
+
+  const dx = endX - startX;
+  const dy = endY - startY;
+  const arcY = Math.min(0, dy * 0.5) - 36;
+
+  if (flyEl.animate) {
+    const anim = flyEl.animate([
+      { transform: 'translate(0px, 0px) scale(0.35)', opacity: 0.7 },
+      { transform: `translate(${dx * 0.5}px, ${dy * 0.5 + arcY}px) scale(1.18)`, opacity: 1, offset: 0.55 },
+      { transform: `translate(${dx}px, ${dy}px) scale(1)`, opacity: 1 }
+    ], { duration: 280, easing: 'cubic-bezier(0.22, 0.9, 0.32, 1)' });
+    anim.onfinish = () => {
+      flyEl.remove();
+      const target = document.querySelector(`.cell[data-index="${toIdx}"]`);
+      if (target) {
+        target.classList.remove('pop-in');
+        void target.offsetWidth;
+        target.classList.add('pop-in');
+      }
+    };
+  } else {
+    flyEl.remove();
+  }
+}
+
+function createDragGhost(item, x, y) {
+  removeDragGhost();
+  dragGhostEl = document.createElement('div');
+  dragGhostEl.className = 'drag-ghost';
+  dragGhostEl.style.width = '56px';
+  dragGhostEl.style.height = '56px';
+  dragGhostEl.style.left = `${x - 28}px`;
+  dragGhostEl.style.top = `${y - 28}px`;
+  dragGhostEl.innerHTML = renderItemHtml(item);
+  document.body.appendChild(dragGhostEl);
+}
+
+function moveDragGhost(x, y) {
+  if (!dragGhostEl) return;
+  dragGhostEl.style.left = `${x - 28}px`;
+  dragGhostEl.style.top = `${y - 28}px`;
+}
+
+function removeDragGhost() {
+  if (dragGhostEl) { dragGhostEl.remove(); dragGhostEl = null; }
+}
+
+// === 6. 訂單來源查詢、宇宙獎賞、星光氣泡與星穹倉庫 ===
+function showItemSource(series, lvl) {
+  SFX.tap();
+  const s = SERIES[series];
+  const genId = s.genId;
+  const gen = GENERATORS[genId];
+  const itemName = getItemName(series, lvl);
+  const baseName = getItemName(series, 1);
+  openModal('🔍 產品來源查詢', `
+    <div style="text-align:center;font-size:13px;color:#d6e4ff;">
+      <strong>Lv.${lvl} ${itemName}</strong>（${s.label}）
+    </div>
+    <div class="source-box">
+      <div class="source-node">
+        <div class="source-pic gen">${renderItemHtml({ type: 'gen', genId })}</div>
+        <span style="color:#69c0ff;">${gen.name}</span>
+      </div>
+      <div class="source-arrow">➜</div>
+      <div class="source-node">
+        <div class="source-pic">${renderItemHtml({ type: 'item', series, lvl })}</div>
+        <span style="color:#ffe58f;">Lv.${lvl} ${itemName}</span>
+      </div>
+    </div>
+    <p style="font-size:12px;line-height:1.5;color:#e6f0ff;margin:8px 0 12px;">
+      點擊棋盤上的「<strong>${gen.name}</strong>」可產出 <strong>Lv.1 ${baseName}</strong>${lvl > 1 ? `，再兩兩合成至 <strong>Lv.${lvl} ${itemName}</strong>。` : '。'}
+    </p>
+    <button class="btn-primary" style="width:100%;" onclick="locateGenerator('${genId}')">✨ 在棋盤上標記「${gen.name}」</button>
+  `);
+}
+
+window.locateGenerator = (genId) => {
+  SFX.tap();
+  closeModal();
+  if (currentTab !== 'board') switchTab('board');
+  highlightGenId = genId;
+  renderAll();
+  if (highlightGenTimer) clearTimeout(highlightGenTimer);
+  highlightGenTimer = setTimeout(() => {
+    highlightGenId = null;
+    document.querySelectorAll('.cell.source-highlight').forEach(c => c.classList.remove('source-highlight'));
+  }, 2200);
+};
+
+function openBubbleModal(idx) {
+  const b = state.board[idx];
+  if (!b || b.type !== 'bubble') return;
+  SFX.tap();
+  const remainSec = Math.max(1, Math.ceil((b.expireAt - Date.now()) / 1000));
+  const itemName = getItemName(b.series, b.lvl);
+  const goldFallback = getBubbleGoldFallback(b.lvl);
+  openModal('🫧 發現星光氣泡！', `
+    <div style="text-align:center;">
+      <div style="width:76px;height:76px;margin:0 auto 8px;border-radius:50%;background:radial-gradient(circle at 30% 25%, rgba(255,255,255,0.6), rgba(145,213,255,0.25) 50%, rgba(146,84,222,0.4));border:2px solid #bae7ff;padding:10px;display:flex;align-items:center;justify-content:center;">
+        ${renderItemHtml({ type: 'item', series: b.series, lvl: b.lvl })}
+      </div>
+      <div style="font-size:15px;font-weight:800;color:#ffe58f;">Lv.${b.lvl} ${itemName}</div>
+      <div style="font-size:12px;color:#b8c4e8;margin:4px 0 12px;">剩餘約 ${remainSec} 秒，到期後會自動轉為 🪙${goldFallback}</div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:8px;">
+      <button class="btn-primary" style="background:linear-gradient(135deg,#69c0ff,#1d39c4);color:#fff;" ${state.gems >= b.gemCost ? '' : 'disabled'} onclick="popBubble(${idx})">
+        💎 ${b.gemCost} 立即戳破並獲得物件
+      </button>
+      <button class="btn-ghost" style="padding:9px;" onclick="convertBubbleToGold(${idx})">
+        🪙 直接化為 ${goldFallback} 金幣
+      </button>
+    </div>
+  `);
+}
+
+window.popBubble = (idx) => {
+  const b = state.board[idx];
+  if (!b || b.type !== 'bubble') { closeModal(); return; }
+  if (state.gems < b.gemCost) { SFX.error(); showToast('寶石不足 💎'); return; }
+  state.gems -= b.gemCost;
+  state.board[idx] = { type: 'item', series: b.series, lvl: b.lvl };
+  markUnlocked(b.series, b.lvl);
+  pendingPopIdx = idx;
+  closeModal();
+  SFX.bubble();
+  spawnParticles(idx, b.lvl);
+  spawnFloatText(idx, `🫧 獲得 Lv.${b.lvl}!`, '#91d5ff');
+  saveState();
+  renderAll();
+};
+
+window.convertBubbleToGold = (idx) => {
+  const b = state.board[idx];
+  if (!b || b.type !== 'bubble') { closeModal(); return; }
+  const goldGain = getBubbleGoldFallback(b.lvl);
+  state.board[idx] = null;
+  state.gold += goldGain;
+  closeModal();
+  SFX.coin();
+  spawnFloatText(idx, `+🪙${goldGain}`, '#ffd666');
+  saveState();
+  renderAll();
+};
+
+function getNextSlotCost() {
+  return 10 + (state.storageCapacity - 4) * 5;
+}
+
+function openStorageModal() {
+  SFX.tap();
+  let slotsHtml = '';
+  for (let i = 0; i < state.storageCapacity; i++) {
+    const it = state.storage[i];
+    if (it) {
+      const label = it.type === 'tool' ? TOOLS[it.toolId].name : `Lv.${it.lvl}`;
+      slotsHtml += `<div class="storage-slot" onclick="withdrawFromStorage(${i})" title="點擊取出至棋盤">
+        ${renderItemHtml(it)}
+        <div class="lvl-badge">${label}</div>
+      </div>`;
+    } else {
+      slotsHtml += `<div class="storage-slot empty">空位</div>`;
+    }
+  }
+  if (state.storageCapacity < MAX_STORAGE_SLOTS) {
+    const cost = getNextSlotCost();
+    slotsHtml += `<div class="storage-slot locked" onclick="expandStorageSlot()">
+      <span style="font-size:18px;">🔓</span>
+      <span>💎 ${cost}</span>
+    </div>`;
+  }
+
+  openModal(`🎒 星穹倉庫（${state.storage.length}/${state.storageCapacity}）`, `
+    <p style="font-size:12px;color:#d6e4ff;margin:0 0 6px;">
+      點擊已存放的物件即可取回棋盤；點選棋盤物件後按「存入」即可收進倉庫。
+    </p>
+    <div class="storage-grid">${slotsHtml}</div>
+    <button class="btn-primary" style="width:100%;margin-top:6px;" onclick="closeModal()">關閉</button>
+  `);
+}
+
+window.withdrawFromStorage = (sIdx) => {
+  const it = state.storage[sIdx];
+  if (!it) return;
+  const empty = findEmptyCell();
+  if (empty === -1) {
+    SFX.error();
+    showToast('棋盤已滿！請先清出空格。');
+    return;
+  }
+  state.storage.splice(sIdx, 1);
+  state.board[empty] = it;
+  pendingPopIdx = empty;
+  SFX.spawn();
+  saveState();
+  renderAll();
+  openStorageModal();
+};
+
+window.expandStorageSlot = () => {
+  if (state.storageCapacity >= MAX_STORAGE_SLOTS) return;
+  const cost = getNextSlotCost();
+  if (state.gems < cost) {
+    SFX.error();
+    showToast(`寶石不足，需要 💎${cost}`);
+    return;
+  }
+  state.gems -= cost;
+  state.storageCapacity += 1;
+  SFX.levelUp();
+  showToast(`已解鎖第 ${state.storageCapacity} 格倉庫！`);
+  saveState();
+  renderAll();
+  openStorageModal();
+};
+
+document.getElementById('btn-bag').onclick = openStorageModal;
+
+document.getElementById('btn-store').onclick = () => {
+  const idx = parseInt(document.getElementById('btn-store').dataset.idx, 10);
+  const item = state.board[idx];
+  if (!item || (item.type !== 'item' && item.type !== 'tool')) return;
+  if (state.storage.length >= state.storageCapacity) {
+    SFX.error();
+    showToast('倉庫已滿！點 🎒 可用寶石擴充格位。');
+    return;
+  }
+  state.storage.push(item);
+  state.board[idx] = null;
+  selectedIdx = null;
+  hideItemActionBtns();
+  SFX.tap();
+  spawnFloatText(document.getElementById('btn-bag'), '📥 已存入', '#91d5ff', -14);
+  saveState();
+  renderAll();
+};
+
+function grantCosmicGift() {
+  SFX.levelUp();
+  state.cosmicShards = 0;
+  state.cosmicSetCount += 1;
+  state.cosmicHardSpawned = false;
+  const mainKeys = ['planet', 'zodiac', 'house'];
+  let placed = 0;
+  for (let i = 0; i < 8; i++) {
+    const empty = findEmptyCell();
+    if (empty === -1) break;
+    const series = mainKeys[Math.floor(Math.random() * mainKeys.length)];
+    const lvl = 2 + Math.floor(Math.random() * 4);
+    state.board[empty] = { type: 'item', series, lvl };
+    markUnlocked(series, lvl);
+    placed++;
+  }
+  const extraGold = (8 - placed) * 60;
+  if (extraGold > 0) state.gold += extraGold;
+  openModal('🌌 宇宙獎賞達成！', `
+    <p style="line-height:1.6;">恭喜你集齊 12 塊宇宙碎片！</p>
+    <p style="color:#ffe58f;font-weight:800;">已送出 ${placed} 件 Lv.2～5 星象禮物到棋盤${extraGold > 0 ? `（棋盤已滿的 ${8 - placed} 件已折算為 🪙+${extraGold}）` : ''}！</p>
+    <button class="btn-primary" style="width:100%;" onclick="closeModal()">太棒了</button>
+  `);
+}
+
+// === 7. 棋盤操作邏輯 ===
+function tryUseTool(toolIdx, targetIdx) {
+  const tool = state.board[toolIdx];
+  const target = state.board[targetIdx];
+  if (!tool || tool.type !== 'tool' || !target || target.type !== 'item') return false;
+
+  if (tool.toolId === 'scissors') {
+    if (target.lvl <= 1) {
+      SFX.error();
+      showToast('Lv.1 物件無法再拆分喔！');
+      return false;
+    }
+    const newLvl = target.lvl - 1;
+    state.board[targetIdx] = { type: 'item', series: target.series, lvl: newLvl };
+    state.board[toolIdx] = { type: 'item', series: target.series, lvl: newLvl };
+    pendingPopIdx = targetIdx;
+    markUnlocked(target.series, newLvl);
+    SFX.tool();
+    spawnParticles(targetIdx, 4);
+    spawnFloatText(targetIdx, '✂️ 拆分成功', '#ffccc7');
+    showInfo(state.board[targetIdx], targetIdx);
+    showToast('✂️ 已成功拆分為兩個低一級物件');
+    saveState();
+    return true;
+  }
+
+  if (tool.toolId === 'upgrader') {
+    const maxLvl = getItemMaxLvl(target.series);
+    if (target.lvl >= maxLvl) {
+      SFX.error();
+      showToast('此物件已達最高等級！');
+      return false;
+    }
+    const newLvl = target.lvl + 1;
+    state.board[targetIdx] = { type: 'item', series: target.series, lvl: newLvl };
+    state.board[toolIdx] = null;
+    pendingPopIdx = targetIdx;
+    markUnlocked(target.series, newLvl);
+    state.koiScore += newLvl * 4;
+    const expGain = newLvl * 5;
+    addExp(expGain);
+    SFX.tool();
+    spawnParticles(targetIdx, newLvl);
+    spawnFloatText(targetIdx, `⬆️ Lv.${newLvl} (+${expGain} EXP)`, '#b7eb8f');
+    showInfo(state.board[targetIdx], targetIdx);
+    showToast(`⬆️ 已升級為 Lv.${newLvl} ${getItemName(target.series, newLvl)}`);
+    saveState();
+    return true;
+  }
+  return false;
+}
+
+function finishTutorial() {
+  state.tutStep = 11;
+  state.gold += 100;
+  state.energy += 20;
+  state.orders = [makeOrder('easy'), makeOrder('mid'), makeOrder('hard')];
+  saveState();
+  SFX.levelUp();
+  setTimeout(() => {
+    openModal('🎉 新手教學完成 (11/11)', `
+      <p style="line-height:1.6;">太厲害了！你已經完全掌握星球、星座、宮位生成器，以及專屬副線的合成方式！</p>
+      <p style="color:#ffe58f;font-weight:800;">獲得新人畢業禮：🪙 +100 金幣、⚡ +20 體力！</p>
+      <button class="btn-primary" style="width:100%;" onclick="closeModal()">開始探索星穹</button>
+    `);
+  }, 260);
+}
+
+function mergeCells(from, to) {
+  const a = state.board[from];
+  const newLvl = a.lvl + 1;
+  state.board[to] = { type: 'item', series: a.series, lvl: newLvl };
+  state.board[from] = null;
+  pendingPopIdx = to;
+  markUnlocked(a.series, newLvl);
+  state.koiScore += newLvl * 4;
+  const expGain = newLvl * 5;
+  addExp(expGain);
+
+  SFX.merge(newLvl);
+  spawnParticles(to, newLvl);
+  spawnFloatText(to, `+${expGain} EXP`, '#91d5ff', -6);
+
+  if (state.tutStep >= 11 && newLvl >= 4 && Math.random() < 0.20) {
+    const empty = findEmptyCell();
+    if (empty !== -1) {
+      state.board[empty] = {
+        type: 'bubble',
+        series: a.series,
+        lvl: newLvl,
+        gemCost: getBubbleGemCost(newLvl),
+        expireAt: Date.now() + BUBBLE_DURATION_MS
+      };
+      setTimeout(() => {
+        SFX.bubble();
+        spawnFloatText(empty, '🫧 星光氣泡!', '#bae7ff');
+      }, 180);
+    }
+  }
+
+  showInfo(state.board[to], to);
+  if (state.tutStep === 2 && a.series === 'planet' && newLvl >= 2) {
+    state.tutStep = 3;
+  } else if (state.tutStep === 5 && a.series === 'zodiac' && newLvl >= 3) {
+    state.tutStep = 6;
+  } else if (state.tutStep === 10 && SERIES[a.series].isSub && newLvl >= 2) {
+    finishTutorial();
+  }
+  saveState();
+}
+
+function handleCellTap(idx) {
+  const cellItem = state.board[idx];
+
+  if (cellItem && cellItem.type === 'bubble') {
+    openBubbleModal(idx);
+    return;
+  }
+
+  if (selectedIdx !== null && selectedIdx !== idx) {
+    const src = state.board[selectedIdx];
+    if (src && src.type === 'tool' && cellItem && cellItem.type === 'item') {
+      if (tryUseTool(selectedIdx, idx)) {
+        selectedIdx = null;
+        renderAll();
+        return;
+      }
+    }
+    if (src && src.type === 'item' && cellItem && cellItem.type === 'item' &&
+        src.series === cellItem.series && src.lvl === cellItem.lvl && src.lvl < getItemMaxLvl(src.series)) {
+      mergeCells(selectedIdx, idx);
+      selectedIdx = null;
+      renderAll();
+      return;
+    }
+    if (src && !cellItem) {
+      SFX.tap();
+      state.board[idx] = src;
+      state.board[selectedIdx] = null;
+      selectedIdx = idx;
+      showInfo(src, idx);
+      saveState();
+      renderAll();
+      return;
+    }
+  }
+
+  if (cellItem && cellItem.type === 'gen') {
+    showInfo(cellItem, idx);
+    if (state.energy <= 0) {
+      SFX.error();
+      showToast('體力不足！請稍候回復或到商店補給 ⚡');
+      return;
+    }
+    const empty = findEmptyCell();
+    if (empty === -1) {
+      SFX.error();
+      showToast('棋盤已滿！可存入 🎒 倉庫或先合成。');
+      return;
+    }
+    const gen = GENERATORS[cellItem.genId];
+    if (state.energy >= MAX_REGEN_ENERGY) state.lastEnergyTime = Date.now();
+    state.energy -= 1;
+
+    let spawnedSeries = gen.series;
+    if (state.tutStep <= 5 || state.tutStep === 7) {
+      spawnedSeries = gen.series;
+    } else if (state.tutStep === 9) {
+      if (state.tutStep8Clicks === 0) {
+        spawnedSeries = gen.subSeries;
+        state.tutSubGenId = cellItem.genId;
+        state.tutSubSeries = gen.subSeries;
+        state.tutStep8Clicks = 1;
+      } else if (cellItem.genId === state.tutSubGenId) {
+        state.tutStep8Clicks += 1;
+        spawnedSeries = state.tutStep8Clicks >= 3
+          ? state.tutSubSeries
+          : (Math.random() < gen.subChance ? gen.subSeries : gen.series);
+        if (state.tutStep8Clicks >= 3) state.tutStep = 10;
+      } else {
+        spawnedSeries = Math.random() < gen.subChance ? gen.subSeries : gen.series;
+      }
+    } else {
+      spawnedSeries = Math.random() < gen.subChance ? gen.subSeries : gen.series;
+    }
+
+    const spawnedItem = { type: 'item', series: spawnedSeries, lvl: 1 };
+    state.board[empty] = spawnedItem;
+    markUnlocked(spawnedSeries, 1);
+
+    if (state.tutStep === 0 && cellItem.genId === 'gen_planet') state.tutStep = 1;
+    else if (state.tutStep === 1 && cellItem.genId === 'gen_planet') state.tutStep = 2;
+    else if (state.tutStep === 4 && cellItem.genId === 'gen_zodiac') state.tutStep = 5;
+    else if (state.tutStep === 7 && cellItem.genId === 'gen_house') state.tutStep = 8;
+
+    SFX.spawn();
+    saveState();
+    selectedIdx = idx;
+    pendingBumpIdx = idx;
+    renderAll();
+    playFlyAnimation(idx, empty, spawnedItem);
+    return;
+  }
+
+  if (cellItem) SFX.tap();
+  selectedIdx = cellItem ? idx : null;
+  if (cellItem) showInfo(cellItem, idx);
+  else hideItemActionBtns();
+  renderAll();
+}
+
+function hideItemActionBtns() {
+  document.getElementById('btn-sell').classList.remove('show');
+  document.getElementById('btn-store').classList.remove('show');
+}
+
+function showInfo(item, idx) {
+  document.getElementById('info-icon').innerHTML = renderItemHtml(item);
+  const sellBtn = document.getElementById('btn-sell');
+  const storeBtn = document.getElementById('btn-store');
+  if (item.type === 'tool') {
+    document.getElementById('info-title').textContent = TOOLS[item.toolId].name;
+    document.getElementById('info-desc').textContent = TOOLS[item.toolId].desc;
+    sellBtn.classList.remove('show');
+    storeBtn.dataset.idx = idx;
+    storeBtn.classList.add('show');
+  } else if (item.type === 'gen') {
+    const g = GENERATORS[item.genId];
+    document.getElementById('info-title').textContent = g.name;
+    document.getElementById('info-desc').textContent = `點擊消耗 1 體力，有機會產出主線或專屬副線物件。`;
+    hideItemActionBtns();
+  } else if (item.type === 'item') {
+    const s = SERIES[item.series];
+    const maxL = s.maxLvl;
+    document.getElementById('info-title').textContent = `${getItemName(item.series, item.lvl)}（Lv.${item.lvl}）`;
+    document.getElementById('info-desc').textContent = item.lvl < maxL
+      ? `拖曳相同物件合成為「${s.names[item.lvl]}」。`
+      : `已達此系列最高等級！`;
+    const price = getSellPrice(item);
+    sellBtn.textContent = `賣 🪙${price}`;
+    sellBtn.dataset.idx = idx;
+    sellBtn.classList.add('show');
+    storeBtn.dataset.idx = idx;
+    storeBtn.classList.add('show');
+  }
+}
+
+document.getElementById('btn-sell').onclick = () => {
+  const idx = parseInt(document.getElementById('btn-sell').dataset.idx, 10);
+  const item = state.board[idx];
+  if (!item || item.type !== 'item') return;
+  const price = getSellPrice(item);
+  SFX.coin();
+  spawnFloatText(idx, `+🪙${price}`, '#ffd666');
+  state.board[idx] = null;
+  state.gold += price;
+  selectedIdx = null;
+  hideItemActionBtns();
+  showToast(`已出售，獲得 🪙${price}`);
+  saveState();
+  renderAll();
+};
+
+function countItem(series, lvl) {
+  let c = 0;
+  for (const it of state.board) {
+    if (it && it.type === 'item' && it.series === series && it.lvl === lvl) c++;
+  }
+  return c;
+}
+
+function canFulfill(order) {
+  const need = {};
+  for (const r of order.reqs) {
+    const k = getItemKey(r.series, r.lvl);
+    need[k] = (need[k] || 0) + 1;
+  }
+  return Object.keys(need).every(k => {
+    const last = k.lastIndexOf('_');
+    return countItem(k.slice(0, last), parseInt(k.slice(last + 1), 10)) >= need[k];
+  });
+}
+
+function fulfillOrder(oIdx, cardEl) {
+  const order = state.orders[oIdx];
+  if (!canFulfill(order)) return;
+  for (const r of order.reqs) {
+    const idx = state.board.findIndex(it => it && it.type === 'item' && it.series === r.series && it.lvl === r.lvl);
+    if (idx !== -1) state.board[idx] = null;
+  }
+  state.gold += order.gold;
+  SFX.order();
+  spawnFloatText(cardEl, `+🪙${order.gold}`, '#ffd666', -8);
+  setTimeout(() => spawnFloatText(cardEl, `+${order.exp} EXP`, '#91d5ff', 10), 140);
+
+  addExp(order.exp);
+  if (state.level >= 10 && state.mythShards < 16) {
+    state.mythShards = Math.min(16, state.mythShards + order.shards);
+  }
+  if (state.level >= 5 && order.cosmicShard) {
+    state.cosmicShards += order.cosmicShard;
+    showToast(`獲得宇宙碎片 +${order.cosmicShard} 🌌`);
+    if (state.cosmicShards >= 12) grantCosmicGift();
+  } else {
+    showToast(`交付完成！🪙+${order.gold}`);
+  }
+
+  if (state.tutStep === 3 && oIdx === 0) {
+    state.tutStep = 4;
+    state.orders[0] = { diff: 'easy', npcIdx: 1, gold: 80, exp: 35, shards: 1, cosmicShard: 0, reqs: [{ series: 'zodiac', lvl: 3 }] };
+  } else if (state.tutStep === 6 && oIdx === 0) {
+    state.tutStep = 7;
+    state.orders[0] = { diff: 'mid', npcIdx: 2, gold: 100, exp: 40, shards: 2, cosmicShard: 0, reqs: [{ series: 'house', lvl: 1 }, { series: 'zodiac', lvl: 1 }] };
+  } else if (state.tutStep === 8 && oIdx === 0) {
+    state.tutStep = 9;
+    state.tutStep8Clicks = 0;
+    state.orders[0] = makeOrder('easy');
+  } else {
+    const nextDiff = (state.level >= 5 && oIdx === 2) ? 'cosmic' : (oIdx === 0 ? 'easy' : oIdx === 1 ? 'mid' : 'hard');
+    state.orders[oIdx] = makeOrder(nextDiff);
+  }
+
+  saveState();
+  renderAll();
+}
+
+// === 8. 主畫面與各分頁渲染 ===
+function renderAll() {
+  document.getElementById('ui-level').textContent = state.level;
+  const expNeed = state.level * 50;
+  const expPct = Math.min(100, Math.max(0, (state.exp / expNeed) * 100));
+  const expFillEl = document.getElementById('ui-exp-fill');
+  if (expFillEl) expFillEl.style.width = `${expPct}%`;
+  const lvlBadge = document.getElementById('ui-level-badge');
+  if (lvlBadge) lvlBadge.title = `經驗值 ${state.exp} / ${expNeed}`;
+
+  renderEnergyUI();
+  document.getElementById('ui-gold').textContent = state.gold.toLocaleString();
+  document.getElementById('ui-gems').textContent = state.gems;
+  document.getElementById('ui-bag-count').textContent = `${state.storage.length}/${state.storageCapacity}`;
+
+  const catBadge = document.getElementById('btn-cosmic-cat');
+  const catPill = document.getElementById('ui-cosmic-pill');
+  if (state.level >= 5) {
+    catBadge.classList.remove('locked');
+    catPill.textContent = `${state.cosmicShards}/12`;
+  } else {
+    catBadge.classList.add('locked');
+    catPill.textContent = 'Lv.5';
+  }
+
+  const hasCodexReward = Object.keys(state.unlocked).some(k => !state.codexClaimed[k]);
+  document.getElementById('dot-codex').classList.toggle('show', hasCodexReward);
+  const hasKoiReward = [50, 120, 250].some(t => state.koiScore >= t && !state.koiClaimed[t]);
+  const hasDailyReward = !state.dailyClaimed;
+  const hasMythReward = state.level >= 10 && state.mythShards >= 16 && !state.mythClaimed;
+  const hasEventReward = hasKoiReward || hasDailyReward || hasMythReward;
+  const dotRewards = document.getElementById('dot-rewards');
+  if (dotRewards) dotRewards.classList.toggle('show', hasEventReward);
+  document.getElementById('dot-events').classList.toggle('show', hasEventReward);
+
+  // 渲染上方橫向滑動區（3 張訂單 + 活動快捷卡）
+  const sliderEl = document.getElementById('top-slider');
+  const prevScrollLeft = sliderEl.scrollLeft;
+  sliderEl.innerHTML = '';
+
+  // 先放 3 張訂單（方便新手教學聚光燈定位，且一打開就看得到訂單）
+  state.orders.forEach((order, oIdx) => {
+    const ready = canFulfill(order);
+    const diffMap = { easy: '簡單', mid: '普通', hard: '困難', cosmic: '宇宙' };
+    const card = document.createElement('div');
+    card.className = 'order-card' + (order.diff === 'cosmic' ? ' cosmic-order' : '');
+    const stock = {};
+    order.reqs.forEach(r => {
+      const k = getItemKey(r.series, r.lvl);
+      if (stock[k] === undefined) stock[k] = countItem(r.series, r.lvl);
+    });
+
+    card.innerHTML = `
+      <div class="order-header">
+        <div class="npc-wrap">
+          <div class="npc-avatar">${renderNpcAvatar(order.npcIdx || 0)}</div>
+          <div class="npc-meta">
+            <span class="npc-role">${(NPCS[(order.npcIdx || 0) % NPCS.length] || {}).name || ''}</span>
+            <span class="diff-tag diff-${order.diff}">${diffMap[order.diff] || '簡單'}</span>
+          </div>
+        </div>
+      </div>
+      <div class="order-reqs ${ready ? 'is-ready' : ''}">
+        ${order.reqs.map(r => {
+          const k = getItemKey(r.series, r.lvl);
+          const ok = stock[k] > 0;
+          if (ok) stock[k]--;
+          return `<div class="req-item ${ok ? 'ready' : ''}" data-series="${r.series}" data-lvl="${r.lvl}">
+            ${renderItemHtml({ type: 'item', series: r.series, lvl: r.lvl })}
+            <span class="check">✓</span>
+          </div>`;
+        }).join('')}
+        ${ready ? `<button class="deliver-overlay-btn" type="button">✓ 交付訂單</button>` : ''}
+      </div>
+      <div class="order-footer-bar">
+        <div class="order-reward-row">
+          <span>🪙${order.gold}</span>
+          ${state.level >= 5 && order.cosmicShard ? `<span>🌌+${order.cosmicShard}</span>` : ''}
+        </div>
+        <button class="order-btn ${ready ? 'ready' : ''}" ${ready ? '' : 'disabled'}>${ready ? '可交付' : '收集中'}</button>
+      </div>
+    `;
+    card.querySelectorAll('.req-item').forEach(el => {
+      el.onclick = (e) => {
+        e.stopPropagation();
+        showItemSource(el.dataset.series, parseInt(el.dataset.lvl, 10));
+      };
+    });
+    const overlayBtn = card.querySelector('.deliver-overlay-btn');
+    if (overlayBtn) overlayBtn.onclick = (e) => { e.stopPropagation(); fulfillOrder(oIdx, card); };
+    card.querySelector('.order-btn').onclick = () => fulfillOrder(oIdx, card);
+    sliderEl.appendChild(card);
+  });
+
+  sliderEl.scrollLeft = prevScrollLeft;
+
+  // 渲染棋盤
+  const board = document.getElementById('board');
+  board.innerHTML = '';
+  const now = Date.now();
+  for (let i = 0; i < TOTAL; i++) {
+    const r = Math.floor(i / COLS);
+    const c = i % COLS;
+    const item = state.board[i];
+    let cls = `cell ${(r + c) % 2 === 0 ? 'dark' : 'light'}`;
+    if (selectedIdx === i) cls += ' selected';
+    if (selectedIdx !== null && isValidMergeOrToolTarget(selectedIdx, i)) cls += ' merge-hint';
+    if (highlightGenId && item && item.type === 'gen' && item.genId === highlightGenId) cls += ' source-highlight';
+    if (pendingBumpIdx === i) cls += ' gen-bump';
+    if (pendingPopIdx === i) cls += ' pop-in';
+
+    const cell = document.createElement('div');
+    cell.className = cls;
+    cell.dataset.index = i;
+    if (item) {
+      if (item.type === 'bubble') {
+        const remainSec = Math.max(1, Math.ceil((item.expireAt - now) / 1000));
+        cell.innerHTML = `<div class="bubble-shell">${renderItemHtml({ type: 'item', series: item.series, lvl: item.lvl })}</div><div class="bubble-timer">${remainSec}s</div>`;
+      } else {
+        let badge = '';
+        if (item.type === 'gen') badge = `<div class="gen-badge">⚡</div>`;
+        else if (item.type === 'tool') badge = `<div class="tool-badge ${item.toolId === 'upgrader' ? 'up' : ''}">${item.toolId === 'scissors' ? '拆分' : '升1級'}</div>`;
+        else badge = `<div class="lvl-badge">${item.lvl}</div>${SERIES[item.series].isSub ? '<div class="sub-dot"></div>' : ''}`;
+        cell.innerHTML = `<div class="item-visual">${renderItemHtml(item)}</div>${badge}`;
+      }
+    }
+
+    cell.onpointerdown = (e) => {
+      if (!item || item.type === 'bubble') {
+        handleCellTap(i);
+        return;
+      }
+      dragIdx = i;
+      isDragging = false;
+      startX = e.clientX;
+      startY = e.clientY;
+    };
+    board.appendChild(cell);
+  }
+
+  pendingBumpIdx = null;
+  pendingPopIdx = null;
+
+  if (currentTab === 'shop') renderShopPage();
+  if (currentTab === 'codex') renderCodexPage();
+  if (currentTab === 'rewards') renderRewardsPage();
+  if (currentTab === 'events') renderEventsPage();
+  updateTutorialOverlay();
+}
+
+function renderShopPage() {
+  const mythLocked = state.level < 10;
+  document.getElementById('page-shop').innerHTML = `
+    <div class="panel-card">
+      <div class="section-title"><span>🧰 強力道具（買完送到棋盤）</span><span style="font-size:11px;color:#d6e4ff;">🪙 ${state.gold.toLocaleString()} ｜ 💎 ${state.gems}</span></div>
+      <div class="shop-grid-2">
+        <div class="shop-card special">
+          <div class="shop-pic">✂️</div>
+          <div class="shop-name">剪刀<small style="color:#ffccc7">拆成兩個低一級物件</small></div>
+          <button class="shop-buy-btn" ${state.gold >= 2000 ? '' : 'disabled'} onclick="buyTool('scissors')">🪙 2,000</button>
+        </div>
+        <div class="shop-card special">
+          <div class="shop-pic">⬆️</div>
+          <div class="shop-name">升級器<small style="color:#b7eb8f">直接提升一級</small></div>
+          <button class="shop-buy-btn" ${state.gold >= 20000 ? '' : 'disabled'} onclick="buyTool('upgrader')">🪙 20,000</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel-card">
+      <div class="section-title"><span>✨ 常駐補給</span></div>
+      <div class="shop-grid-2">
+        <div class="shop-card">
+          <div class="shop-pic">⚡</div>
+          <div class="shop-name">能量藥水<small style="color:#ffe58f">+30 體力</small></div>
+          <button class="shop-buy-btn" ${state.gold >= 60 ? '' : 'disabled'} onclick="buySupply('energy')">🪙 60</button>
+        </div>
+        <div class="shop-card gem-card">
+          <div class="shop-pic">🧪</div>
+          <div class="shop-name">星穹能量瓶<small style="color:#91d5ff">+100 體力</small></div>
+          <button class="shop-buy-btn gem-btn" ${state.gems >= 10 ? '' : 'disabled'} onclick="buySupply('gem_energy')">💎 10</button>
+        </div>
+        <div class="shop-card">
+          <div class="shop-pic">🎁</div>
+          <div class="shop-name">隨機星匣<small style="color:#ffe58f">Lv.1~2 物件</small></div>
+          <button class="shop-buy-btn" ${state.gold >= 45 ? '' : 'disabled'} onclick="buySupply('box')">🪙 45</button>
+        </div>
+        <div class="shop-card ${mythLocked ? 'sold' : ''}">
+          <div class="shop-pic">🃏</div>
+          <div class="shop-name">神話碎片<small style="color:#ffe58f">${mythLocked ? 'Lv.10 解鎖' : '+1 碎片'}</small></div>
+          <button class="shop-buy-btn" ${(!mythLocked && state.gold >= 150 && state.mythShards < 16) ? '' : 'disabled'} onclick="buySupply('shard')">🪙 150</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel-card">
+      <div class="section-title">
+        <span>🛍️ 每日精選</span>
+        <button class="btn-ghost" ${state.gold >= 20 ? '' : 'disabled'} onclick="refreshShop()">🔄 換一批 (🪙20)</button>
+      </div>
+      <div class="shop-grid-3">
+        ${state.shopItems.map((it, idx) => `
+          <div class="shop-card ${it.sold ? 'sold' : ''}">
+            <div class="shop-pic">${renderItemHtml({ type: 'item', series: it.series, lvl: it.lvl })}</div>
+            <div class="shop-name">Lv.${it.lvl} ${getItemName(it.series, it.lvl)}</div>
+            <button class="shop-buy-btn" ${(!it.sold && state.gold >= it.price) ? '' : 'disabled'} onclick="buyShopItem(${idx})">${it.sold ? '已售出' : '🪙 ' + it.price}</button>
+          </div>
+        `).join('')}
+      </div>
+    </div>
+  `;
+}
+
+function renderCodexPage() {
+  const showSub = codexFilter === 'sub';
+  document.getElementById('codex-tab-main').classList.toggle('active', !showSub);
+  document.getElementById('codex-tab-sub').classList.toggle('active', showSub);
+  let html = '';
+  for (const sKey of Object.keys(SERIES)) {
+    const s = SERIES[sKey];
+    if (s.isSub !== showSub) continue;
+    html += `<div class="panel-card" style="margin-top:8px;">
+      <div class="section-title"><span>${s.label}</span><span style="font-size:11px;color:#b8c4e8;">最高 ${s.maxLvl} 級</span></div>
+      <div class="card-grid">`;
+    for (let l = 1; l <= s.maxLvl; l++) {
+      const k = getItemKey(sKey, l);
+      const u = !!state.unlocked[k];
+      const cl = !!state.codexClaimed[k];
+      html += `<div class="codex-card ${u ? '' : 'locked'}" ${u ? `onclick="openCodexDetail('${sKey}', ${l})"` : ''}>
+        <div class="mini-pic" style="${u ? '' : 'display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:900;color:#ffe58f;background:rgba(10,14,34,0.9);border:1.5px dashed rgba(255,214,102,0.45);border-radius:10px;'}">
+          ${u ? renderItemHtml({ type: 'item', series: sKey, lvl: l }) : '?'}
+        </div>
+        <div>Lv.${l} ${u ? s.names[l - 1] : '???'}</div>
+        ${u && !cl ? `<button class="claim-btn" onclick="event.stopPropagation(); claimCodex('${k}', this)">領 🪙25+💎2</button>` : ''}
+      </div>`;
+    }
+    html += `</div></div>`;
+  }
+  document.getElementById('codex-content').innerHTML = html;
+}
+
+function renderRewardsPage() {
+  const hasKoiReward = [50, 120, 250].some(t => state.koiScore >= t && !state.koiClaimed[t]);
+  const hasDailyReward = !state.dailyClaimed;
+  const hasMythReward = state.level >= 10 && state.mythShards >= 16 && !state.mythClaimed;
+  const rewardCards = [
+    { ico: '🌌', title: '宇宙獎賞', sub: state.level >= 5 ? `${state.cosmicShards}/12 碎片` : 'Lv.5 解鎖', desc: '完成指定訂單集齊 12 塊碎片，送 8 件 Lv.2～5 星象禮物。', notify: false, action: 'showCosmicModal()' },
+    { ico: '🎏', title: '錦鯉衝刺', sub: `目前 ${state.koiScore} 分`, desc: '合成與完成訂單累積積分，達標可領金幣與寶石。', notify: hasKoiReward, action: "switchTab('events')" },
+    { ico: '🎁', title: '七日星禮', sub: state.dailyClaimed ? '明日再來' : '今日可領取', desc: `第 ${state.dailyDay} / 7 天簽到，領取 ⚡30 + 🪙100。`, notify: hasDailyReward, action: "switchTab('events')" },
+    { ico: '🃏', title: '神話卡冊', sub: state.level >= 10 ? `${state.mythShards}/16 碎片` : 'Lv.10 解鎖', desc: '集齊 16 片神話碎片，領取 🪙5000 + 💎300 + ⚡100 大獎。', notify: hasMythReward, action: "switchTab('events')" }
+  ];
+  document.getElementById('page-rewards').innerHTML = `
+    <div class="panel-card">
+      <div class="section-title"><span>🎁 獎賞中心</span><span style="font-size:11px;color:#d6e4ff;">點擊卡片前往查看或領取</span></div>
+      <div class="shop-grid-2">
+        ${rewardCards.map(rc => `
+          <div class="event-banner-card ${rc.notify ? 'has-reward' : ''}" style="width:100%;height:auto;min-height:132px;padding:12px 10px;gap:6px;" onclick="${rc.action}">
+            <div class="ev-ico" style="font-size:32px;">${rc.ico}</div>
+            <div class="ev-title" style="font-size:13px;">${rc.title}</div>
+            <div style="font-size:10.5px;color:#d6e4ff;line-height:1.35;">${rc.desc}</div>
+            <div class="ev-sub" style="margin-top:2px;">${rc.sub}</div>
+          </div>
+        `).join('')}
+      </div>
+    </div>
+  `;
+}
+
+function renderEventsPage() {
+  const tiers = [50, 120, 250];
+  document.getElementById('page-events').innerHTML = `
+    <div class="panel-card">
+      <div class="section-title"><span>🌌 宇宙獎賞（12 碎片）</span><span>${state.level >= 5 ? `${state.cosmicShards}/12` : 'Lv.5 解鎖'}</span></div>
+      <p style="font-size:12px;color:#d6e4ff;line-height:1.5;margin:0;">
+        達到 <strong>Lv.5</strong> 後，部分訂單將掉落宇宙碎片（每組必有一張 8 級以上訂單）。集齊 12 塊即送 <strong>8 件 Lv.2～5 禮物</strong>！
+      </p>
+    </div>
+
+    <div class="panel-card">
+      <div class="section-title"><span>🎏 錦鯉衝刺</span><span>積分 ${state.koiScore}</span></div>
+      ${tiers.map(t => {
+        const can = state.koiScore >= t && !state.koiClaimed[t];
+        return `<div class="event-item">
+          <span>積分達 ${t} 分（🪙${t} + 💎10）</span>
+          ${state.koiClaimed[t] ? '<span>✅ 已領</span>' : `<button class="btn-primary" ${can ? '' : 'disabled'} onclick="claimKoi(${t}, this)">領取</button>`}
+        </div>`;
+      }).join('')}
+    </div>
+
+    <div class="panel-card">
+      <div class="section-title"><span>🎁 七日星禮</span><span>第 ${state.dailyDay} / 7 天</span></div>
+      <div class="event-item">
+        <span>今日簽到：⚡30 + 🪙100</span>
+        <button class="btn-primary" ${state.dailyClaimed ? 'disabled' : ''} onclick="claimDaily(this)">${state.dailyClaimed ? '明日再來' : '領取'}</button>
+      </div>
+    </div>
+
+    <div class="panel-card">
+      <div class="section-title"><span>🃏 神話卡冊</span><span>${state.level >= 10 ? `${state.mythShards}/16` : 'Lv.10 解鎖'}</span></div>
+      <div class="event-item">
+        <span>集齊 16 片大獎：🪙5000 + 💎300 + ⚡100</span>
+        <button class="btn-primary" ${(state.level >= 10 && state.mythShards >= 16 && !state.mythClaimed) ? '' : 'disabled'} onclick="claimMyth(this)">${state.mythClaimed ? '已領取' : '領取'}</button>
+      </div>
+    </div>
+  `;
+}
+
+// === 9. 全域拖曳與放開事件（含電腦滑鼠滑動上方活動/訂單列） ===
+const topSliderEl = document.getElementById('top-slider');
+let isSliderDown = false, sliderStartX = 0, sliderScrollLeft = 0;
+topSliderEl.addEventListener('mousedown', (e) => {
+  isSliderDown = true;
+  sliderStartX = e.pageX - topSliderEl.offsetLeft;
+  sliderScrollLeft = topSliderEl.scrollLeft;
+});
+window.addEventListener('mouseup', () => { isSliderDown = false; });
+topSliderEl.addEventListener('mousemove', (e) => {
+  if (!isSliderDown) return;
+  e.preventDefault();
+  const x = e.pageX - topSliderEl.offsetLeft;
+  topSliderEl.scrollLeft = sliderScrollLeft - (x - sliderStartX) * 1.2;
+});
+topSliderEl.addEventListener('wheel', (e) => {
+  if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
+    e.preventDefault();
+    topSliderEl.scrollLeft += e.deltaY;
+  }
+}, { passive: false });
+
+window.addEventListener('pointermove', (e) => {
+  if (dragIdx === null) return;
+  if (Math.hypot(e.clientX - startX, e.clientY - startY) > 8) {
+    if (!isDragging) {
+      isDragging = true;
+      const srcCell = document.querySelector(`.cell[data-index="${dragIdx}"]`);
+      if (srcCell) srcCell.classList.add('dragging');
+      if (state.board[dragIdx]) createDragGhost(state.board[dragIdx], e.clientX, e.clientY);
+      applyMergeHints(dragIdx);
+    }
+    moveDragGhost(e.clientX, e.clientY);
+    const el = document.elementFromPoint(e.clientX, e.clientY);
+    const targetCell = el ? el.closest('.cell') : null;
+    document.querySelectorAll('.cell.drop-target').forEach(c => c.classList.remove('drop-target'));
+    if (targetCell && Number(targetCell.dataset.index) !== dragIdx) {
+      targetCell.classList.add('drop-target');
+    }
+  }
+});
+
+window.addEventListener('pointerup', (e) => {
+  if (dragIdx === null) return;
+  removeDragGhost();
+  clearMergeHints();
+  document.querySelectorAll('.cell.drop-target').forEach(c => c.classList.remove('drop-target'));
+  document.querySelectorAll('.cell.dragging').forEach(c => c.classList.remove('dragging'));
+
+  if (isDragging) {
+    const el = document.elementFromPoint(e.clientX, e.clientY);
+    const targetCell = el ? el.closest('.cell') : null;
+    if (targetCell) {
+      const targetIdx = Number(targetCell.dataset.index);
+      if (targetIdx !== dragIdx) {
+        const src = state.board[dragIdx];
+        const dst = state.board[targetIdx];
+        if (dst && dst.type === 'bubble') {
+          SFX.error();
+          showToast('請先點擊處理星光氣泡！');
+        } else if (src && src.type === 'tool' && dst && dst.type === 'item') {
+          tryUseTool(dragIdx, targetIdx);
+        } else if (src && dst && src.type === 'item' && dst.type === 'item' &&
+                   src.series === dst.series && src.lvl === dst.lvl && src.lvl < getItemMaxLvl(src.series)) {
+          mergeCells(dragIdx, targetIdx);
+        } else {
+          SFX.tap();
+          state.board[targetIdx] = src;
+          state.board[dragIdx] = dst;
+          saveState();
+        }
+        selectedIdx = null;
+      }
+    }
+    dragIdx = null;
+    isDragging = false;
+    renderAll();
+  } else {
+    const clickedIdx = dragIdx;
+    dragIdx = null;
+    handleCellTap(clickedIdx);
+  }
+});
+
+window.addEventListener('pointercancel', () => {
+  removeDragGhost();
+  clearMergeHints();
+  document.querySelectorAll('.cell.drop-target').forEach(c => c.classList.remove('drop-target'));
+  document.querySelectorAll('.cell.dragging').forEach(c => c.classList.remove('dragging'));
+  dragIdx = null;
+  isDragging = false;
+});
+
+// === 10. 挖洞聚光燈 11 步手把手新手教學 ===
+function clearTutUI() {
+  document.getElementById('tut-spotlight').classList.remove('show');
+  document.getElementById('tut-card').classList.remove('show');
+  document.getElementById('tut-finger').classList.remove('show');
+}
+
+function positionSpotlightAndCard(rect, card) {
+  const spot = document.getElementById('tut-spotlight');
+  const finger = document.getElementById('tut-finger');
+  const pad = 4;
+
+  spot.style.left = `${Math.max(0, rect.left - pad)}px`;
+  spot.style.top = `${Math.max(0, rect.top - pad)}px`;
+  spot.style.width = `${rect.width + pad * 2}px`;
+  spot.style.height = `${rect.height + pad * 2}px`;
+  spot.classList.add('show');
+
+  finger.style.left = `${rect.left + rect.width / 2}px`;
+  finger.style.top = `${rect.top + rect.height - 6}px`;
+  finger.classList.add('show');
+
+  const vh = window.innerHeight;
+  const targetMidY = rect.top + rect.height / 2;
+  if (targetMidY < vh * 0.5) {
+    card.style.top = 'auto';
+    card.style.bottom = `calc(82px + env(safe-area-inset-bottom))`;
+  } else {
+    card.style.bottom = 'auto';
+    card.style.top = `calc(62px + env(safe-area-inset-top))`;
+  }
+}
+
+function updateTutorialOverlay() {
+  clearTutUI();
+  if (state.tutStep >= 11 || currentTab !== 'board') return;
+
+  const card = document.getElementById('tut-card');
+  const tag = document.getElementById('tut-step-tag');
+  const text = document.getElementById('tut-text');
+  card.classList.add('show');
+
+  const spotEl = (sel) => {
+    const el = document.querySelector(sel);
+    if (el) positionSpotlightAndCard(el.getBoundingClientRect(), card);
+  };
+
+  const spotPair = (series, lvl, isSub = false) => {
+    let pair = [];
+    outer: for (let i = 0; i < TOTAL; i++) {
+      const a = state.board[i];
+      if (!a || a.type !== 'item' || a.lvl !== lvl) continue;
+      if (isSub && !SERIES[a.series].isSub) continue;
+      if (!isSub && a.series !== series) continue;
+      for (let j = i + 1; j < TOTAL; j++) {
+        const b = state.board[j];
+        if (b && b.type === 'item' && b.series === a.series && b.lvl === lvl) {
+          pair = [i, j];
+          break outer;
+        }
+      }
+    }
+    if (pair.length === 2) {
+      const r1 = document.querySelector(`.cell[data-index="${pair[0]}"]`).getBoundingClientRect();
+      const r2 = document.querySelector(`.cell[data-index="${pair[1]}"]`).getBoundingClientRect();
+      positionSpotlightAndCard({
+        left: Math.min(r1.left, r2.left), top: Math.min(r1.top, r2.top),
+        width: Math.max(r1.right, r2.right) - Math.min(r1.left, r2.left),
+        height: Math.max(r1.bottom, r2.bottom) - Math.min(r1.top, r2.top)
+      }, card);
+      return true;
+    }
+    return false;
+  };
+
+  if (state.tutStep === 0) {
+    tag.textContent = '新手教學 1/11';
+    text.textContent = '先點一下發亮的「星球生成器」，生出第 1 個 Lv.1 太陽！';
+    spotEl('.cell[data-index="2"]');
+  } else if (state.tutStep === 1) {
+    tag.textContent = '新手教學 2/11';
+    text.textContent = '很好！再點一下「星球生成器」，生出第 2 個 Lv.1 太陽（每次按 1 下只出 1 個）！';
+    spotEl('.cell[data-index="2"]');
+  } else if (state.tutStep === 2) {
+    tag.textContent = '新手教學 3/11';
+    text.textContent = '把兩個 Lv.1 太陽拖曳疊在一起，合成為 Lv.2 月亮！';
+    if (!spotPair('planet', 1)) spotEl('.cell[data-index="2"]');
+  } else if (state.tutStep === 3) {
+    tag.textContent = '新手教學 4/11';
+    text.textContent = '左上角的「星球訂單」需要 Lv.2 月亮，點擊「交付訂單」賺取金幣！';
+    spotEl('.order-card:first-child');
+  } else if (state.tutStep === 4) {
+    tag.textContent = '新手教學 5/11';
+    text.textContent = '太棒了！現在點一下中間的「星座生成器」，生出 Lv.1 白羊座！';
+    spotEl('.cell[data-index="3"]');
+  } else if (state.tutStep === 5) {
+    tag.textContent = '新手教學 6/11';
+    text.textContent = '繼續點擊「星座生成器」（每次 1 個）並兩兩合成，一路合到 Lv.3 雙子座！';
+    if (countItem('zodiac', 2) >= 2) spotPair('zodiac', 2);
+    else if (countItem('zodiac', 1) >= 2) spotPair('zodiac', 1);
+    else spotEl('.cell[data-index="3"]');
+  } else if (state.tutStep === 6) {
+    tag.textContent = '新手教學 7/11';
+    text.textContent = 'Lv.3 雙子座已備齊！點擊上方「交付訂單」完成星座 3 級訂單！';
+    spotEl('.order-card:first-child');
+  } else if (state.tutStep === 7) {
+    tag.textContent = '新手教學 8/11';
+    text.textContent = '接著點一下右邊的「宮位生成器」，生出 Lv.1 第 1 宮小屋！';
+    spotEl('.cell[data-index="4"]');
+  } else if (state.tutStep === 8) {
+    tag.textContent = '新手教學 9/11';
+    if (countItem('zodiac', 1) < 1) {
+      text.textContent = '還差一個 Lv.1 白羊座，點一下「星座生成器」補齊！';
+      spotEl('.cell[data-index="3"]');
+    } else {
+      text.textContent = '宮位 + 星座訂單已備齊！點擊「交付訂單」領取獎勵！';
+      spotEl('.order-card:first-child');
+    }
+  } else if (state.tutStep === 9) {
+    tag.textContent = '新手教學 10/11';
+    if (state.tutStep8Clicks === 0) {
+      text.textContent = '最後體驗副線！再點一下「星球生成器」（或任一生成器）看看會出什麼！';
+      const r1 = document.querySelector('.cell[data-index="2"]').getBoundingClientRect();
+      const r2 = document.querySelector('.cell[data-index="4"]').getBoundingClientRect();
+      positionSpotlightAndCard({ left: r1.left, top: r1.top, width: r2.right - r1.left, height: r1.height }, card);
+    } else {
+      const subLabel = state.tutSubSeries ? SERIES[state.tutSubSeries].label.replace('（副線）', '') : '副線';
+      const genName = state.tutSubGenId ? GENERATORS[state.tutSubGenId].name : '生成器';
+      const remain = Math.max(1, 3 - state.tutStep8Clicks);
+      text.textContent = `發現了嗎？「${genName}」生出了專屬副線「${subLabel}」！再多按 ${remain} 下（每次 1 個，主線與副線會交替出現）！`;
+      const gIdx = state.tutSubGenId === 'gen_planet' ? 2 : state.tutSubGenId === 'gen_zodiac' ? 3 : 4;
+      spotEl(`.cell[data-index="${gIdx}"]`);
+    }
+  } else if (state.tutStep === 10) {
+    tag.textContent = '新手教學 11/11';
+    text.textContent = '把兩個相同的 Lv.1 副線物件拖曳疊在一起，合成 Lv.2 副線！';
+    if (!spotPair(state.tutSubSeries, 1, true)) {
+      const gIdx = state.tutSubGenId === 'gen_planet' ? 2 : state.tutSubGenId === 'gen_zodiac' ? 3 : 4;
+      spotEl(`.cell[data-index="${gIdx}"]`);
+    }
+  }
+}
+
+document.getElementById('tut-skip').onclick = () => {
+  SFX.tap();
+  state.tutStep = 11;
+  saveState();
+  renderAll();
+};
+
+// === 宇宙獎賞貓頭徽章彈窗 ===
+function showCosmicModal() {
+  SFX.tap();
+  const unlocked = state.level >= 5;
+  let slotsHtml = '';
+  for (let i = 1; i <= 12; i++) {
+    const got = unlocked && i <= state.cosmicShards;
+    slotsHtml += `<div class="cosmic-slot ${got ? 'got' : ''}">
+      <span class="slot-ico">${got ? '🌌' : '✦'}</span>
+      <span>#${i}</span>
+    </div>`;
+  }
+  openModal('🐱 宇宙獎賞（12 塊碎片）', `
+    <p style="font-size:12.5px;color:#d6e4ff;line-height:1.55;margin:0;">
+      ${unlocked
+        ? `目前收集進度：<strong>${state.cosmicShards} / 12</strong>（已完成 ${state.cosmicSetCount} 套）`
+        : `達到 <strong>Lv.5</strong> 後自動解鎖！`}
+    </p>
+    <div class="cosmic-grid">${slotsHtml}</div>
+    <p style="font-size:12px;color:#ffe58f;line-height:1.5;margin:8px 0 0;">
+      散落在訂單上，完成指定訂單獲得 1 塊，集齊 12 塊送 <strong>8 件 2-5 級禮物</strong>（每組必含至少 1 張 8 級以上訂單）。
+    </p>
+    <button class="btn-primary" style="width:100%;margin-top:12px;" onclick="closeModal()">關閉</button>
+  `);
+}
+document.getElementById('btn-cosmic-cat').onclick = showCosmicModal;
+
+// === 11. 彈窗與按鈕事件 ===
+function openModal(title, html) {
+  document.getElementById('modal-title').textContent = title;
+  document.getElementById('modal-body').innerHTML = html;
+  document.getElementById('modal-mask').classList.add('show');
+}
+window.closeModal = () => document.getElementById('modal-mask').classList.remove('show');
+document.getElementById('modal-close').onclick = closeModal;
+document.getElementById('modal-mask').onclick = (e) => { if (e.target.id === 'modal-mask') closeModal(); };
+
+document.getElementById('codex-tab-main').onclick = () => { SFX.tap(); codexFilter = 'main'; renderCodexPage(); };
+document.getElementById('codex-tab-sub').onclick = () => { SFX.tap(); codexFilter = 'sub'; renderCodexPage(); };
+
+window.buyTool = (toolId) => {
+  const tool = TOOLS[toolId];
+  if (!tool || state.gold < tool.price) return;
+  const empty = findEmptyCell();
+  if (empty === -1) { SFX.error(); showToast('棋盤已滿！請先清出空格。'); return; }
+  state.gold -= tool.price;
+  state.board[empty] = { type: 'tool', toolId };
+  pendingPopIdx = empty;
+  SFX.coin();
+  showToast(`已購買 ${tool.name}，已放到棋盤！`);
+  saveState();
+  renderAll();
+};
+
+window.buySupply = (type) => {
+  if (type === 'energy') {
+    if (state.gold < 60) return;
+    state.gold -= 60;
+    state.energy += 30;
+    SFX.coin();
+    showToast('⚡ 已獲得 +30 體力');
+  } else if (type === 'gem_energy') {
+    if (state.gems < 10) return;
+    state.gems -= 10;
+    state.energy += 100;
+    SFX.order();
+    showToast('🧪 已獲得 +100 體力！');
+  } else if (type === 'box') {
+    if (state.gold < 45) return;
+    const empty = findEmptyCell();
+    if (empty === -1) { SFX.error(); showToast('棋盤已滿！請先清出空格。'); return; }
+    state.gold -= 45;
+    const mainKeys = ['planet', 'zodiac', 'house'];
+    const series = mainKeys[Math.floor(Math.random() * mainKeys.length)];
+    const lvl = 1 + Math.floor(Math.random() * 2);
+    state.board[empty] = { type: 'item', series, lvl };
+    pendingPopIdx = empty;
+    markUnlocked(series, lvl);
+    SFX.coin();
+    showToast(`開出 Lv.${lvl} ${getItemName(series, lvl)}`);
+  } else if (type === 'shard') {
+    if (state.level < 10 || state.gold < 150 || state.mythShards >= 16) return;
+    state.gold -= 150;
+    state.mythShards = Math.min(16, state.mythShards + 1);
+    SFX.coin();
+    showToast('🃏 已獲得神話碎片 +1');
+  }
+  saveState();
+  renderAll();
+};
+
+window.buyShopItem = (idx) => {
+  const it = state.shopItems[idx];
+  if (!it || it.sold || state.gold < it.price) return;
+  const empty = findEmptyCell();
+  if (empty === -1) { SFX.error(); showToast('棋盤已滿！請先清出空格。'); return; }
+  state.gold -= it.price;
+  it.sold = true;
+  state.board[empty] = { type: 'item', series: it.series, lvl: it.lvl };
+  pendingPopIdx = empty;
+  markUnlocked(it.series, it.lvl);
+  SFX.coin();
+  showToast(`已購買 Lv.${it.lvl} ${getItemName(it.series, it.lvl)}`);
+  saveState();
+  renderAll();
+};
+
+window.refreshShop = () => {
+  if (state.gold < 20) return;
+  SFX.tap();
+  state.gold -= 20;
+  state.shopItems = generateShopItems();
+  saveState();
+  renderAll();
+};
+
+window.openCodexDetail = (series, lvl) => {
+  SFX.tap();
+  const s = SERIES[series];
+  const loreList = CODEX_LORE[series] || [];
+  const lore = loreList[lvl - 1] || { title: s.names[lvl - 1] || series, zh: '暫無介紹。', en: '' };
+  openModal(`📖 ${s.label} · Lv.${lvl}`, `
+    <div style="text-align:center;">
+      <div class="codex-detail-pic">${renderItemHtml({ type: 'item', series, lvl })}</div>
+      <div style="font-size:16px;font-weight:800;color:#ffe58f;margin-bottom:10px;">Lv.${lvl}：${lore.title}</div>
+    </div>
+    <div class="codex-lore-box">
+      <div class="codex-lore-tag">中文介紹</div>
+      <div>${lore.zh}</div>
+    </div>
+    ${lore.en ? `
+    <div class="codex-lore-box en">
+      <div class="codex-lore-tag">English</div>
+      <div>${lore.en}</div>
+    </div>` : ''}
+    <button class="btn-primary" style="width:100%;margin-top:4px;" onclick="closeModal()">關閉</button>
+  `);
+};
+
+window.claimCodex = (k, btnEl) => {
+  state.codexClaimed[k] = true;
+  state.gold += 25;
+  state.gems += 2;
+  SFX.coin();
+  spawnFloatText(btnEl, '+🪙25 +💎2', '#ffd666');
+  showToast('領取圖鑑獎勵：🪙25 + 💎2');
+  saveState();
+  renderAll();
+};
+
+window.claimKoi = (t, btnEl) => {
+  state.koiClaimed[t] = true;
+  state.gold += t;
+  state.gems += 10;
+  SFX.order();
+  spawnFloatText(btnEl, `+🪙${t} +💎10`, '#ffd666');
+  showToast(`領取錦鯉獎勵：🪙${t} + 💎10`);
+  saveState();
+  renderAll();
+};
+
+window.claimDaily = (btnEl) => {
+  if (state.dailyClaimed) return;
+  state.dailyClaimed = true;
+  state.lastDailyDate = getTodayStr();
+  state.energy += 30;
+  state.gold += 100;
+  SFX.order();
+  spawnFloatText(btnEl, '+⚡30 +🪙100', '#ffe58f');
+  showToast(`已領取第 ${state.dailyDay} 天星禮：⚡30 + 🪙100`);
+  saveState();
+  renderAll();
+};
+
+window.claimMyth = (btnEl) => {
+  state.mythClaimed = true;
+  state.gold += 5000;
+  state.gems += 300;
+  state.energy += 100;
+  SFX.levelUp();
+  spawnFloatText(btnEl, '+🪙5000 +💎300', '#ffd666');
+  showToast('已領取神話卡冊大獎！');
+  saveState();
+  renderAll();
+};
+
+window.testJumpLv5 = () => {
+  closeModal();
+  if (state.level < 5) {
+    state.level = 5;
+    state.exp = 0;
+    state.orders[2] = makeOrder('cosmic');
+    SFX.levelUp();
+    showToast('已跳至 Lv.5，宇宙獎賞已解鎖！');
+  } else {
+    showToast('目前已達 Lv.5 以上');
+  }
+  saveState();
+  renderAll();
+};
+
+window.toggleMute = () => {
+  state.muted = !state.muted;
+  saveState();
+  if (!state.muted) SFX.tap();
+  openSettingsModal();
+};
+
+function openSettingsModal() {
+  openModal('⚙️ 設定', `
+    <div style="display:flex;flex-direction:column;gap:10px;">
+      <button class="btn-primary" onclick="toggleMute()">${state.muted ? '🔇 音效：已靜音（點擊開啟）' : '🔊 音效：開啟中（點擊靜音）'}</button>
+      <button class="btn-primary" onclick="restartTutorial()">📖 重看新手教學 (11 步驟)</button>
+      <button class="btn-primary" onclick="showInstallGuide()">📲 加入主畫面（全螢幕 App 指引）</button>
+      <button class="btn-ghost" style="padding:10px;" onclick="testJumpLv5()">🧪 測試功能：直接跳至 Lv.5</button>
+      <button class="btn-ghost" style="padding:10px;border-color:#ff7875;color:#ffccc7;" onclick="resetGameSave()">🗑️ 重置遊戲存檔</button>
+    </div>
+  `);
+}
+
+document.getElementById('btn-settings').onclick = () => {
+  SFX.tap();
+  openSettingsModal();
+};
+
+window.restartTutorial = () => {
+  SFX.tap();
+  closeModal();
+  initNewGame();
+  switchTab('board');
+  renderAll();
+};
+
+window.resetGameSave = () => {
+  closeModal();
+  localStorage.removeItem(SAVE_KEY);
+  initNewGame();
+  switchTab('board');
+  renderAll();
+  showToast('已重置遊戲存檔');
+};
+
+window.showInstallGuide = async () => {
+  SFX.tap();
+  closeModal();
+  if (deferredPrompt) {
+    deferredPrompt.prompt();
+    deferredPrompt = null;
+    return;
+  }
+  openModal('📲 加入主畫面指引', `
+    <div style="line-height:1.75;font-size:13px;">
+      <p><strong>iPhone / iPad (Safari)：</strong>點底部分享按鈕（方框加向上箭頭）→ 選擇「加入主畫面」→ 新增。</p>
+      <p><strong>Android (Chrome)：</strong>點右上角「⋮」→ 選擇「安裝應用程式」或「加入主畫面」。</p>
+    </div>
+    <button class="btn-primary" style="width:100%;margin-top:8px;" onclick="closeModal()">我知道了</button>
+  `);
+};
+
+window.addEventListener('resize', () => {
+  if (currentTab === 'board' && state.tutStep < 11) updateTutorialOverlay();
+});
+
+// === 12. 啟動防呆 ===
+try {
+  loadState();
+  renderAll();
+} catch (e) {
+  initNewGame();
+  renderAll();
+}
+
+setInterval(() => {
+  if (checkDailyReset()) renderAll();
+  updateEnergyRegen();
+  renderEnergyUI();
+  tickBubbles();
+}, 1000);
+</script>
+</body>
+</html>
