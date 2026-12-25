@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-<title>占星合語 Astro Merge - 星空二合遊戲</title>
+<title>星語合奏館 Astro Merge - 治癒系占星二合遊戲</title>
 
 <!-- PWA 無網址列全螢幕 App 體驗設定 -->
 <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -16,17 +16,17 @@
 
 <style>
   :root {
-    --bg-deep: #0b1026;
-    --bg-mid: #1b1f47;
-    --cell-dark: #162044;
-    --cell-light: #2b3b74;
-    --cell-border: rgba(165, 195, 255, 0.25);
-    --gold: #ffd666;
-    --gold-soft: #ffe58f;
-    --text-main: #f4f6ff;
-    --panel-bg: rgba(18, 25, 56, 0.92);
-    --paper-bg: #f6eedc;
-    --paper-text: #2e251a;
+    --bg-deep: #efe5d1;
+    --bg-mid: #e6d7bc;
+    --cell-dark: #dfd1b8;
+    --cell-light: #f3ead8;
+    --cell-border: rgba(112, 88, 56, 0.28);
+    --gold: #b87b2d;
+    --gold-soft: #6f4718;
+    --text-main: #2d241b;
+    --panel-bg: rgba(252, 247, 236, 0.95);
+    --paper-bg: #fbf5e8;
+    --paper-text: #2d241b;
   }
 
   * {
@@ -56,9 +56,9 @@
     inset: 0;
     font-family: "PingFang TC", "Microsoft JhengHei", system-ui, -apple-system, sans-serif;
     color: var(--text-main);
-    background: radial-gradient(circle at 20% 15%, #2a245c 0%, transparent 45%),
-                radial-gradient(circle at 80% 30%, #1c3a6e 0%, transparent 45%),
-                linear-gradient(180deg, var(--bg-deep) 0%, var(--bg-mid) 55%, #0d132e 100%);
+    background: radial-gradient(circle at 82% 14%, rgba(92, 118, 156, 0.24) 0%, transparent 42%),
+                radial-gradient(circle at 18% 82%, rgba(201, 146, 78, 0.22) 0%, transparent 45%),
+                linear-gradient(180deg, #f5ede0 0%, #eadbc2 58%, #dfd0b5 100%);
     display: flex;
     justify-content: center;
     overflow: hidden;
@@ -71,17 +71,14 @@
     pointer-events: none;
     z-index: 0;
     background-image:
-      radial-gradient(1.5px 1.5px at 10% 20%, #fff, transparent),
-      radial-gradient(1px 1px at 25% 60%, #ffe58f, transparent),
-      radial-gradient(2px 2px at 40% 12%, #d6e4ff, transparent),
-      radial-gradient(1.5px 1.5px at 65% 35%, #fff, transparent),
-      radial-gradient(1px 1px at 80% 70%, #ffd666, transparent),
-      radial-gradient(2px 2px at 90% 18%, #b3d4ff, transparent),
-      radial-gradient(1px 1px at 15% 85%, #fff, transparent),
-      radial-gradient(1.5px 1.5px at 55% 82%, #e6f0ff, transparent);
+      radial-gradient(1.5px 1.5px at 10% 20%, rgba(122, 92, 52, 0.28), transparent),
+      radial-gradient(1px 1px at 25% 60%, rgba(184, 123, 45, 0.35), transparent),
+      radial-gradient(2px 2px at 40% 12%, rgba(74, 102, 140, 0.22), transparent),
+      radial-gradient(1.5px 1.5px at 65% 35%, rgba(122, 92, 52, 0.25), transparent),
+      radial-gradient(1px 1px at 80% 70%, rgba(184, 123, 45, 0.32), transparent),
+      radial-gradient(2px 2px at 90% 18%, rgba(74, 102, 140, 0.2), transparent);
     background-size: 260px 260px;
-    opacity: 0.7;
-    animation: twinkle 6s ease-in-out infinite alternate;
+    opacity: 0.55;
   }
   @keyframes twinkle {
     0% { opacity: 0.45; }
@@ -103,9 +100,9 @@
     position: relative;
     flex-shrink: 0;
     padding: calc(6px + env(safe-area-inset-top)) 8px 8px;
-    background: rgba(11, 16, 38, 0.9);
+    background: rgba(250, 244, 232, 0.94);
     backdrop-filter: blur(8px);
-    border-bottom: 1px solid rgba(255, 214, 102, 0.2);
+    border-bottom: 1.5px solid rgba(138, 106, 62, 0.32);
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -133,7 +130,7 @@
     width: 36px;
     height: 36px;
     border-radius: 50%;
-    background: linear-gradient(135deg, #2d3875, #181f47);
+    background: linear-gradient(135deg, #f4e6ca, #dfc597);
     border: 2px solid var(--gold);
     display: flex;
     flex-direction: column;
@@ -153,8 +150,8 @@
     justify-content: center;
   }
   .res-pill {
-    background: rgba(18, 25, 56, 0.92);
-    border: 1px solid rgba(255, 230, 143, 0.35);
+    background: rgba(255, 251, 242, 0.95);
+    border: 1.2px solid rgba(138, 106, 62, 0.38);
     border-radius: 20px;
     padding: 3px 7px;
     font-size: 11px;
@@ -175,9 +172,9 @@
     width: 32px;
     height: 32px;
     border-radius: 9px;
-    background: rgba(30, 42, 86, 0.88);
-    border: 1px solid rgba(165, 195, 255, 0.35);
-    color: #fff;
+    background: rgba(246, 236, 216, 0.95);
+    border: 1.2px solid rgba(138, 106, 62, 0.42);
+    color: #2d241b;
     font-size: 14px;
     display: flex;
     align-items: center;
@@ -205,7 +202,7 @@
     width: 38px;
     height: 38px;
     border-radius: 50%;
-    background: radial-gradient(circle at 35% 30%, #3d2c7a, #171c42);
+    background: radial-gradient(circle at 35% 30%, #fff7e6, #ebd4aa);
     border: 2px solid #ffd666;
     display: flex;
     align-items: center;
@@ -229,9 +226,9 @@
     bottom: -5px;
     left: 50%;
     transform: translateX(-50%);
-    background: rgba(10, 14, 34, 0.96);
+    background: rgba(251, 245, 232, 0.96);
     border: 1px solid #ffd666;
-    color: #ffe58f;
+    color: #6f4718;
     font-size: 8px;
     font-weight: 800;
     padding: 1px 4px;
@@ -241,7 +238,7 @@
   }
   .cosmic-cat-badge.locked .cosmic-cat-pill {
     border-color: rgba(165, 195, 255, 0.5);
-    color: #b8c4e8;
+    color: #6b5842;
   }
 
   .cosmic-grid {
@@ -253,7 +250,7 @@
   .cosmic-slot {
     aspect-ratio: 1 / 1;
     border-radius: 12px;
-    background: rgba(10, 14, 34, 0.85);
+    background: rgba(244, 235, 218, 0.92);
     border: 1.5px dashed rgba(180, 140, 255, 0.45);
     display: flex;
     flex-direction: column;
@@ -261,14 +258,14 @@
     justify-content: center;
     font-size: 11px;
     font-weight: 800;
-    color: rgba(214, 228, 255, 0.45);
+    color: rgba(111, 71, 24, 0.48);
     gap: 2px;
   }
   .cosmic-slot.got {
     border-style: solid;
     border-color: #ffd666;
-    background: linear-gradient(135deg, rgba(114, 46, 209, 0.55), rgba(255, 214, 102, 0.25));
-    color: #ffe58f;
+    background: linear-gradient(135deg, #fff5dc, #efd29c);
+    color: #6f4718;
     box-shadow: 0 0 10px rgba(255, 214, 102, 0.35);
   }
   .cosmic-slot .slot-ico { font-size: 20px; }
@@ -316,7 +313,7 @@
     scroll-snap-type: x mandatory;
     -webkit-overflow-scrolling: touch;
     gap: 6px;
-    padding: 8px 4px 4px;
+    padding: 14px 4px 4px;
     cursor: grab;
   }
   .top-slider:active { cursor: grabbing; }
@@ -327,7 +324,7 @@
     flex: 0 0 auto;
     width: 96px;
     scroll-snap-align: start;
-    background: linear-gradient(180deg, rgba(64, 38, 102, 0.95), rgba(24, 28, 68, 0.95));
+    background: linear-gradient(180deg, #fcf6ea, #eedfc4);
     border: 1.5px solid rgba(255, 214, 102, 0.65);
     border-radius: 12px;
     padding: 6px 5px;
@@ -336,8 +333,8 @@
     align-items: center;
     justify-content: space-between;
     text-align: center;
-    color: #fffbe6;
-    box-shadow: 0 3px 8px rgba(0,0,0,0.35);
+    color: #2d241b;
+    box-shadow: 0 3px 8px rgba(112,88,56,0.18);
     cursor: pointer;
     position: relative;
   }
@@ -346,11 +343,11 @@
   .event-banner-card .ev-sub {
     font-size: 9px;
     font-weight: 700;
-    background: rgba(11, 16, 38, 0.85);
-    border: 1px solid rgba(255,214,102,0.45);
+    background: rgba(255, 250, 240, 0.95);
+    border: 1px solid rgba(184,123,45,0.45);
     border-radius: 8px;
     padding: 1px 6px;
-    color: #d6e4ff;
+    color: #6f4718;
     white-space: nowrap;
   }
   .event-banner-card.has-reward::after {
@@ -430,11 +427,11 @@
     width: auto;
     height: auto;
     max-width: 100%;
-    max-height: 82px;
+    max-height: 76px;
     object-fit: contain;
     object-position: center bottom;
+    transform: translateY(6px);
     display: block;
-    mix-blend-mode: multiply;
   }
   .npc-meta {
     position: absolute;
@@ -449,8 +446,8 @@
   .npc-role {
     font-size: 9px;
     font-weight: 800;
-    color: #fffbe6;
-    background: rgba(15, 22, 52, 0.82);
+    color: #5c3a10;
+    background: rgba(251, 245, 232, 0.94);
     border: 1px solid rgba(255, 214, 102, 0.5);
     padding: 1px 5px;
     border-radius: 6px;
@@ -487,7 +484,7 @@
     position: relative;
     width: 40px;
     height: 40px;
-    background: radial-gradient(circle at 30% 25%, rgba(44, 58, 110, 0.96), rgba(16, 22, 50, 0.96));
+    background: radial-gradient(circle at 30% 25%, #fffaf0, #eadbc0);
     border-radius: 10px;
     border: 1.5px solid rgba(173, 198, 255, 0.85);
     display: flex;
@@ -529,15 +526,15 @@
     align-items: center;
     justify-content: space-between;
     gap: 5px;
-    background: rgba(15, 22, 52, 0.85);
-    border: 1px solid rgba(255, 214, 102, 0.45);
+    background: rgba(251, 245, 232, 0.94);
+    border: 1px solid rgba(184, 123, 45, 0.48);
     border-radius: 999px;
     padding: 2px 3px 2px 8px;
   }
   .order-reward-row {
     font-size: 10px;
     font-weight: 800;
-    color: #ffe58f;
+    color: #6f4718;
     display: flex;
     align-items: center;
     gap: 4px;
@@ -568,10 +565,10 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    padding: 2px;
+    padding: 1px;
     border-radius: 10px;
-    background: rgba(12, 17, 40, 0.94);
-    border: 1.5px solid rgba(255, 214, 102, 0.55);
+    background: rgba(248, 241, 227, 0.96);
+    border: 1.5px solid rgba(138, 106, 62, 0.45);
     box-shadow: 0 6px 20px rgba(0, 0, 0, 0.5);
   }
   .board {
@@ -579,10 +576,10 @@
     width: auto;
     max-width: 100%;
     max-height: 100%;
-    aspect-ratio: 7 / 8;
+    aspect-ratio: 6 / 9;
     margin: 0 auto;
     display: grid;
-    grid-template-columns: repeat(7, 1fr);
+    grid-template-columns: repeat(6, 1fr);
     gap: 0;
     border-radius: 7px;
     overflow: hidden;
@@ -677,8 +674,8 @@
   .pop-in .item-visual { animation: popIn 0.3s cubic-bezier(0.22, 1, 0.36, 1); }
 
   .item-visual {
-    width: 90%;
-    height: 90%;
+    width: 94%;
+    height: 94%;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -694,10 +691,10 @@
 
   .gen-badge {
     position: absolute;
-    bottom: 2px;
-    right: 2px;
-    width: 14px;
-    height: 14px;
+    bottom: 3px;
+    right: 3px;
+    width: 18px;
+    height: 18px;
     border-radius: 50%;
     background: linear-gradient(135deg, #ffe58f, #fa8c16);
     color: #1f1400;
@@ -723,11 +720,11 @@
   .tool-badge.up { background: rgba(82, 196, 26, 0.92); }
   .lvl-badge {
     position: absolute;
-    top: 2px;
-    left: 2px;
-    background: rgba(10, 14, 34, 0.78);
+    top: 3px;
+    left: 3px;
+    background: rgba(251, 245, 232, 0.92);
     color: var(--gold-soft);
-    font-size: 8.5px;
+    font-size: 10px;
     font-weight: 700;
     padding: 0 3px;
     border-radius: 4px;
@@ -794,7 +791,7 @@
     width: 34px;
     height: 34px;
     border-radius: 8px;
-    background: #1b244a;
+    background: #efe2c9;
     padding: 3px;
     flex-shrink: 0;
     display: flex;
@@ -840,7 +837,7 @@
     border: 1.5px solid #8c6b32;
     border-radius: 8px;
     padding: 4px 6px;
-    background: linear-gradient(180deg, #273366, #161e42);
+    background: linear-gradient(180deg, #fbf4e4, #e7d4b3);
     color: var(--gold-soft);
     display: flex;
     flex-direction: column;
@@ -866,7 +863,7 @@
     position: relative;
     aspect-ratio: 1 / 1;
     border-radius: 12px;
-    background: rgba(10, 14, 34, 0.88);
+    background: rgba(250, 243, 229, 0.95);
     border: 1.5px solid rgba(165, 195, 255, 0.35);
     display: flex;
     flex-direction: column;
@@ -882,7 +879,7 @@
     cursor: default;
   }
   .storage-slot.locked {
-    background: rgba(10, 14, 34, 0.55);
+    background: rgba(242, 231, 211, 0.78);
     border: 1.5px dashed rgba(255, 214, 102, 0.45);
     color: #ffe58f;
     font-size: 10px;
@@ -895,8 +892,8 @@
   .bottom-nav {
     flex-shrink: 0;
     padding: 4px 8px calc(6px + env(safe-area-inset-bottom));
-    background: rgba(11, 16, 38, 0.96);
-    border-top: 1.5px solid rgba(255, 214, 102, 0.35);
+    background: rgba(250, 244, 232, 0.97);
+    border-top: 1.5px solid rgba(138, 106, 62, 0.35);
     display: grid;
     grid-template-columns: repeat(4, 1fr);
     gap: 6px;
@@ -907,7 +904,7 @@
     border: 1px solid transparent;
     border-radius: 11px;
     background: transparent;
-    color: #b8c4e8;
+    color: #6b5842;
     padding: 5px 0;
     display: flex;
     flex-direction: column;
@@ -960,8 +957,8 @@
   .shop-grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
   .shop-grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
   .shop-card {
-    background: rgba(11, 16, 38, 0.9);
-    border: 1px solid rgba(255, 214, 102, 0.35);
+    background: rgba(255, 250, 241, 0.96);
+    border: 1px solid rgba(184, 123, 45, 0.38);
     border-radius: 12px;
     padding: 8px 6px;
     display: flex;
@@ -972,11 +969,11 @@
   }
   .shop-card.special {
     border-color: #ff9c6e;
-    background: linear-gradient(180deg, rgba(48, 28, 76, 0.94), rgba(14, 19, 44, 0.96));
+    background: linear-gradient(180deg, #fdf3e1, #f0dcb8);
   }
   .shop-card.gem-card {
     border-color: #69c0ff;
-    background: linear-gradient(180deg, rgba(20, 48, 92, 0.94), rgba(14, 19, 44, 0.96));
+    background: linear-gradient(180deg, #eef6fc, #d8e9f5);
   }
   .shop-card.sold { opacity: 0.45; }
   .shop-pic { width: 46px; height: 46px; display: flex; align-items: center; justify-content: center; font-size: 28px; }
@@ -1014,17 +1011,17 @@
     border: 1px solid rgba(165, 195, 255, 0.35);
     border-radius: 10px;
     padding: 7px;
-    background: rgba(18, 25, 56, 0.85);
-    color: #d6e4ff;
+    background: rgba(246, 237, 220, 0.95);
+    color: #5c4328;
     font-size: 12px;
     font-weight: 800;
     cursor: pointer;
   }
-  .tab-pill.active { background: var(--gold); color: #2b1d00; border-color: var(--gold); }
+  .tab-pill.active { background: var(--gold); color: #fffdf7; border-color: var(--gold); }
   .card-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 6px; }
   .codex-card {
-    background: rgba(11, 16, 38, 0.85);
-    border: 1px solid rgba(165, 195, 255, 0.3);
+    background: rgba(255, 251, 243, 0.96);
+    border: 1.5px solid rgba(184, 123, 45, 0.36);
     border-radius: 10px;
     padding: 6px 3px;
     text-align: center;
@@ -1041,7 +1038,7 @@
     font-size: 9.5px;
     font-weight: 800;
     background: var(--gold);
-    color: #2b1d00;
+    color: #fffdf7;
     cursor: pointer;
   }
 
@@ -1062,8 +1059,8 @@
     justify-content: space-between;
     align-items: center;
     gap: 8px;
-    background: rgba(11, 16, 38, 0.82);
-    border: 1px solid rgba(165, 195, 255, 0.25);
+    background: rgba(255, 250, 241, 0.95);
+    border: 1px solid rgba(184, 123, 45, 0.32);
     border-radius: 10px;
     padding: 9px 10px;
     margin-top: 6px;
@@ -1075,7 +1072,7 @@
     top: calc(68px + env(safe-area-inset-top));
     left: 50%;
     transform: translateX(-50%) translateY(-10px);
-    background: rgba(22, 30, 66, 0.96);
+    background: rgba(252, 247, 236, 0.98);
     color: var(--gold-soft);
     border: 1.5px solid var(--gold);
     border-radius: 20px;
@@ -1107,11 +1104,11 @@
     max-width: 420px;
     max-height: 82vh;
     overflow-y: auto;
-    background: #161e42;
+    background: #fbf5e8;
     border: 2px solid var(--gold);
     border-radius: 16px;
     padding: 14px;
-    color: #fff;
+    color: #2d241b;
   }
   .modal-head {
     display: flex;
@@ -1123,9 +1120,9 @@
     color: var(--gold-soft);
   }
   .close-btn {
-    background: rgba(255,255,255,0.12);
+    background: rgba(138, 106, 62, 0.16);
     border: none;
-    color: #fff;
+    color: #2d241b;
     width: 28px;
     height: 28px;
     border-radius: 50%;
@@ -1138,14 +1135,14 @@
     align-items: center;
     justify-content: center;
     gap: 14px;
-    background: rgba(11, 16, 38, 0.85);
-    border: 1px solid rgba(165, 195, 255, 0.35);
+    background: rgba(250, 243, 229, 0.95);
+    border: 1px solid rgba(184, 123, 45, 0.38);
     border-radius: 12px;
     padding: 12px;
     margin: 10px 0;
   }
   .source-node { display: flex; flex-direction: column; align-items: center; gap: 5px; font-size: 12px; font-weight: 700; }
-  .source-pic { width: 54px; height: 54px; border-radius: 12px; background: #1b244a; border: 2px solid var(--gold); padding: 4px; }
+  .source-pic { width: 54px; height: 54px; border-radius: 12px; background: #efe2c9; border: 2px solid var(--gold); padding: 4px; }
   .source-pic.gen { border-color: #40a9ff; box-shadow: 0 0 12px rgba(64, 169, 255, 0.45); }
   .source-arrow { font-size: 20px; color: var(--gold-soft); font-weight: 900; }
 
@@ -1219,7 +1216,7 @@
       border: 1.5px solid rgba(255, 214, 102, 0.38);
       box-shadow: 0 24px 64px rgba(0, 0, 0, 0.65);
       overflow: hidden;
-      background: rgba(11, 16, 38, 0.42);
+      background: rgba(248, 241, 227, 0.72);
       backdrop-filter: blur(10px);
     }
     .top-bar {
@@ -1236,7 +1233,7 @@
     .icon-btn { width: 38px; height: 38px; font-size: 16px; }
 
     .pages {
-      padding: 12px 18px;
+      padding: 6px 16px 8px;
     }
 
     /* 電腦版：棋盤上方橫排緊湊 NPC 托盤，下方大棋盤 + 宣紙資訊欄 */
@@ -1258,9 +1255,9 @@
       align-items: flex-end;
       justify-content: center;
       overflow-x: auto;
-      overflow-y: hidden;
-      gap: 18px;
-      padding: 6px 12px 10px;
+      overflow-y: visible;
+      gap: 14px;
+      padding: 18px 10px 4px;
       scrollbar-width: thin;
       scrollbar-color: rgba(255, 214, 102, 0.65) rgba(255, 255, 255, 0.08);
     }
@@ -1284,10 +1281,11 @@
       padding: 0 2px 2px;
     }
     #page-board .npc-avatar {
-      width: 72px;
-      height: 86px;
-      padding-top: 4px;
+      width: 64px;
+      height: 72px;
+      padding-top: 6px;
       border-radius: 14px 14px 0 0;
+      transform: translateY(4px);
     }
     #page-board .npc-meta { top: 4px; right: 0; gap: 2px; }
     #page-board .npc-role { font-size: 9.5px; max-width: 74px; padding: 1px 5px; }
@@ -1301,7 +1299,7 @@
     }
     #page-board .req-item { width: 42px; height: 42px; border-radius: 9px; padding: 2px; }
     #page-board .req-item .check { width: 14px; height: 14px; font-size: 9px; }
-    #page-board .order-footer-bar { padding: 2px 3px 2px 8px; margin-top: 5px; }
+    #page-board .order-footer-bar { padding: 1px 3px 1px 7px; margin-top: 3px; }
     #page-board .order-reward-row { font-size: 10px; }
     #page-board .order-btn { padding: 3px 9px; font-size: 9.5px; }
 
@@ -1318,11 +1316,21 @@
     #page-board .event-banner-card .ev-sub { font-size: 9px; padding: 1px 6px; }
 
     #page-board .board-wrap {
+      flex: 1 1 auto;
+      min-height: 0;
       width: 100%;
-      max-width: min(560px, calc((96dvh - 316px) * 7 / 8));
-      padding: 5px;
+      max-width: min(900px, calc((96dvh - 340px) * 9 / 6));
+      padding: 4px;
       border-radius: 14px;
       margin: 0 auto;
+    }
+    #page-board .board {
+      width: auto;
+      height: 100%;
+      max-width: 100%;
+      max-height: 100%;
+      aspect-ratio: 9 / 6;
+      grid-template-columns: repeat(9, 1fr);
     }
     #page-board .info-bar {
       width: 100%;
@@ -1373,7 +1381,7 @@
     height: 140px;
     margin: 0 auto 12px;
     border-radius: 16px;
-    background: radial-gradient(circle at 30% 25%, rgba(255,214,102,0.18), rgba(11,16,38,0.92));
+    background: radial-gradient(circle at 30% 25%, #fffaf0, #eadbc0);
     border: 2px solid var(--gold);
     padding: 10px;
     display: flex;
@@ -1383,8 +1391,8 @@
   }
   .codex-detail-pic img { width: 100%; height: 100%; object-fit: contain; }
   .codex-lore-box {
-    background: rgba(11, 16, 38, 0.85);
-    border: 1px solid rgba(165, 195, 255, 0.3);
+    background: rgba(255, 251, 243, 0.96);
+    border: 1.5px solid rgba(184, 123, 45, 0.36);
     border-radius: 12px;
     padding: 12px 14px;
     font-size: 13px;
@@ -1394,7 +1402,7 @@
   }
   .codex-lore-box.en {
     font-size: 12px;
-    color: #c6d4ff;
+    color: #5c4b34;
     line-height: 1.55;
   }
   .codex-lore-tag {
@@ -1469,13 +1477,13 @@
     margin: 12px 0;
   }
   .lvlup-reward-pill {
-    background: rgba(11, 16, 38, 0.88);
-    border: 1.5px solid rgba(255, 214, 102, 0.6);
+    background: rgba(255, 250, 241, 0.96);
+    border: 1.5px solid rgba(184, 123, 45, 0.55);
     border-radius: 12px;
     padding: 8px 12px;
     font-size: 13px;
     font-weight: 800;
-    color: #ffe58f;
+    color: #6f4718;
     min-width: 86px;
   }
   .lvlup-milestone {
@@ -1535,15 +1543,15 @@
   /* 頁尾版權列 */
   .copyright-footer {
     flex-shrink: 0;
-    background: rgba(7, 10, 24, 0.98);
-    border-top: 1px solid rgba(255, 214, 102, 0.18);
+    background: rgba(238, 227, 206, 0.98);
+    border-top: 1px solid rgba(138, 106, 62, 0.25);
     padding: 4px 10px calc(5px + env(safe-area-inset-bottom));
     display: flex;
     align-items: center;
     justify-content: center;
     gap: 7px;
     font-size: 10px;
-    color: rgba(214, 228, 255, 0.82);
+    color: rgba(65, 50, 34, 0.85);
     z-index: 20;
   }
   .copyright-footer img {
@@ -1554,13 +1562,283 @@
     flex-shrink: 0;
   }
   .copyright-footer a {
-    color: #ffe58f;
+    color: #8f5616;
     text-decoration: none;
     font-weight: 700;
   }
   .copyright-footer a:hover { text-decoration: underline; }
   /* 讓底部導覽列在版權列上方，減少重複 safe-area 空白 */
   .bottom-nav { padding-bottom: 4px !important; }
+
+  /* === RPG 開場劇情對話框（預留背景與立繪檔名） === */
+  .rpg-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 1300;
+    display: none;
+    flex-direction: column;
+    justify-content: flex-end;
+    background-color: #0b1026;
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    overflow: hidden;
+  }
+  .rpg-overlay.show { display: flex; }
+  .rpg-bg-dim {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle at 65% 32%, rgba(255, 246, 224, 0.08) 0%, rgba(45, 36, 27, 0.34) 68%, rgba(32, 24, 17, 0.72) 100%);
+    backdrop-filter: blur(1.5px);
+    pointer-events: none;
+  }
+  .rpg-bg-dim.warm {
+    background: radial-gradient(circle at 65% 32%, rgba(255, 226, 155, 0.16) 0%, rgba(45, 36, 27, 0.26) 68%, rgba(32, 24, 17, 0.68) 100%);
+  }
+  .rpg-stage {
+    position: relative;
+    z-index: 2;
+    flex: 1;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    gap: 14px;
+    padding: 0 16px;
+    pointer-events: none;
+  }
+  .rpg-char {
+    max-height: 54dvh;
+    width: auto;
+    height: auto;
+    max-width: 82%;
+    object-fit: contain;
+    object-position: bottom center;
+    transform: translateY(56px);
+    filter: drop-shadow(0 10px 26px rgba(24, 17, 11, 0.45));
+    -webkit-mask-image: linear-gradient(to bottom, #000 72%, rgba(0, 0, 0, 0.72) 88%, transparent 100%);
+    mask-image: linear-gradient(to bottom, #000 72%, rgba(0, 0, 0, 0.72) 88%, transparent 100%);
+    transition: transform 0.25s ease, opacity 0.25s ease;
+  }
+  .rpg-char.hidden { display: none; }
+  .rpg-char-fallback {
+    font-size: 92px;
+    line-height: 1;
+    margin-bottom: 18px;
+    filter: drop-shadow(0 8px 22px rgba(255,214,102,0.45));
+  }
+  .rpg-box {
+    position: relative;
+    z-index: 3;
+    width: 100%;
+    max-width: 520px;
+    margin: 0 auto calc(18px + env(safe-area-inset-bottom));
+    padding: 16px 16px 14px;
+    background: rgba(15, 22, 52, 0.94);
+    border: 2px solid var(--gold);
+    border-radius: 18px;
+    box-shadow: 0 14px 36px rgba(0,0,0,0.65);
+    backdrop-filter: blur(8px);
+  }
+  .rpg-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 8px;
+  }
+  .rpg-speaker {
+    display: inline-block;
+    background: linear-gradient(135deg, #ffd666, #faad14);
+    color: #2b1d00;
+    font-size: 12.5px;
+    font-weight: 900;
+    padding: 3px 12px;
+    border-radius: 999px;
+  }
+  .rpg-skip-btn {
+    background: rgba(255,255,255,0.12);
+    border: 1px solid rgba(255,255,255,0.3);
+    color: #e6f0ff;
+    border-radius: 8px;
+    padding: 3px 10px;
+    font-size: 11px;
+    cursor: pointer;
+  }
+  .rpg-text {
+    font-size: 14px;
+    line-height: 1.65;
+    color: #fffbe6;
+    min-height: 54px;
+    margin-bottom: 10px;
+  }
+  .rpg-choices {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: 6px;
+  }
+  .rpg-choice-btn {
+    width: 100%;
+    text-align: left;
+    border: 1.5px solid rgba(255,214,102,0.65);
+    border-radius: 12px;
+    padding: 9px 12px;
+    background: rgba(255,214,102,0.14);
+    color: #fffbe6;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .rpg-choice-btn:hover { background: rgba(255,214,102,0.26); }
+  .rpg-next-row {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 8px;
+  }
+  .rpg-next-btn {
+    border: none;
+    border-radius: 999px;
+    padding: 7px 18px;
+    font-size: 13px;
+    font-weight: 800;
+    background: linear-gradient(135deg, #ffd666, #fa8c16);
+    color: #2b1d00;
+    cursor: pointer;
+  }
+  .rpg-progress {
+    font-size: 11px;
+    color: rgba(214,228,255,0.72);
+    margin-right: auto;
+  }
+
+
+  @keyframes rpgWalkIn {
+    0% { opacity: 0; transform: translateY(96px) scale(0.97); }
+    100% { opacity: 1; transform: translateY(56px) scale(1); }
+  }
+  @keyframes rpgBreath {
+    0%, 100% { transform: translateY(56px); }
+    50% { transform: translateY(51px); }
+  }
+  .rpg-char.walk-in {
+    animation: rpgWalkIn 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards, rpgBreath 3.2s ease-in-out 0.6s infinite;
+  }
+
+
+  .tut-card {
+    max-width: 760px !important;
+    padding: 16px 18px !important;
+    background: linear-gradient(135deg, #fbf5e8, #efe3ca) !important;
+    border: 3px solid #9d6928 !important;
+    border-radius: 20px !important;
+  }
+  .tut-card-row { display: flex; align-items: center; gap: 14px; }
+  .tut-ao-avatar {
+    width: 76px;
+    height: 76px;
+    border-radius: 16px;
+    object-fit: cover;
+    border: 2.5px solid #9d6928;
+    background: #fff8ea;
+    flex-shrink: 0;
+  }
+  .tut-step-tag { font-size: 16px !important; color: #fffdf7 !important; background: #9d6928 !important; padding: 4px 12px !important; }
+  .tut-skip { font-size: 15px !important; color: #2d241b !important; background: rgba(112,88,56,0.14) !important; border: 1.5px solid rgba(112,88,56,0.45) !important; }
+  .tut-text { font-size: 20px !important; line-height: 1.62 !important; color: #2d241b !important; font-weight: 700 !important; flex: 1; }
+
+  .rpg-box {
+    max-width: 840px !important;
+    width: calc(100% - 16px) !important;
+    padding: 26px 28px 24px !important;
+    background: rgba(251, 245, 232, 0.98) !important;
+    border: 3px solid #9d6928 !important;
+    border-radius: 24px !important;
+  }
+  .rpg-speaker { font-size: 18px !important; background: linear-gradient(135deg, #d79c4c, #b57322) !important; color: #fffdf7 !important; }
+  .rpg-skip-btn { font-size: 16px !important; color: #463522 !important; background: rgba(112,88,56,0.12) !important; border: 1.5px solid rgba(112,88,56,0.45) !important; }
+  .rpg-text { font-size: 22px !important; line-height: 1.78 !important; color: #2d241b !important; }
+  .rpg-choice-btn { font-size: 20px !important; color: #2d241b !important; border-color: #9d6928 !important; background: rgba(215,156,76,0.16) !important; }
+  .rpg-next-btn { font-size: 18px !important; background: linear-gradient(135deg, #d79c4c, #b57322) !important; color: #fffdf7 !important; }
+  .rpg-progress { font-size: 16px !important; color: #6b5842 !important; }
+
+
+
+  /* === RPG 對話框比例優化：一般視覺小說/RPG 立繪與對話框比例 === */
+  .rpg-overlay {
+    align-items: center;
+    justify-content: flex-end;
+  }
+  .rpg-stage {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    padding: 0 10px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    overflow: hidden;
+    pointer-events: none;
+    z-index: 2;
+  }
+  /* 手機版立繪：更大更清晰，底部自然延伸被對話框覆蓋 */
+  .rpg-char {
+    height: 76dvh !important;
+    max-height: 76dvh !important;
+    width: auto !important;
+    max-width: 96vw !important;
+    object-fit: contain;
+    object-position: bottom center;
+    transform: translateY(4%) !important;
+    -webkit-mask-image: linear-gradient(to bottom, #000 84%, rgba(0, 0, 0, 0.85) 94%, transparent 100%) !important;
+    mask-image: linear-gradient(to bottom, #000 84%, rgba(0, 0, 0, 0.85) 94%, transparent 100%) !important;
+  }
+  @keyframes rpgWalkIn {
+    0% { opacity: 0; transform: translateY(10%) scale(0.97); }
+    100% { opacity: 1; transform: translateY(4%) scale(1); }
+  }
+  @keyframes rpgBreath {
+    0%, 100% { transform: translateY(4%); }
+    50% { transform: translateY(2.8%); }
+  }
+  .rpg-box {
+    position: relative;
+    z-index: 4;
+    width: calc(100% - 20px) !important;
+    max-width: 860px !important;
+    margin: 0 auto calc(14px + env(safe-area-inset-bottom)) !important;
+    margin-top: 0 !important;
+    padding: 18px 20px 16px !important;
+  }
+
+  /* 電腦版寬螢幕：標準 RPG 對話比例，人物立繪放大並居中，對話框覆蓋下半身 */
+  @media (min-width: 900px) {
+    .rpg-stage {
+      padding: 0 32px;
+    }
+    .rpg-char {
+      height: 86dvh !important;
+      max-height: 86dvh !important;
+      max-width: none !important;
+      width: auto !important;
+      transform: translateY(5%) !important;
+    }
+    @keyframes rpgWalkIn {
+      0% { opacity: 0; transform: translateY(11%) scale(0.97); }
+      100% { opacity: 1; transform: translateY(5%) scale(1); }
+    }
+    @keyframes rpgBreath {
+      0%, 100% { transform: translateY(5%); }
+      50% { transform: translateY(3.8%); }
+    }
+    .rpg-box {
+      width: calc(100% - 48px) !important;
+      max-width: 900px !important;
+      margin: 0 auto 24px !important;
+      padding: 24px 30px 22px !important;
+    }
+  }
+
 </style>
 </head>
 <body>
@@ -1572,7 +1850,7 @@
     <div class="level-badge" id="ui-level-badge" title="經驗值 0/50"><span>LV</span><span id="ui-level">1</span></div>
     <div class="resources">
       <div class="res-pill" title="少於 100 時每 1 分鐘回復 1 點體力">
-        ⚡<span id="ui-energy">60</span><span class="energy-timer" id="ui-energy-timer"></span>
+        ⚡<span id="ui-energy">100</span><span class="energy-timer" id="ui-energy-timer"></span>
       </div>
       <div class="res-pill">🪙<span id="ui-gold">150</span></div>
       <div class="res-pill">💎<span id="ui-gems">30</span></div>
@@ -1599,8 +1877,8 @@
       <div class="info-bar">
         <div class="info-icon" id="info-icon">✨</div>
         <div class="info-text">
-          <div class="info-title" id="info-title">歡迎來到占星合語 Astro Merge</div>
-          <div class="info-desc" id="info-desc">拖曳相同物件合成；高階合成有機會掉出星光氣泡！</div>
+          <div class="info-title" id="info-title">歡迎來到星語合奏館 Astro Merge</div>
+          <div class="info-desc" id="info-desc">協助十位內心專員配對夥伴、調校心境與範疇，溫柔化解內耗。</div>
         </div>
         <div class="info-actions">
           <button class="store-btn" id="btn-store">存入</button>
@@ -1676,12 +1954,34 @@
 <div class="tut-spotlight" id="tut-spotlight"></div>
 <div class="tut-card" id="tut-card">
   <div class="tut-card-top">
-    <span class="tut-step-tag" id="tut-step-tag">新手教學 1/11</span>
+    <span class="tut-step-tag" id="tut-step-tag">AO 新手教學 1/11</span>
     <button class="tut-skip" id="tut-skip">略過</button>
   </div>
-  <div class="tut-text" id="tut-text"></div>
+  <div class="tut-card-row">
+    <img class="tut-ao-avatar" src="./images/npc_02.png" alt="AO（月亮）" onerror="this.style.display='none';" />
+    <div class="tut-text" id="tut-text"></div>
+  </div>
 </div>
 <div class="tut-finger" id="tut-finger">👆</div>
+
+
+<!-- RPG 開場劇情對話（預留圖片檔名：./images/bg_hall_night.jpeg, ./images/bg_hall_warm.jpeg, ./images/npc_02.png, ./images/npc_01.png） -->
+<div class="rpg-overlay" id="rpg-overlay">
+  <div class="rpg-bg-dim" id="rpg-bg-dim"></div>
+  <div class="rpg-stage" id="rpg-stage"></div>
+  <div class="rpg-box">
+    <div class="rpg-header">
+      <span class="rpg-speaker" id="rpg-speaker">AO（月亮）</span>
+      <button class="rpg-skip-btn" id="rpg-skip-btn">略過劇情</button>
+    </div>
+    <div class="rpg-text" id="rpg-text"></div>
+    <div class="rpg-choices" id="rpg-choices"></div>
+    <div class="rpg-next-row" id="rpg-next-row">
+      <span class="rpg-progress" id="rpg-progress"></span>
+      <button class="rpg-next-btn" id="rpg-next-btn">繼續 ▸</button>
+    </div>
+  </div>
+</div>
 
 <script>
 // === 可選：若想把特定小圖轉成 Base64 內嵌，可貼在這裡 ===
@@ -1869,26 +2169,25 @@ function spawnFloatText(target, text, color = '#ffe58f', offsetY = 0) {
 }
 
 // === 2. 遊戲常數與資料設定 ===
-const COLS = 7;
-const ROWS = 8;
-const TOTAL = COLS * ROWS;
+const TOTAL = 54;
+function getBoardCols() { return window.innerWidth >= 900 ? 9 : 6; }
 const SAVE_KEY = 'star_merge_v4_full';
 const MAX_REGEN_ENERGY = 100;
 const REGEN_MS = 60 * 1000;
-const MAX_STORAGE_SLOTS = 12;
+const MAX_STORAGE_SLOTS = 24;
 const BUBBLE_DURATION_MS = 60 * 1000;
 
 const NPCS = [
-  { id: 'npc_01', name: 'CEO', file: 'npc_01.jpeg', sym: '👑', tier: 'boss' },
-  { id: 'npc_02', name: '事務長', file: 'npc_02.jpeg', sym: '📋', tier: 'easy' },
-  { id: 'npc_03', name: 'CIO', file: 'npc_03.jpg', sym: '💻', tier: 'mid' },
-  { id: 'npc_04', name: 'PR', file: 'npc_04.jpeg', sym: '🎨', tier: 'easy' },
-  { id: 'npc_05', name: 'Sales', file: 'npc_05.jpeg', sym: '🛡️', tier: 'mid' },
-  { id: 'npc_06', name: '業務拓展長', file: 'npc_06.jpeg', sym: '🌍', tier: 'hard' },
-  { id: 'npc_07', name: '核數教官', file: 'npc_07.jpeg', sym: '⚖️', tier: 'hard' },
-  { id: 'npc_08', name: '創新科技長', file: 'npc_08.jpg', sym: '⚡', tier: 'mid' },
-  { id: 'npc_09', name: '創意總監', file: 'npc_09.jpeg', sym: '🎭', tier: 'mid' },
-  { id: 'npc_10', name: '企業重組顧問', file: 'npc_10.jpeg', sym: '♟️', tier: 'boss' }
+  { id: 'npc_01', name: 'CEO', file: 'npc_01.png', sym: '👑', tier: 'boss' },
+  { id: 'npc_02', name: '事務長', file: 'npc_02.png', sym: '📋', tier: 'easy' },
+  { id: 'npc_03', name: 'CIO', file: 'npc_03.png', sym: '💻', tier: 'mid' },
+  { id: 'npc_04', name: 'PR', file: 'npc_04.png', sym: '🎨', tier: 'easy' },
+  { id: 'npc_05', name: 'Sales', file: 'npc_05.png', sym: '🛡️', tier: 'mid' },
+  { id: 'npc_06', name: '業務拓展長', file: 'npc_06.png', sym: '🌍', tier: 'hard' },
+  { id: 'npc_07', name: '核數教官', file: 'npc_07.png', sym: '⚖️', tier: 'hard' },
+  { id: 'npc_08', name: '創新科技長', file: 'npc_08.png', sym: '⚡', tier: 'mid' },
+  { id: 'npc_09', name: '創意總監', file: 'npc_09.png', sym: '🎭', tier: 'mid' },
+  { id: 'npc_10', name: '企業重組顧問', file: 'npc_10.png', sym: '♟️', tier: 'boss' }
 ];
 
 const SERIES = {
@@ -1933,62 +2232,62 @@ const SERIES = {
 const CODEX_LORE = {
   "planet": [
     {
-      "title": "太陽 - 阿波羅 (Sun - Apollo)",
-      "zh": "在占星學中，「太陽」（圖中以希臘太陽神阿波羅 Apollo 及其符號「☉」象徵）是星盤的核心，代表我們最真實的自我、核心性格與生命力。太陽星座揭示了一個人的內在驅動力、人生目標與展現光芒的方式，如同阿波羅的光輝照亮世界，引領我們追求自我實現、創造力與榮耀。",
+      "title": "太陽 Sun",
+      "zh": "在占星學中，「太陽」（以希臘太陽神阿波羅 Apollo 及其符號「☉」象徵）是星盤的核心，代表我們最真實的自我、核心性格與生命力。太陽星座揭示了一個人的內在驅動力、人生目標與展現光芒的方式，如同阿波羅的光輝照亮世界，引領我們追求自我實現、創造力與榮耀。",
       "en": "In astrology, the Sun (symbolized here by Apollo, the Greek god of the sun, and the glyph \"☉\") is the core of the birth chart, representing our truest self, core identity, and vitality. It reveals our inner drive, life purpose, and how we shine. Like Apollo’s radiance illuminating the world, it guides us toward self-realization, creativity, and glory."
     },
     {
-      "title": "月亮 - 阿提密斯 (Moon - Artemis)",
+      "title": "月亮 Moon ",
       "zh": "在占星學中，「月亮」（以希臘狩獵與月亮女神阿提密斯 Artemis 及其符號「☽」象徵）掌管著我們的潛意識、情緒與內在安全感。月亮星座揭示了人們在私下最真實的本能反應與情感需求，如同阿提密斯在黑夜中散發的柔和銀光，溫柔地照護著我們的直覺、記憶與靈魂深處的歸屬感。",
       "en": "In astrology, the Moon (symbolized by Artemis, the Greek goddess of the moon and the hunt, and the glyph \"☽\") governs our subconscious, emotions, and inner security. It reveals our instinctive reactions and private emotional needs. Like Artemis’s gentle silver light piercing the night, it nurtures our intuition, memories, and deep sense of belonging."
     },
     {
-      "title": "水星 - 赫密士 (Mercury - Hermes)",
+      "title": "水星 Mercury ",
       "zh": "在占星學中，「水星」（以希臘神使赫密士 Hermes 及其符號「☿」象徵）主導著思維模式、溝通表達與學習能力。水星星座展現了我們處理資訊、邏輯推理與連結外界的方式，如同長著雙翼、敏捷穿梭於神人之間的赫密士，賦予我們機智的反應、好奇心與傳遞思想的靈巧力量。",
       "en": "In astrology, Mercury (symbolized by Hermes, the Greek messenger god, and the glyph \"☿\") rules our thought processes, communication, and learning styles. It shows how we process information, apply logic, and connect with others. Like the swift, winged Hermes traveling between realms, it gifts us with wit, curiosity, and the agility to share ideas."
     },
     {
-      "title": "金星 - 維納斯 (Venus - Aphrodite/Venus)",
+      "title": "金星 Venus",
       "zh": "在占星學中，「金星」（以愛與美之神維納斯 Venus 及其符號「♀」象徵）代表著愛情觀、審美品味、價值觀與人際魅力。金星星座揭示了我們如何去愛、被愛以及吸引豐盛的事物，如同維納斯所散發的迷人光采，引領我們在生命中追尋和諧、藝術、愉悅與心靈的共鳴。",
       "en": "In astrology, Venus (symbolized by the goddess of love and beauty, Venus, and the glyph \"♀\") represents love, aesthetics, values, and personal charm. It reveals how we give and receive affection and attract abundance. Like Venus’s captivating allure, it inspires us to seek harmony, art, pleasure, and heartfelt connection in life."
     },
     {
-      "title": "火星 - 阿瑞斯 (Mars - Ares)",
+      "title": "火星 Mars",
       "zh": "在占星學中，「火星」（以希臘戰神阿瑞斯 Ares 及其符號「♂」象徵）是行動力、慾望、勇氣與競爭本能的泉源。火星星座展現了我們面對挑戰時的爆發力與捍衛自我的方式，如同英勇無畏的阿瑞斯，點燃我們內心的火焰，驅動我們突破障礙、開創未來並堅定地追求目標。",
       "en": "In astrology, Mars (symbolized by Ares, the Greek god of war, and the glyph \"♂\") is the source of our action, desire, courage, and competitive drive. It shows how we assert ourselves and confront challenges. Like the fearless Ares, it ignites our inner fire, propelling us to break through obstacles, pioneer new paths, and boldly pursue our goals."
     },
     {
-      "title": "木星 - 宙斯 (Jupiter - Zeus)",
+      "title": "木星 Jupiter ",
       "zh": "在占星學中，「木星」（以希臘眾神之王宙斯 Zeus 及其符號「♃」象徵）代表著擴張、幸運、智慧與遠大的願景。木星星座揭示了我們生命中最容易獲得恩典與成長的領域，如同宙斯寬廣而威嚴的氣度，鼓勵我們保持樂觀與信念，不斷探索真理、開拓視野並迎向更宏大的機遇。",
       "en": "In astrology, Jupiter (symbolized by Zeus, the king of the Greek gods, and the glyph \"♃\") signifies expansion, luck, wisdom, and grand vision. It highlights the areas of life where we naturally find growth and grace. Like Zeus’s vast and majestic presence, it encourages optimism and faith, urging us to seek truth, broaden our horizons, and embrace great opportunities."
     },
     {
-      "title": "土星 - 克洛諾斯 (Saturn - Cronus)",
+      "title": "土星 Saturn",
       "zh": "在占星學中，「土星」（以希臘時間之神克洛諾斯 Cronus 及其符號「♄」象徵）掌管著紀律、責任、限制與人生的考驗。土星星座指出了我們需要透過時間與努力去克服的課題，如同手持鐮刀、嚴謹公正的克洛諾斯，教導我們在壓力中建立穩固的根基，最終收穫無可取代的成就與成熟智慧。",
       "en": "In astrology, Saturn (symbolized by Cronus, the Greek god of time, and the glyph \"♄\") governs discipline, responsibility, limits, and life’s tests. It points to the lessons we must master through patience and hard work. Like the stern yet just Cronus, it teaches us to build solid foundations under pressure, ultimately rewarding us with lasting mastery and mature wisdom."
     },
     {
-      "title": "天王星 - 烏拉諾斯 (Uranus - Uranus)",
+      "title": "天王星 Uranus",
       "zh": "在占星學中，「天王星」（以希臘天空之神烏拉諾斯 Uranus 及其符號「♅」象徵）代表著革新、自由、突變與超越時代的靈感。天王星揭示了我們打破傳統框架、追求獨創性的潛能，如同劃破天際的閃電與廣袤蒼穹，喚醒我們內在的覺醒力量，勇於擁抱改變並開創嶄新的未來。",
       "en": "In astrology, Uranus (symbolized by the Greek sky god Uranus and the glyph \"♅\") represents innovation, freedom, sudden change, and visionary inspiration. It reveals our potential to break free from tradition and embrace originality. Like a flash of lightning across the vast heavens, it awakens our revolutionary spirit, empowering us to pioneer a bold new future."
     },
     {
-      "title": "海王星 - 波賽頓 (Neptune - Poseidon)",
+      "title": "海王星 Neptune",
       "zh": "在占星學中，「海王星」（以希臘海神波賽頓 Poseidon 及其符號「♆」象徵）主導著夢境、靈性、想像力與無條件的慈悲。海王星揭示了我們對理想境界的渴望以及與宇宙萬物合一的直覺，如同波賽頓掌管的深邃海洋，包覆著神秘與溫柔，引領我們跨越現實界線，在藝術與靈魂中找到救贖。",
       "en": "In astrology, Neptune (symbolized by Poseidon, the Greek god of the sea, and the glyph \"♆\") governs dreams, spirituality, imagination, and universal compassion. It reflects our longing for the ideal and our intuitive connection to the cosmos. Like Poseidon’s vast and mysterious ocean, it invites us to transcend earthly boundaries, finding solace and inspiration in art and the soul."
     },
     {
-      "title": "冥王星 - 黑帝斯 (Pluto - Hades)",
+      "title": "冥王星 Pluto",
       "zh": "在占星學中，「冥王星」（以希臘冥王黑帝斯 Hades 及其符號「♇」象徵）代表著毀滅與重生、極致的權力與深層的蛻變。冥王星揭示了我們靈魂深處的執著與強大的再生力量，如同掌管地底寶藏的黑帝斯，引導我們勇敢直面陰影、放下過去的束縛，在徹底的淬鍊中如鳳凰般浴火重生。",
       "en": "In astrology, Pluto (symbolized by Hades, the Greek god of the underworld, and the glyph \"♇\") represents death and rebirth, profound power, and deep transformation. It reveals our hidden desires and immense capacity for regeneration. Like Hades guarding the underworld’s treasures, it guides us to face our shadows, release the past, and rise transformed from the ashes."
     },
     {
-      "title": "地球 - 蓋亞 (Earth - Gaia)",
+      "title": "地球 Earth",
       "zh": "在占星學中，「地球」（以希臘大地之母蓋亞 Gaia 及其符號「⊕」象徵）是我們在物質世界紮根的座標，代表著當下的生命體驗與靈魂落實的方向。位於太陽正對面的地球點，提醒我們如何將宇宙的靈感轉化為實際的貢獻，如同慈愛的蓋亞承載萬物，教導我們在現實中保持平衡、懷抱感恩並與自然共生。",
       "en": "In astrology, Earth (symbolized by Gaia, the Greek mother goddess of the Earth, and the glyph \"⊕\") anchors our physical existence, representing our present reality and grounded purpose. Sitting directly opposite the Sun, it shows how we manifest cosmic inspiration into tangible service. Like the nurturing Gaia, it teaches us balance, gratitude, and harmony with the natural world."
     },
     {
-      "title": "南北交點 - 牛郎織女/羅睺計都 (Lunar Nodes - Cowherd & Weaver Girl / Rahu & Ketu)",
+      "title": "南北交點 Lunar Nodes",
       "zh": "在占星學中，「南北交點」（東方以牛郎織女的宿命相會及印度的羅睺、計都，並以符號「☊ / ☋」象徵）是串聯前世今生的業力軸線。南交點（計都）代表我們與生俱來的天賦與過去的慣性，北交點（羅睺）則是此生靈魂渴望進化與跨越的目標，如同跨越銀河的指引，引領我們完成命運的圓滿與昇華。",
       "en": "In astrology, the Lunar Nodes (symbolized by the fateful bond of the Cowherd and Weaver Girl, the Vedic Rahu and Ketu, and the glyphs \"☊ / ☋\") form the karmic axis linking past and present. The South Node holds our innate talents and past habits, while the North Node illuminates the growth our soul seeks in this lifetime, guiding us across the cosmos toward destiny and fulfillment."
     }
@@ -2241,9 +2540,9 @@ const CODEX_LORE = {
 };
 
 const GENERATORS = {
-  gen_planet: { name: '星球生成器', series: 'planet', subSeries: 'planet_person', subChance: 0.20, img: './images/gen_planet.png', color: '#ffb82e', sym: '🪐' },
-  gen_zodiac: { name: '星座生成器', series: 'zodiac', subSeries: 'zodiac_spirit', subChance: 0.18, img: './images/gen_zodiac.png', color: '#72b5ff', sym: '✨' },
-  gen_house:  { name: '宮位生成器', series: 'house',  subSeries: 'house_relic',   subChance: 0.15, img: './images/gen_house.png',  color: '#6ec78c', sym: '🏠' }
+  gen_planet: { name: '夥伴生產器', series: 'planet', subSeries: 'planet_person', subChance: 0.10, img: './images/gen_planet.png', color: '#ffb82e', sym: '🪐' },
+  gen_zodiac: { name: '心境生產器', series: 'zodiac', subSeries: 'zodiac_spirit', subChance: 0.10, img: './images/gen_zodiac.png', color: '#72b5ff', sym: '✨' },
+  gen_house:  { name: '影響範疇生產器', series: 'house',  subSeries: 'house_relic',   subChance: 0.10, img: './images/gen_house.png',  color: '#6ec78c', sym: '🏠' }
 };
 
 const TOOLS = {
@@ -2330,13 +2629,13 @@ function renderNpcAvatar(npcIdx) {
 let state = {
   level: 1,
   exp: 0,
-  energy: 60,
+  energy: 100,
   lastEnergyTime: Date.now(),
   gold: 150,
   gems: 30,
   board: Array(TOTAL).fill(null),
   storage: [],
-  storageCapacity: 4,
+  storageCapacity: 8,
   unlocked: {},
   codexClaimed: {},
   koiScore: 0,
@@ -2482,38 +2781,58 @@ function makeOrder(diff) {
   const BOSS_NPCS = [0, 9];          // CEO, 企業重組顧問
 
   const buildCandidate = () => {
+    const pickPlanetLvlForNpc = (npcIdx, minLvl, maxLvl) => {
+      const selfLvl = (npcIdx % 10) + 1; // npc_01=太陽(1) ... npc_10=冥王星(10)
+      const candidates = [];
+      for (let lv = minLvl; lv <= maxLvl; lv++) {
+        if (lv !== selfLvl) candidates.push(lv);
+      }
+      return candidates.length ? candidates[Math.floor(Math.random() * candidates.length)] : ((selfLvl % 10) + 1);
+    };
+    const pickReqForNpc = (npcIdx, series, minLvl, maxLvl) => {
+      const lvl = series === 'planet'
+        ? pickPlanetLvlForNpc(npcIdx, minLvl, maxLvl)
+        : (minLvl + Math.floor(Math.random() * (maxLvl - minLvl + 1)));
+      return { series, lvl };
+    };
+
     if (diff === 'cosmic' && cosmicUnlocked) {
       if (!state.cosmicHardSpawned) {
+        const npcIdx = pickNpc(BOSS_NPCS);
         return {
           _markHard: true,
-          diff: 'cosmic', npcIdx: pickNpc(BOSS_NPCS), gold: 420, exp: 110, shards: 3, cosmicShard: 1,
-          reqs: [{ series: pickMain(), lvl: 8 }]
+          diff: 'cosmic', npcIdx, gold: 420, exp: 110, shards: 3, cosmicShard: 1,
+          reqs: [pickReqForNpc(npcIdx, pickMain(), 8, 8)]
         };
       }
+      const npcIdx = pickNpc([...BOSS_NPCS, ...HARD_NPCS]);
       return {
-        diff: 'cosmic', npcIdx: pickNpc([...BOSS_NPCS, ...HARD_NPCS]), gold: 160, exp: 50, shards: 2, cosmicShard: 1,
-        reqs: [{ series: pickMain(), lvl: 3 + Math.floor(Math.random() * 3) }]
+        diff: 'cosmic', npcIdx, gold: 160, exp: 50, shards: 2, cosmicShard: 1,
+        reqs: [pickReqForNpc(npcIdx, pickMain(), 3, 5)]
       };
     }
 
     if (diff === 'easy') {
+      const npcIdx = pickNpc(EASY_NPCS);
       return {
-        diff: 'easy', npcIdx: pickNpc(EASY_NPCS), gold: 55, exp: 25, shards: 1,
+        diff: 'easy', npcIdx, gold: 55, exp: 25, shards: 1,
         cosmicShard: cosmicUnlocked && Math.random() < 0.45 ? 1 : 0,
-        reqs: [{ series: pickMain(), lvl: 2 + Math.floor(Math.random() * 2) }]
+        reqs: [pickReqForNpc(npcIdx, pickMain(), 2, 3)]
       };
     }
     if (diff === 'mid') {
+      const npcIdx = pickNpc(MID_NPCS);
       return {
-        diff: 'mid', npcIdx: pickNpc(MID_NPCS), gold: 105, exp: 40, shards: 2,
+        diff: 'mid', npcIdx, gold: 105, exp: 40, shards: 2,
         cosmicShard: cosmicUnlocked && Math.random() < 0.65 ? 1 : 0,
-        reqs: [{ series: pickMain(), lvl: 2 + Math.floor(Math.random() * 2) }, { series: pickMain(), lvl: 2 + Math.floor(Math.random() * 2) }]
+        reqs: [pickReqForNpc(npcIdx, pickMain(), 2, 3), pickReqForNpc(npcIdx, pickMain(), 2, 3)]
       };
     }
+    const npcIdx = pickNpc([...BOSS_NPCS, ...HARD_NPCS]);
     return {
-      diff: 'hard', npcIdx: pickNpc([...BOSS_NPCS, ...HARD_NPCS]), gold: 195, exp: 65, shards: 3,
+      diff: 'hard', npcIdx, gold: 195, exp: 65, shards: 3,
       cosmicShard: cosmicUnlocked ? 1 : 0,
-      reqs: [{ series: pickMain(), lvl: 3 + Math.floor(Math.random() * 2) }, { series: pickMain(), lvl: 2 + Math.floor(Math.random() * 2) }]
+      reqs: [pickReqForNpc(npcIdx, pickMain(), 3, 4), pickReqForNpc(npcIdx, pickMain(), 2, 3)]
     };
   };
 
@@ -2535,13 +2854,13 @@ function initNewGame() {
   state = {
     level: 1,
     exp: 0,
-    energy: 60,
+    energy: 100,
     lastEnergyTime: Date.now(),
     gold: 150,
     gems: 30,
     board: Array(TOTAL).fill(null),
     storage: [],
-    storageCapacity: 4,
+    storageCapacity: 8,
     unlocked: {},
     codexClaimed: {},
     koiScore: 0,
@@ -2560,13 +2879,14 @@ function initNewGame() {
     tutSubGenId: null,
     tutSubSeries: null,
     tutStep8Clicks: 0,
+    rpgIntroSeen: false,
     muted: prevMuted
   };
   state.board[2] = { type: 'gen', genId: 'gen_planet' };
   state.board[3] = { type: 'gen', genId: 'gen_zodiac' };
   state.board[4] = { type: 'gen', genId: 'gen_house' };
   state.orders = [
-    { diff: 'easy', npcIdx: 1, gold: 45, exp: 20, shards: 1, cosmicShard: 0, reqs: [{ series: 'planet', lvl: 2 }] },
+    { diff: 'easy', npcIdx: 3, gold: 45, exp: 20, shards: 1, cosmicShard: 0, reqs: [{ series: 'planet', lvl: 2 }] },
     makeOrder('mid'),
     makeOrder('hard')
   ];
@@ -2584,7 +2904,7 @@ function loadState() {
     }
     state = Object.assign(state, parsed);
     if (!Array.isArray(state.storage)) state.storage = [];
-    if (!state.storageCapacity) state.storageCapacity = 4;
+    if (!state.storageCapacity || state.storageCapacity < 8) state.storageCapacity = 8;
     if (typeof state.muted !== 'boolean') state.muted = false;
     if (!state.orders || state.orders.length !== 3) {
       state.orders = [makeOrder('easy'), makeOrder('mid'), makeOrder('hard')];
@@ -2661,7 +2981,7 @@ function showLevelUpModal(oldLvl, newLvl, rewards, milestones) {
   openModal(`🎉 恭喜升級！Lv.${oldLvl} ➜ Lv.${newLvl}`, `
     <div class="lvlup-modal-box">
       <div class="lvlup-crest"><span>LV</span><span>${newLvl}</span></div>
-      <div style="font-size:13.5px;color:#d6e4ff;margin-bottom:4px;">星穹能量提升，獲得升級獎賞：</div>
+      <div style="font-size:13.5px;color:#5c4b34;margin-bottom:4px;">星穹能量提升，獲得升級獎賞：</div>
       <div class="lvlup-rewards">
         <div class="lvlup-reward-pill">⚡ +${rewards.energy}</div>
         <div class="lvlup-reward-pill">🪙 +${rewards.gold.toLocaleString()}</div>
@@ -2681,8 +3001,8 @@ function addExp(n) {
   let totalGems = 0;
   const milestones = [];
 
-  while (state.exp >= state.level * 50) {
-    state.exp -= state.level * 50;
+  while (state.exp >= state.level * 100) {
+    state.exp -= state.level * 100;
     const prevLvl = state.level;
     state.level++;
     const prevEnergy = state.energy;
@@ -2857,7 +3177,7 @@ function showItemSource(series, lvl) {
   const itemName = getItemName(series, lvl);
   const baseName = getItemName(series, 1);
   openModal('🔍 產品來源查詢', `
-    <div style="text-align:center;font-size:13px;color:#d6e4ff;">
+    <div style="text-align:center;font-size:13px;color:#5c4b34;">
       <strong>Lv.${lvl} ${itemName}</strong>（${s.label}）
     </div>
     <div class="source-box">
@@ -2868,7 +3188,7 @@ function showItemSource(series, lvl) {
       <div class="source-arrow">➜</div>
       <div class="source-node">
         <div class="source-pic">${renderItemHtml({ type: 'item', series, lvl })}</div>
-        <span style="color:#ffe58f;">Lv.${lvl} ${itemName}</span>
+        <span style="color:#8f5616;">Lv.${lvl} ${itemName}</span>
       </div>
     </div>
     <p style="font-size:12px;line-height:1.5;color:#e6f0ff;margin:8px 0 12px;">
@@ -2903,8 +3223,8 @@ function openBubbleModal(idx) {
       <div style="width:76px;height:76px;margin:0 auto 8px;border-radius:50%;background:radial-gradient(circle at 30% 25%, rgba(255,255,255,0.6), rgba(145,213,255,0.25) 50%, rgba(146,84,222,0.4));border:2px solid #bae7ff;padding:10px;display:flex;align-items:center;justify-content:center;">
         ${renderItemHtml({ type: 'item', series: b.series, lvl: b.lvl })}
       </div>
-      <div style="font-size:15px;font-weight:800;color:#ffe58f;">Lv.${b.lvl} ${itemName}</div>
-      <div style="font-size:12px;color:#b8c4e8;margin:4px 0 12px;">剩餘約 ${remainSec} 秒，到期後會自動轉為 🪙${goldFallback}</div>
+      <div style="font-size:15px;font-weight:800;color:#8f5616;">Lv.${b.lvl} ${itemName}</div>
+      <div style="font-size:12px;color:#7a6244;margin:4px 0 12px;">剩餘約 ${remainSec} 秒，到期後會自動轉為 🪙${goldFallback}</div>
     </div>
     <div style="display:flex;flex-direction:column;gap:8px;">
       <button class="btn-primary" style="background:linear-gradient(135deg,#69c0ff,#1d39c4);color:#fff;" ${state.gems >= b.gemCost ? '' : 'disabled'} onclick="popBubble(${idx})">
@@ -2947,7 +3267,7 @@ window.convertBubbleToGold = (idx) => {
 };
 
 function getNextSlotCost() {
-  return 10 + (state.storageCapacity - 4) * 5;
+  return 10 + (state.storageCapacity - 8) * 5;
 }
 
 function openStorageModal() {
@@ -2974,7 +3294,7 @@ function openStorageModal() {
   }
 
   openModal(`🎒 星穹倉庫（${state.storage.length}/${state.storageCapacity}）`, `
-    <p style="font-size:12px;color:#d6e4ff;margin:0 0 6px;">
+    <p style="font-size:12px;color:#5c4b34;margin:0 0 6px;">
       點擊已存放的物件即可取回棋盤；點選棋盤物件後按「存入」即可收進倉庫。
     </p>
     <div class="storage-grid">${slotsHtml}</div>
@@ -3058,7 +3378,7 @@ function grantCosmicGift() {
   if (extraGold > 0) state.gold += extraGold;
   openModal('🌌 宇宙獎賞達成！', `
     <p style="line-height:1.6;">恭喜你集齊 12 塊宇宙碎片！</p>
-    <p style="color:#ffe58f;font-weight:800;">已送出 ${placed} 件 Lv.2～5 星象禮物到棋盤${extraGold > 0 ? `（棋盤已滿的 ${8 - placed} 件已折算為 🪙+${extraGold}）` : ''}！</p>
+    <p style="color:#8f5616;font-weight:800;">已送出 ${placed} 件 Lv.2～5 星象禮物到棋盤${extraGold > 0 ? `（棋盤已滿的 ${8 - placed} 件已折算為 🪙+${extraGold}）` : ''}！</p>
     <button class="btn-primary" style="width:100%;" onclick="closeModal()">太棒了</button>
   `);
 }
@@ -3123,11 +3443,13 @@ function finishTutorial() {
   saveState();
   SFX.levelUp();
   setTimeout(() => {
-    openModal('🎉 新手教學完成 (11/11)', `
-      <p style="line-height:1.6;">太厲害了！你已經完全掌握星球、星座、宮位生成器，以及專屬副線的合成方式！</p>
-      <p style="color:#ffe58f;font-weight:800;">獲得新人畢業禮：🪙 +100 金幣、⚡ +20 體力！</p>
-      <button class="btn-primary" style="width:100%;" onclick="closeModal()">開始探索星穹</button>
-    `);
+    playRpgScript(RPG_OUTRO_SCRIPT, () => {
+      openModal('🎉 新手教學完成 (11/11)', `
+        <p style="line-height:1.6;">太厲害了！你已經掌握夥伴、心境、影響範疇三台生產器，以及圖鑑解鎖的秘密！</p>
+        <p style="color:#8f5616;font-weight:800;">獲得新人畢業禮：🪙 +100 金幣、⚡ +20 體力！</p>
+        <button class="btn-primary" style="width:100%;" onclick="closeModal(); startAoTour();">跟著 AO 逛一圈 ▸</button>
+      `);
+    });
   }, 260);
 }
 
@@ -3227,8 +3549,9 @@ function handleCellTap(idx) {
     if (state.energy >= MAX_REGEN_ENERGY) state.lastEnergyTime = Date.now();
     state.energy -= 1;
 
-    let spawnedSeries = gen.series;
-    if (state.tutStep <= 5 || state.tutStep === 7) {
+ 
+let spawnedSeries = gen.series;
+    if (state.tutStep <= 8) {
       spawnedSeries = gen.series;
     } else if (state.tutStep === 9) {
       if (state.tutStep8Clicks === 0) {
@@ -3490,8 +3813,9 @@ function renderAll() {
   board.innerHTML = '';
   const now = Date.now();
   for (let i = 0; i < TOTAL; i++) {
-    const r = Math.floor(i / COLS);
-    const c = i % COLS;
+    const curCols = getBoardCols();
+    const r = Math.floor(i / curCols);
+    const c = i % curCols;
     const item = state.board[i];
     let cls = `cell ${(r + c) % 2 === 0 ? 'dark' : 'light'}`;
     if (selectedIdx === i) cls += ' selected';
@@ -3544,7 +3868,7 @@ function renderShopPage() {
   const mythLocked = state.level < 10;
   document.getElementById('page-shop').innerHTML = `
     <div class="panel-card">
-      <div class="section-title"><span>🧰 強力道具（買完送到棋盤）</span><span style="font-size:11px;color:#d6e4ff;">🪙 ${state.gold.toLocaleString()} ｜ 💎 ${state.gems}</span></div>
+      <div class="section-title"><span>🧰 強力道具（買完送到棋盤）</span><span style="font-size:11px;color:#5c4b34;">🪙 ${state.gold.toLocaleString()} ｜ 💎 ${state.gems}</span></div>
       <div class="shop-grid-2">
         <div class="shop-card special">
           <div class="shop-pic">✂️</div>
@@ -3612,14 +3936,14 @@ function renderCodexPage() {
     const s = SERIES[sKey];
     if (s.isSub !== showSub) continue;
     html += `<div class="panel-card" style="margin-top:8px;">
-      <div class="section-title"><span>${s.label}</span><span style="font-size:11px;color:#b8c4e8;">最高 ${s.maxLvl} 級</span></div>
+      <div class="section-title"><span>${s.label}</span><span style="font-size:11px;color:#7a6244;">最高 ${s.maxLvl} 級</span></div>
       <div class="card-grid">`;
     for (let l = 1; l <= s.maxLvl; l++) {
       const k = getItemKey(sKey, l);
       const u = !!state.unlocked[k];
       const cl = !!state.codexClaimed[k];
       html += `<div class="codex-card ${u ? '' : 'locked'}" ${u ? `onclick="openCodexDetail('${sKey}', ${l})"` : ''}>
-        <div class="mini-pic" style="${u ? '' : 'display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:900;color:#ffe58f;background:rgba(10,14,34,0.9);border:1.5px dashed rgba(255,214,102,0.45);border-radius:10px;'}">
+        <div class="mini-pic" style="${u ? '' : 'display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:900;color:#8f5616;background:rgba(244,235,218,0.95);border:1.5px dashed rgba(184,123,45,0.45);border-radius:10px;'}">
           ${u ? renderItemHtml({ type: 'item', series: sKey, lvl: l }) : '?'}
         </div>
         <div>Lv.${l} ${u ? s.names[l - 1] : '???'}</div>
@@ -3643,13 +3967,13 @@ function renderRewardsPage() {
   ];
   document.getElementById('page-rewards').innerHTML = `
     <div class="panel-card">
-      <div class="section-title"><span>🎁 獎賞中心</span><span style="font-size:11px;color:#d6e4ff;">點擊卡片前往查看或領取</span></div>
+      <div class="section-title"><span>🎁 獎賞中心</span><span style="font-size:11px;color:#5c4b34;">點擊卡片前往查看或領取</span></div>
       <div class="shop-grid-2">
         ${rewardCards.map(rc => `
           <div class="event-banner-card ${rc.notify ? 'has-reward' : ''}" style="width:100%;height:auto;min-height:132px;padding:12px 10px;gap:6px;" onclick="${rc.action}">
             <div class="ev-ico" style="font-size:32px;">${rc.ico}</div>
             <div class="ev-title" style="font-size:13px;">${rc.title}</div>
-            <div style="font-size:10.5px;color:#d6e4ff;line-height:1.35;">${rc.desc}</div>
+            <div style="font-size:10.5px;color:#5c4b34;line-height:1.35;">${rc.desc}</div>
             <div class="ev-sub" style="margin-top:2px;">${rc.sub}</div>
           </div>
         `).join('')}
@@ -3663,7 +3987,7 @@ function renderEventsPage() {
   document.getElementById('page-events').innerHTML = `
     <div class="panel-card">
       <div class="section-title"><span>🌌 宇宙獎賞（12 碎片）</span><span>${state.level >= 5 ? `${state.cosmicShards}/12` : 'Lv.5 解鎖'}</span></div>
-      <p style="font-size:12px;color:#d6e4ff;line-height:1.5;margin:0;">
+      <p style="font-size:12px;color:#5c4b34;line-height:1.5;margin:0;">
         達到 <strong>Lv.5</strong> 後，部分訂單將掉落宇宙碎片（每組必有一張 8 級以上訂單）。集齊 12 塊即送 <strong>8 件 Lv.2～5 禮物</strong>！
       </p>
     </div>
@@ -3867,27 +4191,27 @@ function updateTutorialOverlay() {
 
   if (state.tutStep === 0) {
     tag.textContent = '新手教學 1/11';
-    text.textContent = '先點一下發亮的「星球生成器」，生出第 1 個 Lv.1 太陽！';
+    text.textContent = 'AO：先看第一台——「夥伴生產器」（占星裡稱為行星）。點一下它，召喚第 1 個 Lv.1 太陽！';
     spotEl('.cell[data-index="2"]');
   } else if (state.tutStep === 1) {
     tag.textContent = '新手教學 2/11';
-    text.textContent = '很好！再點一下「星球生成器」，生出第 2 個 Lv.1 太陽（每次按 1 下只出 1 個）！';
+    text.textContent = 'AO：很好！再點一下「夥伴生產器」，生出第 2 個 Lv.1 太陽！';
     spotEl('.cell[data-index="2"]');
   } else if (state.tutStep === 2) {
     tag.textContent = '新手教學 3/11';
-    text.textContent = '把兩個 Lv.1 太陽拖曳疊在一起，合成為 Lv.2 月亮！';
+    text.textContent = 'AO：每合成一級，就會依對「主人」的重要性順序呼叫下一位夥伴。把兩個 Lv.1 太陽合成 Lv.2 月亮吧！';
     if (!spotPair('planet', 1)) spotEl('.cell[data-index="2"]');
   } else if (state.tutStep === 3) {
     tag.textContent = '新手教學 4/11';
-    text.textContent = '左上角的「星球訂單」需要 Lv.2 月亮，點擊「交付訂單」賺取金幣！';
+    text.textContent = 'AO：這張任務需要 Lv.2 月亮夥伴支援，點擊「交付訂單」完成它！';
     spotEl('.order-card:first-child');
   } else if (state.tutStep === 4) {
     tag.textContent = '新手教學 5/11';
-    text.textContent = '太棒了！現在點一下中間的「星座生成器」，生出 Lv.1 白羊座！';
+    text.textContent = 'AO：接著是第二台——「心境生產器」（占星裡稱為星座）。從白羊座開始，點一下它吧！';
     spotEl('.cell[data-index="3"]');
   } else if (state.tutStep === 5) {
     tag.textContent = '新手教學 6/11';
-    text.textContent = '繼續點擊「星座生成器」（每次 1 個）並兩兩合成，一路合到 Lv.3 雙子座！';
+    text.textContent = 'AO：沿著黃道 12 宮排序，每合成一級就是下一個星座。繼續合成到 Lv.3 雙子座吧！';
     if (countItem('zodiac', 2) >= 2) spotPair('zodiac', 2);
     else if (countItem('zodiac', 1) >= 2) spotPair('zodiac', 1);
     else spotEl('.cell[data-index="3"]');
@@ -3897,7 +4221,7 @@ function updateTutorialOverlay() {
     spotEl('.order-card:first-child');
   } else if (state.tutStep === 7) {
     tag.textContent = '新手教學 8/11';
-    text.textContent = '接著點一下右邊的「宮位生成器」，生出 Lv.1 第 1 宮小屋！';
+    text.textContent = 'AO：最後是第三台——「影響範疇生產器」。專員們影響的範疇，在占星裡稱為宮位，從第 1 宮開始，點一下它吧！';
     spotEl('.cell[data-index="4"]');
   } else if (state.tutStep === 8) {
     tag.textContent = '新手教學 9/11';
@@ -3953,19 +4277,266 @@ function showCosmicModal() {
     </div>`;
   }
   openModal('🐱 宇宙獎賞（12 塊碎片）', `
-    <p style="font-size:12.5px;color:#d6e4ff;line-height:1.55;margin:0;">
+    <p style="font-size:12.5px;color:#5c4b34;line-height:1.55;margin:0;">
       ${unlocked
         ? `目前收集進度：<strong>${state.cosmicShards} / 12</strong>（已完成 ${state.cosmicSetCount} 套）`
         : `達到 <strong>Lv.5</strong> 後自動解鎖！`}
     </p>
     <div class="cosmic-grid">${slotsHtml}</div>
-    <p style="font-size:12px;color:#ffe58f;line-height:1.5;margin:8px 0 0;">
+    <p style="font-size:12px;color:#8f5616;line-height:1.5;margin:8px 0 0;">
       散落在訂單上，完成指定訂單獲得 1 塊，集齊 12 塊送 <strong>8 件 2-5 級禮物</strong>（每組必含至少 1 張 8 級以上訂單）。
     </p>
     <button class="btn-primary" style="width:100%;margin-top:12px;" onclick="closeModal()">關閉</button>
   `);
 }
 document.getElementById('btn-cosmic-cat').onclick = showCosmicModal;
+
+
+// === 10.5 RPG 開場與尾聲劇情引擎（預留圖片檔名） ===
+const RPG_ASSETS = {
+  bgNight: './images/bg_hall_night.jpeg',  // 合奏館大廳（微暗暖燈）
+  bgWarm:  './images/bg_hall_warm.jpeg',   // 合奏館大廳（晨光暖陽）
+  ao:      './images/npc_02.png',         // AO（月亮）
+  ceo:     './images/npc_01.png'          // CEO（太陽）
+};
+
+const RPG_INTRO_SCRIPT = [
+  {
+    speaker: 'AO（月亮）',
+    bg: 'bgNight',
+    char: 'ao',
+    fallback: '🌙',
+    text: '（輕嘆一口氣）你終於來了……占星調解師。謝謝你願意接下這封邀請函。'
+  },
+  {
+    speaker: 'AO（月亮）',
+    bg: 'bgNight',
+    char: 'ao',
+    fallback: '🌙',
+    text: '這裡是主人的公司，我們一眾專員被人類稱為「占星學」的「星球」，住在每一個人類的意識裡。每位主人都會有10位專員 - 「星球」（例如「太陽星座」、「月亮星座」），只是大家的脾氣和側重點不同。'
+  },
+
+  {
+    speaker: 'AO（月亮）',
+    bg: 'bgNight',
+    char: 'ao',
+    fallback: '🌙',
+    text: '然而當專員(「星球」)之間，沒有好好溝通，大家只想用自己的方式替主人工作時。就會使主人內耗、矛盾、掙扎。例如放假想休息卻有罪惡感、想拒絕又怕傷感情，面對日常生活上的種種決策都會卡住'
+  },
+  {
+    speaker: 'AO（月亮）',
+    bg: 'bgNight',
+    char: 'ao',
+    fallback: '🌙',
+    text: '例如我是月亮，坊間會叫我「月亮星座」。我的工作負責日常營運與人事。這個主人的月亮脾氣(星座),是巨蟹座,所以我會有關懷、敏感、溫暖的方式去照顧大家。可惜這個主人的火星在山羊(摩羯)座,他習慣只講現實,不講感情。在我眼中實在是橫衝直撞,偶然對著他我也會無奈嘆口氣。'},
+  {
+    speaker: 'AO（月亮）',
+    bg: 'bgNight',
+    char: 'ao',
+    fallback: '🌙',
+    text: '噢,可能說得太多了。往後你了解更多占星,例如找「陳糖」了解,便會明白我說甚麼。'},
+ {
+    speaker: 'AO（月亮）',
+    bg: 'bgNight',
+    char: 'ao',
+    fallback: '🌙',
+    text: '雖然有時不高興,但我作為大家的照顧者,我最清楚一件事：每一位專員出發點也是好的，只是大家不知道什麼時候該找誰合作、用什麼心態出手，又該把力氣放在哪個範疇。'},
+
+ {
+    speaker: 'AO（月亮）',
+    bg: 'bgNight',
+    char: 'ao',
+    fallback: '🌙',
+    text: '邀請你來，就是希望你可以協調一下。透過各位專員需要進行任務時，合成出他需要的人（星球）、態度（星座）、範疇（宮位），完成任務。放心，我會逐步教會你怎樣做',
+    choices: [
+      { label: '「沒問題，告訴我要怎麼做。」' },
+      { label: '「看起來不難，所以你安心就好了」' }
+    ]
+  },
+  {
+    speaker: 'AO（月亮）',
+    bg: 'bgNight',
+    char: 'ao',
+    fallback: '🌙',
+    text: '（露出安心的微笑）對，你懂我。那我們就從最基本的開始，我帶你走一遍。'
+  }
+];
+
+const RPG_OUTRO_SCRIPT = [
+  {
+    speaker: 'AO（月亮）',
+    bg: 'bgWarm',
+    char: 'ao',
+    fallback: '🌙',
+    text: '哇，占星調解師，你剛才碰上館裡的小驚喜了！我們這三台生產器偶爾會順手端出「副線產品」——可能是平常很少露面的特別專員客串登場（小行星或虛點），可能是他們的統領小隊長（星座元素及形態），也可能是兩位角色同框後浮現的合作關係狀態（相位）。'
+  },
+  {
+    speaker: 'AO（月亮）',
+    bg: 'bgWarm',
+    char: 'ao',
+    fallback: '🌙',
+    text: '而無論是什麼，只要你能合成後解鎖，也可以在圖鑑中找到他的存在，並了解他的意義是什麼。'
+  },
+  {
+    speaker: 'CEO（太陽）',
+    bg: 'bgWarm',
+    char: 'ceo',
+    fallback: '👑',
+    text: '辛苦你了，占星調解師。剛才大家的對話，我都在後面聽到了。'
+  },
+  {
+    speaker: 'CEO（太陽）',
+    bg: 'bgWarm',
+    char: 'ceo',
+    fallback: '👑',
+    text: '以前我總以為，身為 CEO 只要一直往前衝、替主人訂好大方向就夠了，卻忘了停下來聽聽其他專員的節奏，也忘了問問主人是不是已經累了。'
+  },
+  {
+    speaker: 'CEO（太陽）',
+    bg: 'bgWarm',
+    char: 'ceo',
+    fallback: '👑',
+    text: '謝謝 AO 邀請你來，也謝謝你願意耐心地幫我們重新對齊彼此。從今天起，無論是需要並肩合作的任務，還是各自安靜完成的課題，我們都會好好配合，一起把最好的心意交到主人手上。'
+  },
+  {
+    speaker: 'AO（月亮）',
+    bg: 'bgWarm',
+    char: 'ao',
+    fallback: '🌙',
+    text: '有 CEO 這句話，我就放心多了！占星調解師，接下來就交給你了，我們一起把第一張任務好好完成吧。'
+  }
+];
+
+let rpgQueue = [];
+let rpgIdx = 0;
+let rpgOnDone = null;
+
+function playRpgScript(script, onDone) {
+  rpgQueue = script;
+  rpgIdx = 0;
+  rpgOnDone = onDone || null;
+  clearTutUI();
+  document.getElementById('rpg-overlay').classList.add('show');
+  renderRpgStep();
+}
+
+function renderRpgStep() {
+  clearTutUI();
+  const step = rpgQueue[rpgIdx];
+  if (!step) {
+    closeRpgOverlay();
+    return;
+  }
+  const overlay = document.getElementById('rpg-overlay');
+  const dim = document.getElementById('rpg-bg-dim');
+  const bgUrl = RPG_ASSETS[step.bg] || RPG_ASSETS.bgNight;
+  overlay.style.backgroundImage = `url('${bgUrl}')`;
+  dim.classList.toggle('warm', step.bg === 'bgWarm');
+
+  const stage = document.getElementById('rpg-stage');
+  const charUrl = RPG_ASSETS[step.char] || '';
+  stage.innerHTML = `<img class="rpg-char walk-in" src="${charUrl}" alt="${step.speaker}" onerror="this.style.display='none';this.nextElementSibling.style.display='block';" />
+    <div class="rpg-char-fallback walk-in" style="display:none;">${step.fallback || '✨'}</div>`;
+
+  document.getElementById('rpg-speaker').textContent = step.speaker;
+  document.getElementById('rpg-text').textContent = step.text;
+  document.getElementById('rpg-progress').textContent = `${rpgIdx + 1} / ${rpgQueue.length}`;
+
+  const choicesEl = document.getElementById('rpg-choices');
+  const nextRow = document.getElementById('rpg-next-row');
+  if (step.choices && step.choices.length) {
+    choicesEl.innerHTML = step.choices.map((ch) =>
+      `<button class="rpg-choice-btn" type="button" onclick="nextRpgStep()">${ch.label}</button>`
+    ).join('');
+    nextRow.style.display = 'none';
+  } else {
+    choicesEl.innerHTML = '';
+    nextRow.style.display = 'flex';
+  }
+}
+
+window.nextRpgStep = () => {
+  SFX.tap();
+  rpgIdx += 1;
+  if (rpgIdx >= rpgQueue.length) {
+    closeRpgOverlay();
+  } else {
+    renderRpgStep();
+  }
+};
+
+function closeRpgOverlay() {
+  document.getElementById('rpg-overlay').classList.remove('show');
+  if (typeof rpgOnDone === 'function') {
+    const fn = rpgOnDone;
+    rpgOnDone = null;
+    fn();
+  }
+}
+
+document.getElementById('rpg-next-btn').onclick = window.nextRpgStep;
+document.getElementById('rpg-skip-btn').onclick = () => {
+  SFX.tap();
+  closeRpgOverlay();
+};
+
+
+// === 10.6 AO 導覽：完成新手教學後逐一帶玩家逛各個分頁 ===
+const AO_TOUR_STEPS = [
+  { tab: 'shop',    title: 'AO 導覽 1/4 · 商店', text: 'AO：這裡是「商店」！除了每天精選的星象物件，也可以用金幣或寶石補充體力，或購買超實用的「星象剪刀」與「星穹升級器」。' },
+  { tab: 'codex',   title: 'AO 導覽 2/4 · 圖鑑', text: 'AO：這裡是「圖鑑」！只要合成解鎖過的主線或副線物件，都能在這裡點開查看占星小知識，還能領取首次解鎖獎勵喔！' },
+  { tab: 'rewards', title: 'AO 導覽 3/4 · 獎賞', text: 'AO：這裡是「獎賞中心」！可以一眼看到宇宙獎賞、錦鯉衝刺、七日星禮與神話卡冊的目前進度，有紅點就代表有獎勵可領！' },
+  { tab: 'events',  title: 'AO 導覽 4/4 · 活動', text: 'AO：這裡是「活動頁」！記得每天來領「七日星禮」的簽到補給，合成與交付訂單也能順手衝刺「錦鯉衝刺」積分拿大獎！' }
+];
+let aoTourIdx = -1;
+
+window.startAoTour = () => {
+  aoTourIdx = 0;
+  showAoTourStep();
+};
+
+window.nextAoTourStep = () => {
+  SFX.tap();
+  aoTourIdx += 1;
+  if (aoTourIdx >= AO_TOUR_STEPS.length) {
+    aoTourIdx = -1;
+    clearTutUI();
+    switchTab('board');
+    openModal('🎉 導覽完成', `
+      <p style="line-height:1.6;">AO：太好了！現在你已經熟悉星語合奏館的每個角落了。接下來就放輕鬆，陪專員們一起溫柔地化解內耗吧！</p>
+      <button class="btn-primary" style="width:100%;" onclick="closeModal()">開始自由探索</button>
+    `);
+    return;
+  }
+  showAoTourStep();
+};
+
+window.skipAoTour = () => {
+  SFX.tap();
+  aoTourIdx = -1;
+  clearTutUI();
+  switchTab('board');
+};
+
+function showAoTourStep() {
+  const step = AO_TOUR_STEPS[aoTourIdx];
+  if (!step) return;
+  switchTab(step.tab);
+  setTimeout(() => {
+    const navBtn = document.getElementById(`nav-${step.tab}`);
+    const card = document.getElementById('tut-card');
+    const tag = document.getElementById('tut-step-tag');
+    const text = document.getElementById('tut-text');
+    const skipBtn = document.getElementById('tut-skip');
+    tag.textContent = step.title;
+    text.innerHTML = `${step.text}<div style="margin-top:8px;text-align:right;"><button class="btn-primary" style="padding:5px 14px;font-size:13px;" onclick="nextAoTourStep()">${aoTourIdx === AO_TOUR_STEPS.length - 1 ? '回到棋盤 ✓' : '下一站 ▸'}</button></div>`;
+    skipBtn.onclick = window.skipAoTour;
+    card.classList.add('show');
+    if (navBtn) {
+      positionSpotlightAndCard(navBtn.getBoundingClientRect(), card);
+    }
+  }, 80);
+}
 
 // === 11. 彈窗與按鈕事件 ===
 function openModal(title, html) {
@@ -4064,7 +4635,7 @@ window.openCodexDetail = (series, lvl) => {
   openModal(`📖 ${s.label} · Lv.${lvl}`, `
     <div style="text-align:center;">
       <div class="codex-detail-pic">${renderItemHtml({ type: 'item', series, lvl })}</div>
-      <div style="font-size:16px;font-weight:800;color:#ffe58f;margin-bottom:10px;">Lv.${lvl}：${lore.title}</div>
+      <div style="font-size:16px;font-weight:800;color:#8f5616;margin-bottom:10px;">Lv.${lvl}：${lore.title}</div>
     </div>
     <div class="codex-lore-box">
       <div class="codex-lore-tag">中文介紹</div>
@@ -4141,6 +4712,16 @@ window.testJumpLv5 = () => {
   renderAll();
 };
 
+window.replayRpgIntro = () => {
+  SFX.tap();
+  closeModal();
+  state.tutStep = 0; // 重置教學步驟，確保動畫結束後會彈出教學
+  saveState();
+  switchTab('board');
+  renderAll();
+  playRpgScript(RPG_INTRO_SCRIPT, () => updateTutorialOverlay());
+};
+
 window.toggleMute = () => {
   state.muted = !state.muted;
   saveState();
@@ -4152,6 +4733,7 @@ function openSettingsModal() {
   openModal('⚙️ 設定', `
     <div style="display:flex;flex-direction:column;gap:10px;">
       <button class="btn-primary" onclick="toggleMute()">${state.muted ? '🔇 音效：已靜音（點擊開啟）' : '🔊 音效：開啟中（點擊靜音）'}</button>
+      <button class="btn-primary" onclick="replayRpgIntro()">🎭 重播 AO 開場劇場</button>
       <button class="btn-primary" onclick="restartTutorial()">📖 重看新手教學 (11 步驟)</button>
       <button class="btn-primary" onclick="showInstallGuide()">📲 加入主畫面（全螢幕 App 指引）</button>
       <button class="btn-ghost" style="padding:10px;" onclick="testJumpLv5()">🧪 測試功能：直接跳至 Lv.5</button>
@@ -4169,8 +4751,11 @@ window.restartTutorial = () => {
   SFX.tap();
   closeModal();
   initNewGame();
+  state.rpgIntroSeen = true;
+  saveState();
   switchTab('board');
   renderAll();
+  playRpgScript(RPG_INTRO_SCRIPT, () => updateTutorialOverlay());
 };
 
 window.resetGameSave = () => {
@@ -4200,6 +4785,7 @@ window.showInstallGuide = async () => {
 };
 
 window.addEventListener('resize', () => {
+  if (currentTab === 'board') renderAll();
   if (currentTab === 'board' && state.tutStep < 11) updateTutorialOverlay();
 });
 
@@ -4210,6 +4796,12 @@ try {
 } catch (e) {
   initNewGame();
   renderAll();
+}
+if (state.tutStep === 0 && !state.rpgIntroSeen) {
+  state.rpgIntroSeen = true;
+  saveState();
+  clearTutUI();
+  playRpgScript(RPG_INTRO_SCRIPT, () => updateTutorialOverlay());
 }
 
 setInterval(() => {
