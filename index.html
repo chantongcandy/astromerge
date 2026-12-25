@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-<title>星語合奏館 Astro Merge - 治癒系占星二合遊戲</title>
+<title>占星合語 - 治癒系占星二合遊戲</title>
 
 <!-- PWA 無網址列全螢幕 App 體驗設定 -->
 <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -1397,7 +1397,7 @@
     padding: 12px 14px;
     font-size: 13px;
     line-height: 1.65;
-    color: #eef2ff;
+    color: #1a1a1a;
     margin-bottom: 10px;
   }
   .codex-lore-box.en {
@@ -1887,7 +1887,7 @@
       <div class="info-bar">
         <div class="info-icon" id="info-icon">✨</div>
         <div class="info-text">
-          <div class="info-title" id="info-title">歡迎來到星語合奏館 Astro Merge</div>
+          <div class="info-title" id="info-title">歡迎來到占星合語</div>
           <div class="info-desc" id="info-desc">協助十位內心專員配對夥伴、調校心境與範疇，溫柔化解內耗。</div>
         </div>
         <div class="info-actions">
@@ -2011,7 +2011,7 @@ const BASE64_ASSETS = {
     document.getElementById('apple-icon-link').href = iconUrl;
 
     const manifest = {
-      name: '占星合語 Astro Merge - 星空二合遊戲',
+      name: '占星合語 - 星空二合遊戲',
       short_name: '占星合語',
       start_url: location.href,
       display: 'standalone',
@@ -3780,7 +3780,6 @@ function renderAll() {
           <div class="npc-avatar">${renderNpcAvatar(order.npcIdx || 0)}</div>
           <div class="npc-meta">
             <span class="npc-role">${(NPCS[(order.npcIdx || 0) % NPCS.length] || {}).name || ''}</span>
-            <span class="diff-tag diff-${order.diff}">${diffMap[order.diff] || '簡單'}</span>
           </div>
         </div>
       </div>
@@ -3845,7 +3844,7 @@ function renderAll() {
         let badge = '';
         if (item.type === 'gen') badge = `<div class="gen-badge">⚡</div>`;
         else if (item.type === 'tool') badge = `<div class="tool-badge ${item.toolId === 'upgrader' ? 'up' : ''}">${item.toolId === 'scissors' ? '拆分' : '升1級'}</div>`;
-        else badge = `<div class="lvl-badge">${item.lvl}</div>${SERIES[item.series].isSub ? '<div class="sub-dot"></div>' : ''}`;
+        else badge = `${SERIES[item.series].isSub ? '<div class="sub-dot"></div>' : ''}`;
         cell.innerHTML = `<div class="item-visual">${renderItemHtml(item)}</div>${badge}`;
       }
     }
@@ -4513,7 +4512,7 @@ window.nextAoTourStep = () => {
     clearTutUI();
     switchTab('board');
     openModal('🎉 導覽完成', `
-      <p style="line-height:1.6;">AO：太好了！現在你已經熟悉星語合奏館的每個角落了。接下來就放輕鬆，陪專員們一起溫柔地化解內耗吧！</p>
+      <p style="line-height:1.6;">AO：太好了！現在你已經熟悉占星合語的每個角落了。接下來就放輕鬆，陪專員們一起溫柔地化解內耗吧！</p>
       <button class="btn-primary" style="width:100%;" onclick="closeModal()">開始自由探索</button>
     `);
     return;
