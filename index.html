@@ -2440,6 +2440,8 @@ const MAX_REGEN_ENERGY = 100;
 const REGEN_MS = 60 * 1000;
 const MAX_STORAGE_SLOTS = 24;
 const BUBBLE_DURATION_MS = 60 * 1000;
+const BUBBLE_COOLDOWN_MERGES = 5;
+const BUBBLE_COOLDOWN_MS = 60 * 1000;
 
 const NPCS = [
   { id: 'npc_01', name: 'CEO', file: 'npc_01.png', sym: '👑', tier: 'boss' },
@@ -2804,9 +2806,9 @@ const CODEX_LORE = {
 };
 
 const GENERATORS = {
-  gen_planet: { name: '夥伴生產器', series: 'planet', subSeries: 'planet_person', subChance: 0.10, img: './images/gen_planet.png', color: '#ffb82e', sym: '🪐' },
-  gen_zodiac: { name: '心境生產器', series: 'zodiac', subSeries: 'zodiac_spirit', subChance: 0.10, img: './images/gen_zodiac.png', color: '#72b5ff', sym: '✨' },
-  gen_house:  { name: '影響範疇生產器', series: 'house',  subSeries: 'house_relic',   subChance: 0.10, img: './images/gen_house.png',  color: '#6ec78c', sym: '🏠' }
+  gen_planet: { name: '夥伴生產器', series: 'planet', subSeries: 'planet_person', subChance: 0.05, img: './images/gen_planet.png', color: '#ffb82e', sym: '🪐' },
+  gen_zodiac: { name: '心境生產器', series: 'zodiac', subSeries: 'zodiac_spirit', subChance: 0.05, img: './images/gen_zodiac.png', color: '#72b5ff', sym: '✨' },
+  gen_house:  { name: '影響範疇生產器', series: 'house',  subSeries: 'house_relic',   subChance: 0.05, img: './images/gen_house.png',  color: '#6ec78c', sym: '🏠' }
 };
 
 const TOOLS = {
@@ -2995,6 +2997,11 @@ function getBubbleGoldFallback(lvl) {
   return lvl * 15;
 }
 
+function markBubbleCooldown() {
+  state.bubbleCooldownAt = Date.now();
+  state.bubbleMergesSince = 0;
+}
+
 function tickBubbles() {
   const now = Date.now();
   let changed = false;
@@ -3158,34 +3165,282 @@ function initNewGame() {
   saveState();
 }
 
-function loadState() {
-  const raw = localStorage.getItem(SAVE_KEY);
-  if (raw) {
+function normalizeLoadedState() {
+  if (!Array.isArray(state.storage)) state.storage = [];
+  if (!state.storageCapacity || state.storageCapacity < 8) state.storageCapacity = 8;
+  if (typeof state.muted !== 'boolean') state.muted = false;
+  if (!state.orders || state.orders.length !== 3) {
+    state.orders = [makeOrder('easy'), makeOrder('mid'), makeOrder('hard')];
+  }
+  if (!state.shopItems || state.shopItems.length === 0) {
+    state.shopItems = generateShopItems();
+  }
+}
+
+function parseSaveRaw(raw) {
+  if (!raw || typeof raw !== 'string') return null;
+  try {
     const parsed = JSON.parse(raw);
-    if (!parsed || !Array.isArray(parsed.board) || parsed.board.length !== TOTAL) {
+    if (!parsed || typeof parsed !== 'object' || !Array.isArray(parsed.board) || parsed.board.length !== TOTAL) return null;
+    return parsed;
+  } catch (e) {
+    return null;
+  }
+}
+
+function applyParsedSave(parsed) {
+  state = Object.assign(state, parsed);
+  normalizeLoadedState();
+  checkDailyReset();
+  updateEnergyRegen();
+  tickBubbles();
+}
+
+function readLocalRaw() {
+  try { return localStorage.getItem(SAVE_KEY); } catch (e) { return null; }
+}
+
+function writeLocalRaw(raw) {
+  try { localStorage.setItem(SAVE_KEY, raw); return true; } catch (e) { return false; }
+}
+
+// === 多層保底存檔：localStorage + IndexedDB + 父層 postMessage 橋接 ===
+const IDB_NAME = 'astromerge_save_db';
+const IDB_STORE = 'saves';
+const SAVE_BRIDGE_SOURCE = 'astromerge';
+let saveReady = false;
+let bootFinished = false;
+let playerActedSinceBoot = false;
+let externalSaveWaiters = [];
+let lastParentRaw = null;
+
+function idbOpen() {
+  return new Promise((resolve) => {
+    try {
+      if (!window.indexedDB) { resolve(null); return; }
+      const req = indexedDB.open(IDB_NAME, 1);
+      req.onupgradeneeded = () => {
+        const db = req.result;
+        if (!db.objectStoreNames.contains(IDB_STORE)) db.createObjectStore(IDB_STORE);
+      };
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => resolve(null);
+      req.onblocked = () => resolve(null);
+    } catch (e) {
+      resolve(null);
+    }
+  });
+}
+
+function idbGet(key) {
+  return idbOpen().then((db) => new Promise((resolve) => {
+    if (!db) { resolve(null); return; }
+    try {
+      const tx = db.transaction(IDB_STORE, 'readonly');
+      const req = tx.objectStore(IDB_STORE).get(key);
+      req.onsuccess = () => resolve(typeof req.result === 'string' ? req.result : null);
+      req.onerror = () => resolve(null);
+    } catch (e) { resolve(null); }
+  })).catch(() => null);
+}
+
+function idbSet(key, value) {
+  return idbOpen().then((db) => new Promise((resolve) => {
+    if (!db) { resolve(false); return; }
+    try {
+      const tx = db.transaction(IDB_STORE, 'readwrite');
+      tx.objectStore(IDB_STORE).put(value, key);
+      tx.oncomplete = () => resolve(true);
+      tx.onerror = () => resolve(false);
+      tx.onabort = () => resolve(false);
+    } catch (e) { resolve(false); }
+  })).catch(() => false);
+}
+
+function idbDel(key) {
+  return idbOpen().then((db) => new Promise((resolve) => {
+    if (!db) { resolve(false); return; }
+    try {
+      const tx = db.transaction(IDB_STORE, 'readwrite');
+      tx.objectStore(IDB_STORE).delete(key);
+      tx.oncomplete = () => resolve(true);
+      tx.onerror = () => resolve(false);
+    } catch (e) { resolve(false); }
+  })).catch(() => false);
+}
+
+function postSaveBridge(msg) {
+  const payload = Object.assign({ source: SAVE_BRIDGE_SOURCE }, msg);
+  const targets = [];
+  try { if (window.parent && window.parent !== window) targets.push(window.parent); } catch (e) {}
+  try {
+    if (window.top && window.top !== window && targets.indexOf(window.top) === -1) targets.push(window.top);
+  } catch (e) {}
+  targets.forEach((t) => {
+    try { t.postMessage(payload, '*'); } catch (e) {}
+  });
+}
+
+function requestParentSave() {
+  postSaveBridge({ type: 'astromerge:save-request', key: SAVE_KEY });
+}
+
+function saveProgressScore(parsed) {
+  if (!parsed) return -1;
+  const boardItems = Array.isArray(parsed.board)
+    ? parsed.board.filter((it, i) => it && !(it.type === 'gen' && (i === 2 || i === 3 || i === 4))).length
+    : 0;
+  return (Number(parsed.level) || 1) * 1000000
+    + (Number(parsed.exp) || 0) * 100
+    + (Number(parsed.tutStep) || 0) * 1000
+    + (Number(parsed.koiScore) || 0)
+    + boardItems * 10
+    + (Array.isArray(parsed.storage) ? parsed.storage.length : 0);
+}
+
+function pickBetterRaw(a, b) {
+  const pa = parseSaveRaw(a);
+  const pb = parseSaveRaw(b);
+  if (!pa) return pb ? b : null;
+  if (!pb) return a;
+  const ta = Number(pa.savedAt) || 0;
+  const tb = Number(pb.savedAt) || 0;
+  if (ta && tb && ta !== tb) return ta > tb ? a : b;
+  return saveProgressScore(pb) > saveProgressScore(pa) ? b : a;
+}
+
+function isFreshUntouchedState() {
+  if (playerActedSinceBoot) return false;
+  if ((state.level || 1) > 1 || (state.exp || 0) > 0) return false;
+  if ((state.tutStep || 0) > 1) return false;
+  if ((state.gold || 0) !== 150 || (state.gems || 0) !== 30) return false;
+  const progressed = state.board.some((it, i) => it && !(it.type === 'gen' && (i === 2 || i === 3 || i === 4)));
+  if (progressed) return false;
+  if (Array.isArray(state.storage) && state.storage.length) return false;
+  return true;
+}
+
+function restoreExternalSave(raw, announce) {
+  const parsed = parseSaveRaw(raw);
+  if (!parsed) return false;
+  applyParsedSave(parsed);
+  saveReady = true;
+  saveState();
+  renderAll();
+  if (typeof updateTutorialOverlay === 'function' && currentTab === 'board' && state.tutStep < 11) {
+    try { updateTutorialOverlay(); } catch (e) {}
+  }
+  if (announce) showToast('已還原存檔');
+  return true;
+}
+
+window.addEventListener('message', (ev) => {
+  const d = ev && ev.data;
+  if (!d || typeof d !== 'object') return;
+  if (d.type !== 'astromerge:save-data' && d.type !== 'astromerge:restore') return;
+  let raw = null;
+  if (typeof d.data === 'string') raw = d.data;
+  else if (d.data && typeof d.data === 'object') {
+    try { raw = JSON.stringify(d.data); } catch (e) { raw = null; }
+  }
+  if (!parseSaveRaw(raw)) return;
+  lastParentRaw = raw;
+  if (externalSaveWaiters.length) {
+    const waiters = externalSaveWaiters.splice(0);
+    waiters.forEach((fn) => fn(raw));
+    return;
+  }
+  if (bootFinished && isFreshUntouchedState()) {
+    const currentRaw = (() => { try { return JSON.stringify(state); } catch (e) { return null; } })();
+    const better = pickBetterRaw(currentRaw, raw);
+    if (better === raw) restoreExternalSave(raw, true);
+  }
+});
+
+function waitForParentSave(timeoutMs) {
+  return new Promise((resolve) => {
+    let done = false;
+    const finish = (raw) => {
+      if (done) return;
+      done = true;
+      resolve(raw || null);
+    };
+    externalSaveWaiters.push(finish);
+    requestParentSave();
+    setTimeout(() => {
+      const i = externalSaveWaiters.indexOf(finish);
+      if (i !== -1) externalSaveWaiters.splice(i, 1);
+      finish(lastParentRaw);
+    }, timeoutMs);
+  });
+}
+
+function loadState() {
+  const raw = readLocalRaw();
+  if (raw) {
+    const parsed = parseSaveRaw(raw);
+    if (!parsed) {
       initNewGame();
       return;
     }
-    state = Object.assign(state, parsed);
-    if (!Array.isArray(state.storage)) state.storage = [];
-    if (!state.storageCapacity || state.storageCapacity < 8) state.storageCapacity = 8;
-    if (typeof state.muted !== 'boolean') state.muted = false;
-    if (!state.orders || state.orders.length !== 3) {
-      state.orders = [makeOrder('easy'), makeOrder('mid'), makeOrder('hard')];
-    }
-    if (!state.shopItems || state.shopItems.length === 0) {
-      state.shopItems = generateShopItems();
-    }
-    checkDailyReset();
-    updateEnergyRegen();
-    tickBubbles();
+    applyParsedSave(parsed);
     return;
   }
   initNewGame();
 }
 
 function saveState() {
-  try { localStorage.setItem(SAVE_KEY, JSON.stringify(state)); } catch (e) {}
+  if (!saveReady) return;
+  try { state.savedAt = Date.now(); } catch (e) {}
+  let raw = '';
+  try { raw = JSON.stringify(state); } catch (e) { return; }
+  writeLocalRaw(raw);
+  idbSet(SAVE_KEY, raw);
+  postSaveBridge({ type: 'astromerge:save', key: SAVE_KEY, data: raw, savedAt: state.savedAt });
+}
+
+function flushSave() {
+  if (!saveReady) return;
+  saveState();
+}
+
+async function bootGame() {
+  saveReady = false;
+  let chosen = null;
+  const localRaw = readLocalRaw();
+  let idbRaw = null;
+  try { idbRaw = await idbGet(SAVE_KEY); } catch (e) { idbRaw = null; }
+
+  if (parseSaveRaw(localRaw)) chosen = localRaw;
+  if (parseSaveRaw(idbRaw)) chosen = chosen ? pickBetterRaw(chosen, idbRaw) : idbRaw;
+
+  if (!chosen) {
+    const parentRaw = await waitForParentSave(900);
+    if (parseSaveRaw(parentRaw)) chosen = parentRaw;
+  } else {
+    requestParentSave();
+  }
+
+  if (chosen && parseSaveRaw(chosen)) {
+    applyParsedSave(parseSaveRaw(chosen));
+    if (!readLocalRaw() || readLocalRaw() !== chosen) writeLocalRaw(chosen);
+  } else if (localRaw && !parseSaveRaw(localRaw)) {
+    initNewGame();
+  } else {
+    initNewGame();
+  }
+
+  saveReady = true;
+  bootFinished = true;
+  saveState();
+  renderAll();
+
+  if (state.tutStep === 0 && !state.rpgIntroSeen) {
+    state.rpgIntroSeen = true;
+    saveState();
+    clearTutUI();
+    playRpgScript(RPG_INTRO_SCRIPT, () => updateTutorialOverlay());
+  }
 }
 
 function markUnlocked(series, lvl) {
@@ -3507,6 +3762,7 @@ window.popBubble = (idx) => {
   if (state.gems < b.gemCost) { SFX.error(); showToast('寶石不足 💎'); return; }
   state.gems -= b.gemCost;
   state.board[idx] = { type: 'item', series: b.series, lvl: b.lvl };
+  markBubbleCooldown();
   markUnlocked(b.series, b.lvl);
   pendingPopIdx = idx;
   closeModal();
@@ -3732,7 +3988,14 @@ function mergeCells(from, to) {
   spawnParticles(to, newLvl);
   spawnFloatText(to, `+${expGain} EXP`, '#91d5ff', -6);
 
-  if (state.tutStep >= 11 && newLvl >= 4 && Math.random() < 0.20) {
+  state.bubbleMergesSince = (Number(state.bubbleMergesSince) || 0) + 1;
+  const bubbleOnBoard = state.board.some(it => it && it.type === 'bubble');
+  const bubbleCooldownAt = Number(state.bubbleCooldownAt) || 0;
+  const bubbleCooldownReady = !bubbleCooldownAt || (
+    state.bubbleMergesSince >= BUBBLE_COOLDOWN_MERGES &&
+    (Date.now() - bubbleCooldownAt) >= BUBBLE_COOLDOWN_MS
+  );
+  if (state.tutStep >= 11 && newLvl >= 5 && Math.random() < 0.10 && !bubbleOnBoard && bubbleCooldownReady) {
     const empty = findEmptyCell();
     if (empty !== -1) {
       state.board[empty] = {
@@ -3742,6 +4005,7 @@ function mergeCells(from, to) {
         gemCost: getBubbleGemCost(newLvl),
         expireAt: Date.now() + BUBBLE_DURATION_MS
       };
+      markBubbleCooldown();
       setTimeout(() => {
         SFX.bubble();
         spawnFloatText(empty, '🫧 星光氣泡!', '#bae7ff');
@@ -5014,6 +5278,8 @@ function openSettingsModal() {
       <button class="btn-primary" onclick="restartTutorial()">📖 重看新手教學 (11 步驟)</button>
       <button class="btn-primary" onclick="showInstallGuide()">📲 加入主畫面（全螢幕 App 指引）</button>
       <button class="btn-ghost" style="padding:10px;" onclick="testJumpLv5()">🧪 測試功能：直接跳至 Lv.5</button>
+      <button class="btn-primary" onclick="copySaveCode()">📋 複製存檔碼</button>
+      <button class="btn-primary" onclick="openImportSaveCode()">📥 匯入存檔碼</button>
       <button class="btn-ghost" style="padding:10px;border-color:#ff7875;color:#ffccc7;" onclick="resetGameSave()">🗑️ 重置遊戲存檔</button>
     </div>
   `);
@@ -5035,9 +5301,77 @@ window.restartTutorial = () => {
   playRpgScript(RPG_INTRO_SCRIPT, () => updateTutorialOverlay());
 };
 
+function encodeSaveCode(raw) {
+  const bytes = new TextEncoder().encode(raw);
+  let bin = '';
+  bytes.forEach((b) => { bin += String.fromCharCode(b); });
+  return 'AM1.' + btoa(bin);
+}
+
+function decodeSaveCode(code) {
+  let text = String(code || '').trim().replace(/\s+/g, '');
+  if (text.startsWith('AM1.')) text = text.slice(4);
+  const bin = atob(text);
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  return new TextDecoder().decode(bytes);
+}
+
+window.copySaveCode = async () => {
+  SFX.tap();
+  saveState();
+  let raw = '';
+  try { raw = JSON.stringify(state); } catch (e) { raw = ''; }
+  const code = encodeSaveCode(raw);
+  let copied = false;
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      await navigator.clipboard.writeText(code);
+      copied = true;
+    }
+  } catch (e) { copied = false; }
+  openModal('📋 存檔碼', `
+    <p style="font-size:12px;line-height:1.6;color:#7a6244;">${copied ? '已複製到剪貼簿。' : '請長按下方文字全選並複製。'}換手機或清除瀏覽器後，可貼上這組存檔碼還原進度。</p>
+    <textarea id="save-code-box" readonly style="width:100%;height:110px;font-size:11px;box-sizing:border-box;">${code}</textarea>
+    <button class="btn-primary" style="width:100%;margin-top:8px;" onclick="openSettingsModal()">返回設定</button>
+  `);
+  const box = document.getElementById('save-code-box');
+  if (box) { box.focus(); box.select(); }
+};
+
+window.openImportSaveCode = () => {
+  SFX.tap();
+  openModal('📥 匯入存檔碼', `
+    <p style="font-size:12px;line-height:1.6;color:#7a6244;">貼上先前複製的存檔碼，匯入後會覆蓋目前進度。</p>
+    <textarea id="import-code-box" placeholder="貼上存檔碼" style="width:100%;height:110px;font-size:11px;box-sizing:border-box;"></textarea>
+    <button class="btn-primary" style="width:100%;margin-top:8px;" onclick="applyImportedSaveCode()">確認匯入</button>
+    <button class="btn-ghost" style="width:100%;margin-top:8px;padding:9px;" onclick="openSettingsModal()">返回設定</button>
+  `);
+};
+
+window.applyImportedSaveCode = () => {
+  const box = document.getElementById('import-code-box');
+  const code = box ? box.value : '';
+  let raw = '';
+  try { raw = decodeSaveCode(code); } catch (e) { raw = ''; }
+  if (!parseSaveRaw(raw)) {
+    SFX.error();
+    showToast('存檔碼無效，請重新貼上');
+    return;
+  }
+  playerActedSinceBoot = true;
+  restoreExternalSave(raw, false);
+  closeModal();
+  switchTab('board');
+  renderAll();
+  showToast('已匯入存檔');
+};
+
 window.resetGameSave = () => {
   closeModal();
-  localStorage.removeItem(SAVE_KEY);
+  try { localStorage.removeItem(SAVE_KEY); } catch (e) {}
+  postSaveBridge({ type: 'astromerge:save-clear', key: SAVE_KEY });
+  playerActedSinceBoot = true;
   initNewGame();
   switchTab('board');
   renderAll();
@@ -5067,19 +5401,27 @@ window.addEventListener('resize', () => {
 });
 
 // === 12. 啟動防呆 ===
-try {
-  loadState();
-  renderAll();
-} catch (e) {
-  initNewGame();
-  renderAll();
-}
-if (state.tutStep === 0 && !state.rpgIntroSeen) {
-  state.rpgIntroSeen = true;
-  saveState();
-  clearTutUI();
-  playRpgScript(RPG_INTRO_SCRIPT, () => updateTutorialOverlay());
-}
+['pointerdown', 'keydown', 'touchstart'].forEach((evt) => {
+  window.addEventListener(evt, () => { if (bootFinished) playerActedSinceBoot = true; }, { passive: true, capture: true });
+});
+window.addEventListener('pagehide', flushSave);
+window.addEventListener('beforeunload', flushSave);
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'hidden') flushSave();
+});
+
+bootGame().catch(() => {
+  try {
+    saveReady = true;
+    bootFinished = true;
+    loadState();
+    renderAll();
+  } catch (e) {
+    saveReady = true;
+    initNewGame();
+    renderAll();
+  }
+});
 
 setInterval(() => {
   if (checkDailyReset()) renderAll();
