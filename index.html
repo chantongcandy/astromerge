@@ -587,6 +587,10 @@
     overflow: hidden;
     touch-action: none;
   }
+  .board-wrap {
+    touch-action: none;
+    overscroll-behavior: none;
+  }
   .cell {
     position: relative;
     aspect-ratio: 1 / 1;
@@ -598,6 +602,12 @@
     cursor: pointer;
     overflow: hidden;
     touch-action: none;
+    -webkit-touch-callout: none;
+  }
+  .cell * {
+    touch-action: none;
+    -webkit-touch-callout: none;
+    -webkit-user-drag: none;
   }
   .cell.dark { background-color: var(--cell-dark); }
   .cell.light { background-color: var(--cell-light); }
@@ -4099,6 +4109,9 @@ function renderAll() {
         handleCellTap(i);
         return;
       }
+      if (cell.setPointerCapture && e.pointerId !== undefined) {
+        try { cell.setPointerCapture(e.pointerId); } catch (_) {}
+      }
       dragIdx = i;
       isDragging = false;
       startX = e.clientX;
@@ -4296,8 +4309,19 @@ topSliderEl.addEventListener('wheel', (e) => {
   }
 }, { passive: false });
 
+const boardElForTouch = document.getElementById('board');
+if (boardElForTouch) {
+  boardElForTouch.addEventListener('touchmove', (e) => {
+    e.preventDefault();
+  }, { passive: false });
+}
+window.addEventListener('touchmove', (e) => {
+  if (dragIdx !== null) e.preventDefault();
+}, { passive: false });
+
 window.addEventListener('pointermove', (e) => {
   if (dragIdx === null) return;
+  e.preventDefault();
   if (Math.hypot(e.clientX - startX, e.clientY - startY) > 8) {
     if (!isDragging) {
       isDragging = true;
