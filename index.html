@@ -576,10 +576,10 @@
     width: auto;
     max-width: 100%;
     max-height: 100%;
-    aspect-ratio: 6 / 9;
+    aspect-ratio: 7 / 7;
     margin: 0 auto;
     display: grid;
-    grid-template-columns: repeat(6, 1fr);
+    grid-template-columns: repeat(7, 1fr);
     gap: 0;
     border-radius: 7px;
     overflow: hidden;
@@ -1319,7 +1319,7 @@
       flex: 1 1 auto;
       min-height: 0;
       width: 100%;
-      max-width: min(900px, calc((96dvh - 340px) * 9 / 6));
+      max-width: min(820px, calc((96dvh - 340px) * 7 / 6));
       padding: 4px;
       border-radius: 14px;
       margin: 0 auto;
@@ -1329,8 +1329,8 @@
       height: 100%;
       max-width: 100%;
       max-height: 100%;
-      aspect-ratio: 9 / 6;
-      grid-template-columns: repeat(9, 1fr);
+      aspect-ratio: 7 / 6;
+      grid-template-columns: repeat(7, 1fr);
     }
     #page-board .info-bar {
       width: 100%;
@@ -1749,17 +1749,27 @@
   .rpg-box {
     max-width: 840px !important;
     width: calc(100% - 16px) !important;
-    padding: 26px 28px 24px !important;
-    background: rgba(251, 245, 232, 0.98) !important;
-    border: 3px solid #9d6928 !important;
-    border-radius: 24px !important;
+    padding: 10px 12px 9px !important;
+    background: rgba(251, 245, 232, 0.96) !important;
+    border: 2px solid #9d6928 !important;
+    border-radius: 16px !important;
   }
-  .rpg-speaker { font-size: 18px !important; background: linear-gradient(135deg, #d79c4c, #b57322) !important; color: #fffdf7 !important; }
-  .rpg-skip-btn { font-size: 16px !important; color: #463522 !important; background: rgba(112,88,56,0.12) !important; border: 1.5px solid rgba(112,88,56,0.45) !important; }
-  .rpg-text { font-size: 22px !important; line-height: 1.78 !important; color: #2d241b !important; }
-  .rpg-choice-btn { font-size: 20px !important; color: #2d241b !important; border-color: #9d6928 !important; background: rgba(215,156,76,0.16) !important; }
-  .rpg-next-btn { font-size: 18px !important; background: linear-gradient(135deg, #d79c4c, #b57322) !important; color: #fffdf7 !important; }
-  .rpg-progress { font-size: 16px !important; color: #6b5842 !important; }
+  .rpg-speaker { font-size: 11.5px !important; padding: 2px 9px !important; background: linear-gradient(135deg, #d79c4c, #b57322) !important; color: #fffdf7 !important; }
+  .rpg-skip-btn { font-size: 11px !important; padding: 2px 8px !important; color: #463522 !important; background: rgba(112,88,56,0.12) !important; border: 1.5px solid rgba(112,88,56,0.45) !important; }
+  .rpg-text { font-size: 12.5px !important; line-height: 1.42 !important; color: #2d241b !important; margin-bottom: 6px !important; min-height: 36px !important; max-height: 22dvh !important; overflow-y: auto !important; }
+  .rpg-choice-btn { font-size: 12px !important; padding: 6px 9px !important; color: #2d241b !important; border-color: #9d6928 !important; background: rgba(215,156,76,0.16) !important; }
+  .rpg-next-btn { font-size: 12px !important; padding: 4px 12px !important; background: linear-gradient(135deg, #d79c4c, #b57322) !important; color: #fffdf7 !important; }
+  .rpg-progress { font-size: 11px !important; color: #6b5842 !important; }
+
+  @media (min-width: 900px) {
+    .rpg-box { padding: 24px 30px 22px !important; border-radius: 24px !important; }
+    .rpg-speaker { font-size: 17px !important; }
+    .rpg-skip-btn { font-size: 15px !important; }
+    .rpg-text { font-size: 20px !important; line-height: 1.72 !important; }
+    .rpg-choice-btn { font-size: 18px !important; padding: 9px 14px !important; }
+    .rpg-next-btn { font-size: 17px !important; padding: 7px 18px !important; }
+    .rpg-progress { font-size: 15px !important; }
+  }
 
 
 
@@ -2169,8 +2179,8 @@ function spawnFloatText(target, text, color = '#ffe58f', offsetY = 0) {
 }
 
 // === 2. 遊戲常數與資料設定 ===
-const TOTAL = 54;
-function getBoardCols() { return window.innerWidth >= 900 ? 9 : 6; }
+const TOTAL = 49;
+function getBoardCols() { return 7; }
 const SAVE_KEY = 'star_merge_v4_full';
 const MAX_REGEN_ENERGY = 100;
 const REGEN_MS = 60 * 1000;
