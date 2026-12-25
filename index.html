@@ -1904,6 +1904,146 @@
     }
   }
 
+
+  /* === Wix 手機版 320px 窄螢幕專屬壓縮：7x7 棋盤滿寬 + 整頁一屏看完 === */
+  @media (max-width: 360px) {
+    .top-bar {
+      padding: 4px 6px 5px;
+      gap: 3px;
+    }
+    .level-badge {
+      width: 30px;
+      height: 30px;
+    }
+    .level-badge span:first-child { font-size: 7px; }
+    .level-badge span:last-child { font-size: 11px; }
+    .resources { gap: 3px; }
+    .res-pill {
+      padding: 2px 5px;
+      font-size: 10px;
+    }
+    .energy-timer { font-size: 7.5px; }
+    .cosmic-cat-badge {
+      width: 30px;
+      height: 30px;
+    }
+    .cosmic-cat-badge .cat-ico { font-size: 15px; }
+    .cosmic-cat-pill { font-size: 7px; padding: 0 3px; }
+    .icon-btn {
+      width: 28px;
+      height: 28px;
+      font-size: 12px;
+    }
+
+    #page-board.active {
+      gap: 2px;
+    }
+    .top-slider {
+      min-height: 92px;
+      padding: 4px 3px 2px;
+      gap: 3px;
+    }
+    .order-card {
+      width: 32%;
+      min-width: 0;
+      padding: 0 1px 2px;
+    }
+    .npc-avatar {
+      width: 44px;
+      height: 52px;
+      padding-top: 2px;
+    }
+    .npc-avatar img {
+      max-height: 48px;
+      transform: translateY(4px);
+    }
+    .npc-role {
+      font-size: 8px;
+      padding: 1px 3px;
+      max-width: 48px;
+    }
+    .order-reqs {
+      margin-top: -10px;
+      min-height: 32px;
+      padding: 3px 3px 3px;
+      gap: 2px;
+    }
+    .req-item {
+      width: 28px;
+      height: 28px;
+      padding: 2px;
+    }
+    .req-item .check {
+      width: 11px;
+      height: 11px;
+      font-size: 7.5px;
+    }
+    .order-footer-bar {
+      margin-top: 3px;
+      padding: 1px 2px 1px 5px;
+    }
+    .order-reward-row {
+      font-size: 8.5px;
+      gap: 2px;
+    }
+    .order-btn {
+      padding: 2px 6px;
+      font-size: 8px;
+    }
+
+    .board-wrap {
+      padding: 1px;
+      flex: 0 0 auto;
+    }
+    .board {
+      width: 100%;
+      height: auto;
+      max-height: none;
+      aspect-ratio: 7 / 7;
+    }
+
+    .info-bar {
+      min-height: 36px;
+      padding: 2px 5px;
+      gap: 4px;
+    }
+    .info-icon {
+      width: 28px;
+      height: 28px;
+    }
+    .info-title { font-size: 10.5px; }
+    .info-desc { font-size: 8.5px; line-height: 1.15; }
+    .bag-btn {
+      min-width: 32px;
+      padding: 2px 4px;
+      font-size: 8px;
+    }
+    .bag-btn .bag-ico { font-size: 12px; }
+    .store-btn, .sell-btn {
+      padding: 3px 5px;
+      font-size: 9px;
+    }
+
+    .bottom-nav {
+      padding: 2px 4px 2px;
+    }
+    .nav-btn {
+      padding: 2px 0;
+      font-size: 8.5px;
+      gap: 1px;
+    }
+    .nav-btn .ico { font-size: 14px; }
+    .copyright-footer {
+      font-size: 8px;
+      padding: 2px 6px calc(2px + env(safe-area-inset-bottom));
+      gap: 4px;
+    }
+    .copyright-footer img {
+      width: 14px;
+      height: 14px;
+    }
+  }
+
 </style>
 </head>
 <body>
