@@ -5330,12 +5330,12 @@ function renderShopPage() {
       <div class="shop-grid-2">
         <div class="shop-card special">
           <div class="shop-pic">✂️</div>
-          <div class="shop-name">剪刀<small style="color:#ffccc7">拆成兩個低一級物件</small></div>
+          <div class="shop-name">剪刀<small style="color:#9c3f3f">拆成兩個低一級物件</small></div>
           <button class="shop-buy-btn" ${state.gold >= 2000 ? '' : 'disabled'} onclick="buyTool('scissors')">🪙 2,000</button>
         </div>
         <div class="shop-card special">
           <div class="shop-pic">⬆️</div>
-          <div class="shop-name">升級器<small style="color:#b7eb8f">直接提升一級</small></div>
+          <div class="shop-name">升級器<small style="color:#245c36">直接提升一級</small></div>
           <button class="shop-buy-btn" ${state.gold >= 20000 ? '' : 'disabled'} onclick="buyTool('upgrader')">🪙 20,000</button>
         </div>
       </div>
@@ -5346,22 +5346,22 @@ function renderShopPage() {
       <div class="shop-grid-2">
         <div class="shop-card">
           <div class="shop-pic">⚡</div>
-          <div class="shop-name">能量藥水<small style="color:#ffe58f">+30 體力</small></div>
+          <div class="shop-name">能量藥水<small style="color:#9a5b00">+30 體力</small></div>
           <button class="shop-buy-btn" ${state.gold >= 60 ? '' : 'disabled'} onclick="buySupply('energy')">🪙 60</button>
         </div>
         <div class="shop-card gem-card">
           <div class="shop-pic">🧪</div>
-          <div class="shop-name">星穹能量瓶<small style="color:#91d5ff">+100 體力</small></div>
+          <div class="shop-name">星穹能量瓶<small style="color:#1d5e99">+100 體力</small></div>
           <button class="shop-buy-btn gem-btn" ${state.gems >= 10 ? '' : 'disabled'} onclick="buySupply('gem_energy')">💎 10</button>
         </div>
         <div class="shop-card">
           <div class="shop-pic">🎁</div>
-          <div class="shop-name">隨機星匣<small style="color:#ffe58f">Lv.1~2 物件</small></div>
+          <div class="shop-name">隨機星匣<small style="color:#9a5b00">Lv.1~2 物件</small></div>
           <button class="shop-buy-btn" ${state.gold >= 45 ? '' : 'disabled'} onclick="buySupply('box')">🪙 45</button>
         </div>
         ${MYTH_SHARDS_ENABLED ? `<div class="shop-card ${mythLocked ? 'sold' : ''}">
           <div class="shop-pic">🃏</div>
-          <div class="shop-name">神話碎片<small style="color:#ffe58f">${mythLocked ? 'Lv.10 解鎖' : '+1 碎片'}</small></div>
+          <div class="shop-name">神話碎片<small style="color:#9a5b00">${mythLocked ? 'Lv.10 解鎖' : '+1 碎片'}</small></div>
           <button class="shop-buy-btn" ${(!mythLocked && state.gold >= 150 && state.mythShards < 16) ? '' : 'disabled'} onclick="buySupply('shard')">🪙 150</button>
         </div>` : '' /* v8：神話碎片商店項目暫時收起 */}
       </div>
@@ -5646,7 +5646,7 @@ function clearTutUI() {
   document.getElementById('tut-finger').classList.remove('show');
 }
 
-function positionSpotlightAndCard(rect, card) {
+function positionSpotlightAndCard(rect, card, opts = {}) {
   const spot = document.getElementById('tut-spotlight');
   const finger = document.getElementById('tut-finger');
   const pad = 4;
@@ -5658,14 +5658,29 @@ function positionSpotlightAndCard(rect, card) {
   spot.classList.add('show');
 
   finger.style.left = `${rect.left + rect.width / 2}px`;
-  finger.style.top = `${rect.top + rect.height - 6}px`;
   finger.classList.add('show');
+  if (opts.anchor === 'order') {
+    // 訂單步驟：手指落在訂單卡下緣內側，不落到下方「星使訂單（5 格）」列
+    const fingerH = finger.getBoundingClientRect().height || 34;
+    const top = Math.max(rect.top + 6, rect.bottom - fingerH - 2);
+    finger.style.top = `${top}px`;
+  } else {
+    finger.style.top = `${rect.top + rect.height - 6}px`;
+  }
 
   const vh = window.innerHeight;
   const targetMidY = rect.top + rect.height / 2;
   if (targetMidY < vh * 0.5) {
     card.style.top = 'auto';
-    card.style.bottom = `calc(82px + env(safe-area-inset-bottom))`;
+    // 教學卡底部停在物品說明列上方，避免蓋住底部說明
+    let bottomPx = 82;
+    const boardPage = document.getElementById('page-board');
+    const info = boardPage ? boardPage.querySelector('.info-bar') : null;
+    if (info && boardPage.classList.contains('active')) {
+      const infoTop = info.getBoundingClientRect().top;
+      if (infoTop > 40 && infoTop < vh) bottomPx = Math.max(82, Math.ceil(vh - infoTop + 8));
+    }
+    card.style.bottom = `${bottomPx}px`;
   } else {
     card.style.bottom = 'auto';
     card.style.top = `calc(62px + env(safe-area-inset-top))`;
@@ -5683,7 +5698,9 @@ function updateTutorialOverlay() {
 
   const spotEl = (sel) => {
     const el = document.querySelector(sel);
-    if (el) positionSpotlightAndCard(el.getBoundingClientRect(), card);
+    if (!el) return;
+    const onOrder = !!(el.classList && el.classList.contains('order-card'));
+    positionSpotlightAndCard(el.getBoundingClientRect(), card, onOrder ? { anchor: 'order' } : {});
   };
 
   const spotPair = (series, lvl, isSub = false) => {
@@ -5751,7 +5768,7 @@ function updateTutorialOverlay() {
   } else if (state.tutStep === 8) {
     tag.textContent = '新手教學 9/13';
     if (countItem('zodiac', 1) < 1) {
-      text.textContent = '還差一個 Lv.1 白羊座，點一下「星座生成器」補齊！';
+      text.textContent = '還差一個 Lv.1 白羊座，點一下「心境生產器」補齊！';
       spotEl('.cell[data-index="3"]');
     } else {
       text.textContent = '宮位 + 星座訂單已備齊！點擊「交付訂單」領取獎勵！';
@@ -5760,13 +5777,13 @@ function updateTutorialOverlay() {
   } else if (state.tutStep === 9) {
     tag.textContent = '新手教學 10/13';
     if (state.tutStep8Clicks === 0) {
-      text.textContent = '最後體驗副線！再點一下「星球生成器」（或任一生成器）看看會出什麼！';
+      text.textContent = '最後體驗副線！再點一下「夥伴生產器」（或任一生產器）看看會出什麼！';
       const r1 = document.querySelector('.cell[data-index="2"]').getBoundingClientRect();
       const r2 = document.querySelector('.cell[data-index="4"]').getBoundingClientRect();
       positionSpotlightAndCard({ left: r1.left, top: r1.top, width: r2.right - r1.left, height: r1.height }, card);
     } else {
       const subLabel = state.tutSubSeries ? SERIES[state.tutSubSeries].label.replace('（副線）', '') : '副線';
-      const genName = state.tutSubGenId ? GENERATORS[state.tutSubGenId].name : '生成器';
+      const genName = state.tutSubGenId ? GENERATORS[state.tutSubGenId].name : '生產器';
       const remain = Math.max(1, 3 - state.tutStep8Clicks);
       text.textContent = `發現了嗎？「${genName}」生出了專屬副線「${subLabel}」！再多按 ${remain} 下（每次 1 個，主線與副線會交替出現）！`;
       const gIdx = state.tutSubGenId === 'gen_planet' ? 2 : state.tutSubGenId === 'gen_zodiac' ? 3 : 4;
@@ -5862,7 +5879,7 @@ const RPG_ASSETS = {
   bgNight: './images/bg_hall_night.jpeg',  // 合奏館大廳（微暗暖燈）
   bgWarm:  './images/bg_hall_warm.jpeg',   // 合奏館大廳（晨光暖陽）
   ao:      './images/npc_02.png',         // AO（月亮）
-  ceo:     './images/npc_01.png'          // CEO（太陽）
+  ceo:     './images/npc_01.png'          // 太陽
 };
 
 const RPG_INTRO_SCRIPT = [
@@ -5943,21 +5960,21 @@ const RPG_OUTRO_SCRIPT = [
     text: '而無論是什麼，只要你能合成後解鎖，也可以在圖鑑中找到他的存在，並了解他的意義是什麼。'
   },
   {
-    speaker: 'CEO（太陽）',
+    speaker: '太陽',
     bg: 'bgWarm',
     char: 'ceo',
     fallback: '👑',
     text: '辛苦你了，占星調解師。剛才大家的對話，我都在後面聽到了。'
   },
   {
-    speaker: 'CEO（太陽）',
+    speaker: '太陽',
     bg: 'bgWarm',
     char: 'ceo',
     fallback: '👑',
-    text: '以前我總以為，身為 CEO 只要一直往前衝、替主人訂好大方向就夠了，卻忘了停下來聽聽其他專員的節奏，也忘了問問主人是不是已經累了。'
+    text: '以前我總以為，身為太陽只要一直往前衝、替主人訂好大方向就夠了，卻忘了停下來聽聽其他專員的節奏，也忘了問問主人是不是已經累了。'
   },
   {
-    speaker: 'CEO（太陽）',
+    speaker: '太陽',
     bg: 'bgWarm',
     char: 'ceo',
     fallback: '👑',
@@ -5968,7 +5985,7 @@ const RPG_OUTRO_SCRIPT = [
     bg: 'bgWarm',
     char: 'ao',
     fallback: '🌙',
-    text: '有 CEO 這句話，我就放心多了！占星調解師，接下來就交給你了，我們一起把第一張任務好好完成吧。'
+    text: '有太陽這句話，我就放心多了！占星調解師，接下來就交給你了，我們一起把第一張任務好好完成吧。'
   }
 ];
 
@@ -6125,7 +6142,7 @@ function buildLevelXpHtml() {
     return `<div class="lvxp-order" data-order="${i}">
       <div class="lvxp-order-npc">${renderNpcAvatar(order.npcIdx || 0)}</div>
       <div class="lvxp-order-main">
-        <div class="lvxp-order-name">訂單 ${i + 1} · ${renderStarsText(stars)}${isCosmic ? ' 🌌宇宙' : ''} · ${npc.name || ''}${ready ? ' · 可交付' : ''}</div>
+        <div class="lvxp-order-name">訂單 ${i + 1}${isCosmic ? ' · 🌌宇宙' : ''} · ${npc.name || ''}${ready ? ' · 可交付' : ''}</div>
         <div class="lvxp-order-reqs">${(order.reqs || []).map(r => `<span class="lvxp-req">${renderItemHtml({ type: 'item', series: r.series, lvl: r.lvl })}</span>`).join('')}</div>
       </div>
       <div class="lvxp-order-xp">✦ +${Number(order.exp) || 0} EXP</div>
@@ -6412,7 +6429,7 @@ function openSettingsModal() {
       <!-- v10：Demo 預覽按鈕已從設定介面收起；testJumpLv5 / testJumpLv11 / testPreviewCosmicReward 函式保留，日後可還原 -->
       <button class="btn-primary" onclick="copySaveCode()">📋 複製存檔碼</button>
       <button class="btn-primary" onclick="openImportSaveCode()">📥 匯入存檔碼</button>
-      <button class="btn-ghost" style="padding:10px;border-color:#ff7875;color:#ffccc7;" onclick="resetGameSave()">🗑️ 重置遊戲存檔</button>
+      <button class="btn-ghost" style="padding:10px;border-color:#b42318;color:#b42318;background:rgba(180,35,24,0.08);font-weight:800;" onclick="resetGameSave()">🗑️ 重置遊戲存檔</button>
     </div>
   `);
 }
