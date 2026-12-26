@@ -440,7 +440,7 @@
   .npc-meta {
     position: absolute;
     right: 0;
-    top: 4px;
+    top: 2px;
     display: flex;
     flex-direction: column;
     gap: 2px;
@@ -2275,6 +2275,20 @@
     font-size: 9.5px;
     font-weight: 800;
   }
+
+  .order-detail-lead { font-size: 12.5px; line-height: 1.55; color: #5c4b34; margin: 0 0 10px; }
+  .order-detail-list { display: flex; flex-direction: column; gap: 8px; }
+  .order-detail-row { display: flex; gap: 10px; align-items: flex-start; background: rgba(255, 250, 240, 0.9); border: 1px solid rgba(184, 123, 45, 0.32); border-radius: 12px; padding: 8px; }
+  .order-detail-pic { width: 52px; height: 52px; flex-shrink: 0; border-radius: 10px; background: radial-gradient(circle at 30% 25%, #fffaf0, #eadbc0); border: 1.5px solid rgba(173, 198, 255, 0.85); padding: 3px; display: flex; align-items: center; justify-content: center; }
+  .order-detail-pic img { width: 100%; height: 100%; object-fit: contain; }
+  .order-detail-copy { min-width: 0; flex: 1; }
+  .order-detail-name { font-size: 13.5px; font-weight: 800; color: #6f4718; }
+  .order-detail-meta { font-size: 11px; color: #7a6244; margin-top: 2px; line-height: 1.4; }
+  .order-detail-how { font-size: 12px; color: #5c4b34; margin-top: 4px; line-height: 1.45; }
+  .order-detail-locate { margin-top: 6px; padding: 5px 8px; font-size: 11.5px; }
+  .order-detail-reward { font-size: 12px; font-weight: 800; color: #1f5f99; margin: 10px 0; }
+  .order-card { cursor: pointer; }
+  .tut-next-btn { margin-top: 8px; }
   .order-stars-badge {
     display: inline-flex;
     align-items: center;
@@ -2295,6 +2309,10 @@
   .order-stars-badge.s4 { background: linear-gradient(135deg, #c41d7f, #eb2f96); }
   .order-stars-badge.s5 { background: linear-gradient(135deg, #722ed1, #cf1322); }
   .order-cosmic-tag {
+    position: absolute;
+    right: 0;
+    top: 20px;
+    z-index: 3;
     padding: 1px 5px;
     border-radius: 6px;
     font-size: 8.5px;
@@ -2781,7 +2799,7 @@
 <div class="tut-spotlight" id="tut-spotlight"></div>
 <div class="tut-card" id="tut-card">
   <div class="tut-card-top">
-    <span class="tut-step-tag" id="tut-step-tag">AO 新手教學 1/11</span>
+    <span class="tut-step-tag" id="tut-step-tag">AO 新手教學 1/13</span>
     <button class="tut-skip" id="tut-skip">略過</button>
   </div>
   <div class="tut-card-row">
@@ -3891,6 +3909,12 @@ function initNewGame() {
 }
 
 function normalizeLoadedState() {
+  // v11：舊存檔以 tutStep 11 代表教學已完成。新版 11、12 是新增教學步驟，13 才是完成。
+  if (!state.tutGuideV11 && (Number(state.tutStep) || 0) >= 11) {
+    state.tutStep = 13;
+  }
+  state.tutGuideV11 = true;
+
   if (!Array.isArray(state.storage)) state.storage = [];
   if (!state.storageCapacity || state.storageCapacity < 8) state.storageCapacity = 8;
   if (typeof state.muted !== 'boolean') state.muted = false;
@@ -4072,7 +4096,7 @@ function restoreExternalSave(raw, announce) {
   saveReady = true;
   saveState();
   renderAll();
-  if (typeof updateTutorialOverlay === 'function' && currentTab === 'board' && state.tutStep < 11) {
+  if (typeof updateTutorialOverlay === 'function' && currentTab === 'board' && state.tutStep < 13) {
     try { updateTutorialOverlay(); } catch (e) {}
   }
   if (announce) showToast('已還原存檔');
@@ -4136,6 +4160,7 @@ function loadState() {
 
 function saveState() {
   if (!saveReady) return;
+  state.tutGuideV11 = true;
   try { state.savedAt = Date.now(); } catch (e) {}
   let raw = '';
   try { raw = JSON.stringify(state); } catch (e) { return; }
@@ -4443,6 +4468,41 @@ function removeDragGhost() {
 }
 
 // === 6. 訂單來源查詢、宇宙獎賞、星光氣泡與星穹倉庫 ===
+function showOrderDetail(oIdx) {
+  const order = state.orders[oIdx];
+  if (!order) return;
+  SFX.tap();
+  const npc = NPCS[(order.npcIdx || 0) % NPCS.length] || {};
+  const ready = canFulfill(order);
+  const rows = order.reqs.map((r) => {
+    const s = SERIES[r.series] || {};
+    const genId = s.genId;
+    const gen = GENERATORS[genId] || { name: '生產器' };
+    const itemName = getItemName(r.series, r.lvl);
+    const baseName = getItemName(r.series, 1);
+    const have = countItem(r.series, r.lvl);
+    const how = r.lvl > 1
+      ? `點擊「${gen.name}」產出 Lv.1 ${baseName}，再兩兩合成至 Lv.${r.lvl} ${itemName}。`
+      : `點擊「${gen.name}」即可產出 Lv.1 ${itemName}。`;
+    return `<div class="order-detail-row">
+      <div class="order-detail-pic">${renderItemHtml({ type: 'item', series: r.series, lvl: r.lvl })}</div>
+      <div class="order-detail-copy">
+        <div class="order-detail-name">Lv.${r.lvl} ${itemName}</div>
+        <div class="order-detail-meta">${s.label || ''} · 來自「${gen.name}」 · 棋盤上有 ${have} 件</div>
+        <div class="order-detail-how">${how}</div>
+        <button class="btn-ghost order-detail-locate" type="button" onclick="locateGenerator('${genId}')">✨ 在棋盤上標記「${gen.name}」</button>
+      </div>
+    </div>`;
+  }).join('');
+  openModal(`📋 ${npc.name || '星球'}的訂單`, `
+    <p class="order-detail-lead">這張訂單需要以下生產品。點開訂單就能查看需要甚麼，以及由哪一台生產器產出、怎樣合成。</p>
+    <div class="order-detail-list">${rows}</div>
+    <p class="order-detail-reward">交付獎勵：🪙 ${order.gold}　✦ +${Number(order.exp) || 0} EXP${ready ? '　·　現在可以交付' : ''}</p>
+    <button class="btn-primary" style="width:100%;" onclick="closeModal()">我知道了</button>
+  `);
+  if (state.tutStep === 11) state.tutOrderDetailSeen = true;
+}
+
 function showItemSource(series, lvl) {
   SFX.tap();
   const s = SERIES[series];
@@ -4787,7 +4847,8 @@ function tryUseTool(toolIdx, targetIdx) {
 }
 
 function finishTutorial() {
-  state.tutStep = 11;
+  state.tutStep = 13;
+  state.tutGuideV11 = true;
   state.gold += 100;
   state.energy += 20;
   state.orders = makeAllOrders();
@@ -4795,7 +4856,7 @@ function finishTutorial() {
   SFX.levelUp();
   setTimeout(() => {
     playRpgScript(RPG_OUTRO_SCRIPT, () => {
-      openModal('🎉 新手教學完成 (11/11)', `
+      openModal('🎉 新手教學完成 (13/13)', `
         <p style="line-height:1.6;">太厲害了！你已經掌握夥伴、心境、影響範疇三台生產器，以及圖鑑解鎖的秘密！</p>
         <p style="color:#8f5616;font-weight:800;">獲得新人畢業禮：🪙 +100 金幣、⚡ +20 體力！</p>
         <button class="btn-primary" style="width:100%;" onclick="closeModal(); startAoTour();">跟著 AO 逛一圈 ▸</button>
@@ -4824,7 +4885,7 @@ function mergeCells(from, to) {
     state.bubbleMergesSince >= BUBBLE_COOLDOWN_MERGES &&
     (Date.now() - bubbleCooldownAt) >= BUBBLE_COOLDOWN_MS
   );
-  if (state.tutStep >= 11 && newLvl >= 5 && Math.random() < 0.10 && !bubbleOnBoard && bubbleCooldownReady) {
+  if (state.tutStep >= 13 && newLvl >= 5 && Math.random() < 0.10 && !bubbleOnBoard && bubbleCooldownReady) {
     const empty = findEmptyCell();
     if (empty !== -1) {
       state.board[empty] = {
@@ -4848,7 +4909,8 @@ function mergeCells(from, to) {
   } else if (state.tutStep === 5 && a.series === 'zodiac' && newLvl >= 3) {
     state.tutStep = 6;
   } else if (state.tutStep === 10 && SERIES[a.series].isSub && newLvl >= 2) {
-    finishTutorial();
+    state.tutStep = 11;
+    state.tutOrderDetailSeen = false;
   }
   saveState();
 }
@@ -5158,9 +5220,8 @@ function renderAll() {
         <div class="npc-wrap">
           <div class="npc-avatar">${renderNpcAvatar(order.npcIdx || 0)}</div>
           <div class="npc-meta">
-            <span class="order-stars-badge s${stars}" title="${stars} 星難度">${renderStarsText(stars)}</span>
-            ${isCosmic ? `<span class="order-cosmic-tag">🌌 ${state.cosmicShards}/${COSMIC_SET_SIZE}</span>` : ''}
             <span class="npc-role">${(NPCS[(order.npcIdx || 0) % NPCS.length] || {}).name || ''}</span>
+            ${isCosmic ? `<span class="order-cosmic-tag">🌌 ${state.cosmicShards}/${COSMIC_SET_SIZE}</span>` : ''}
           </div>
         </div>
       </div>
@@ -5187,12 +5248,16 @@ function renderAll() {
     card.querySelectorAll('.req-item').forEach(el => {
       el.onclick = (e) => {
         e.stopPropagation();
-        showItemSource(el.dataset.series, parseInt(el.dataset.lvl, 10));
+        showOrderDetail(oIdx);
       };
     });
+    card.onclick = (e) => {
+      if (e.target.closest('.deliver-overlay-btn, .order-btn')) return;
+      showOrderDetail(oIdx);
+    };
     const overlayBtn = card.querySelector('.deliver-overlay-btn');
     if (overlayBtn) overlayBtn.onclick = (e) => { e.stopPropagation(); fulfillOrder(oIdx, card); };
-    card.querySelector('.order-btn').onclick = () => fulfillOrder(oIdx, card);
+    card.querySelector('.order-btn').onclick = (e) => { e.stopPropagation(); fulfillOrder(oIdx, card); };
     sliderEl.appendChild(card);
   });
 
@@ -5574,7 +5639,7 @@ window.addEventListener('pointercancel', () => {
   isDragging = false;
 });
 
-// === 10. 挖洞聚光燈 11 步手把手新手教學 ===
+// === 10. 挖洞聚光燈 13 步手把手新手教學 ===
 function clearTutUI() {
   document.getElementById('tut-spotlight').classList.remove('show');
   document.getElementById('tut-card').classList.remove('show');
@@ -5609,7 +5674,7 @@ function positionSpotlightAndCard(rect, card) {
 
 function updateTutorialOverlay() {
   clearTutUI();
-  if (state.tutStep >= 11 || currentTab !== 'board') return;
+  if (state.tutStep >= 13 || currentTab !== 'board') return;
 
   const card = document.getElementById('tut-card');
   const tag = document.getElementById('tut-step-tag');
@@ -5650,41 +5715,41 @@ function updateTutorialOverlay() {
   };
 
   if (state.tutStep === 0) {
-    tag.textContent = '新手教學 1/11';
+    tag.textContent = '新手教學 1/13';
     text.textContent = 'AO：先看第一台——「夥伴生產器」（占星裡稱為行星）。點一下它，召喚第 1 個 Lv.1 太陽！';
     spotEl('.cell[data-index="2"]');
   } else if (state.tutStep === 1) {
-    tag.textContent = '新手教學 2/11';
+    tag.textContent = '新手教學 2/13';
     text.textContent = 'AO：很好！再點一下「夥伴生產器」，生出第 2 個 Lv.1 太陽！';
     spotEl('.cell[data-index="2"]');
   } else if (state.tutStep === 2) {
-    tag.textContent = '新手教學 3/11';
+    tag.textContent = '新手教學 3/13';
     text.textContent = 'AO：每合成一級，就會依對「主人」的重要性順序呼叫下一位夥伴。把兩個 Lv.1 太陽合成 Lv.2 月亮吧！';
     if (!spotPair('planet', 1)) spotEl('.cell[data-index="2"]');
   } else if (state.tutStep === 3) {
-    tag.textContent = '新手教學 4/11';
+    tag.textContent = '新手教學 4/13';
     text.textContent = 'AO：這張任務需要 Lv.2 月亮夥伴支援，點擊「交付訂單」完成它！';
     spotEl('.order-card:first-child');
   } else if (state.tutStep === 4) {
-    tag.textContent = '新手教學 5/11';
+    tag.textContent = '新手教學 5/13';
     text.textContent = 'AO：接著是第二台——「心境生產器」（占星裡稱為星座）。從白羊座開始，點一下它吧！';
     spotEl('.cell[data-index="3"]');
   } else if (state.tutStep === 5) {
-    tag.textContent = '新手教學 6/11';
+    tag.textContent = '新手教學 6/13';
     text.textContent = 'AO：沿著黃道 12 宮排序，每合成一級就是下一個星座。繼續合成到 Lv.3 雙子座吧！';
     if (countItem('zodiac', 2) >= 2) spotPair('zodiac', 2);
     else if (countItem('zodiac', 1) >= 2) spotPair('zodiac', 1);
     else spotEl('.cell[data-index="3"]');
   } else if (state.tutStep === 6) {
-    tag.textContent = '新手教學 7/11';
+    tag.textContent = '新手教學 7/13';
     text.textContent = 'Lv.3 雙子座已備齊！點擊上方「交付訂單」完成星座 3 級訂單！';
     spotEl('.order-card:first-child');
   } else if (state.tutStep === 7) {
-    tag.textContent = '新手教學 8/11';
+    tag.textContent = '新手教學 8/13';
     text.textContent = 'AO：最後是第三台——「影響範疇生產器」。專員們影響的範疇，在占星裡稱為宮位，從第 1 宮開始，點一下它吧！';
     spotEl('.cell[data-index="4"]');
   } else if (state.tutStep === 8) {
-    tag.textContent = '新手教學 9/11';
+    tag.textContent = '新手教學 9/13';
     if (countItem('zodiac', 1) < 1) {
       text.textContent = '還差一個 Lv.1 白羊座，點一下「星座生成器」補齊！';
       spotEl('.cell[data-index="3"]');
@@ -5693,7 +5758,7 @@ function updateTutorialOverlay() {
       spotEl('.order-card:first-child');
     }
   } else if (state.tutStep === 9) {
-    tag.textContent = '新手教學 10/11';
+    tag.textContent = '新手教學 10/13';
     if (state.tutStep8Clicks === 0) {
       text.textContent = '最後體驗副線！再點一下「星球生成器」（或任一生成器）看看會出什麼！';
       const r1 = document.querySelector('.cell[data-index="2"]').getBoundingClientRect();
@@ -5708,18 +5773,56 @@ function updateTutorialOverlay() {
       spotEl(`.cell[data-index="${gIdx}"]`);
     }
   } else if (state.tutStep === 10) {
-    tag.textContent = '新手教學 11/11';
+    tag.textContent = '新手教學 11/13';
     text.textContent = '把兩個相同的 Lv.1 副線物件拖曳疊在一起，合成 Lv.2 副線！';
     if (!spotPair(state.tutSubSeries, 1, true)) {
       const gIdx = state.tutSubGenId === 'gen_planet' ? 2 : state.tutSubGenId === 'gen_zodiac' ? 3 : 4;
       spotEl(`.cell[data-index="${gIdx}"]`);
     }
+  } else if (state.tutStep === 11) {
+    tag.textContent = '新手教學 12/13';
+    text.innerHTML = 'AO：想知道一張訂單要哪些生產品嗎？點進上方任一張訂單，就能看到需要的生產品、由哪一台生產器產出，以及怎樣合成。<div class="tut-next-btn" style="margin-top:8px;text-align:right;"><button class="btn-primary" type="button" style="padding:5px 14px;font-size:13px;" onclick="advanceOrderTutorial()">下一步 ▸</button></div>';
+    spotEl('.order-card');
+  } else if (state.tutStep === 12) {
+    tag.textContent = '新手教學 13/13';
+    text.innerHTML = 'AO：右上角的齒輪是「設定」。點進去可以開關音效，也可以「複製存檔碼」備份進度、「匯入存檔碼」把進度搬回來。想把占星合語一鍵存到手機上，就點「加入主畫面」：支援的瀏覽器會直接詢問安裝，其他手機會顯示加入主畫面的步驟。<div class="tut-next-btn" style="margin-top:8px;text-align:right;"><button class="btn-primary" type="button" style="padding:5px 14px;font-size:13px;" onclick="advanceSettingsTutorial()">完成教學 ✓</button></div>';
+    spotEl('#btn-settings');
+  }
+}
+
+
+window.advanceOrderTutorial = () => {
+  if (state.tutStep !== 11) return;
+  SFX.tap();
+  state.tutStep = 12;
+  saveState();
+  renderAll();
+};
+
+window.advanceSettingsTutorial = () => {
+  if (state.tutStep !== 12) return;
+  SFX.tap();
+  finishTutorial();
+  renderAll();
+};
+
+function noteTutorialModalClosed() {
+  if (state.tutStep === 11 && state.tutOrderDetailSeen) {
+    state.tutOrderDetailSeen = false;
+    state.tutStep = 12;
+    saveState();
+    renderAll();
+  } else if (state.tutStep === 12 && state.tutSettingsSeen) {
+    state.tutSettingsSeen = false;
+    finishTutorial();
+    renderAll();
   }
 }
 
 document.getElementById('tut-skip').onclick = () => {
   SFX.tap();
-  state.tutStep = 11;
+  state.tutStep = 13;
+  state.tutGuideV11 = true;
   saveState();
   renderAll();
 };
@@ -6083,7 +6186,7 @@ function openModal(title, html) {
   document.getElementById('modal-body').innerHTML = html;
   document.getElementById('modal-mask').classList.add('show');
 }
-window.closeModal = () => { lvxpModalOpen = false; document.getElementById('modal-mask').classList.remove('show'); };
+window.closeModal = () => { lvxpModalOpen = false; document.getElementById('modal-mask').classList.remove('show'); if (typeof noteTutorialModalClosed === 'function') noteTutorialModalClosed(); };
 document.getElementById('ui-level-badge').addEventListener('click', () => showLevelXpModal());
 document.getElementById('modal-close').onclick = closeModal;
 document.getElementById('modal-mask').onclick = (e) => { if (e.target.id === 'modal-mask') closeModal(); };
@@ -6247,7 +6350,7 @@ window.testJumpLv5 = () => {
   closeModal();
   state.level = Math.max(5, state.level);
   if (state.level === 5) state.exp = 0;
-  state.tutStep = 11;
+  state.tutStep = 13;
   state.rpgIntroSeen = true;
   buildCosmicSetQueue();
   state.orders = makeAllOrders();
@@ -6261,7 +6364,7 @@ window.testJumpLv11 = () => {
   closeModal();
   state.level = Math.max(11, state.level);
   state.exp = 0;
-  state.tutStep = 11;
+  state.tutStep = 13;
   state.rpgIntroSeen = true;
   buildCosmicSetQueue();
   state.orders = makeAllOrders();
@@ -6274,7 +6377,7 @@ window.testJumpLv11 = () => {
 window.testPreviewCosmicReward = () => {
   closeModal();
   if (state.level < 5) state.level = 5;
-  state.tutStep = 11;
+  state.tutStep = 13;
   state.rpgIntroSeen = true;
   switchTab('board');
   grantCosmicGift();
@@ -6304,7 +6407,7 @@ function openSettingsModal() {
     <div style="display:flex;flex-direction:column;gap:10px;">
       <button class="btn-primary" onclick="toggleMute()">${state.muted ? '🔇 音效：已靜音（點擊開啟）' : '🔊 音效：開啟中（點擊靜音）'}</button>
       <button class="btn-primary" onclick="replayRpgIntro()">🎭 重播 AO 開場劇場</button>
-      <button class="btn-primary" onclick="restartTutorial()">📖 重看新手教學 (11 步驟)</button>
+      <button class="btn-primary" onclick="restartTutorial()">📖 重看新手教學 (13 步驟)</button>
       <button class="btn-primary" onclick="showInstallGuide()">📲 加入主畫面（全螢幕 App 指引）</button>
       <!-- v10：Demo 預覽按鈕已從設定介面收起；testJumpLv5 / testJumpLv11 / testPreviewCosmicReward 函式保留，日後可還原 -->
       <button class="btn-primary" onclick="copySaveCode()">📋 複製存檔碼</button>
@@ -6316,6 +6419,7 @@ function openSettingsModal() {
 
 document.getElementById('btn-settings').onclick = () => {
   SFX.tap();
+  if (state.tutStep === 12) state.tutSettingsSeen = true;
   openSettingsModal();
 };
 
@@ -6426,7 +6530,7 @@ window.showInstallGuide = async () => {
 
 window.addEventListener('resize', () => {
   if (currentTab === 'board') renderAll();
-  if (currentTab === 'board' && state.tutStep < 11) updateTutorialOverlay();
+  if (currentTab === 'board' && state.tutStep < 13) updateTutorialOverlay();
 });
 
 // === 12. 啟動防呆 ===
