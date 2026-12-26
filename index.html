@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-<title>占星合語 - 治癒系占星二合遊戲</title>
+<title>占星合語｜療癒圖書館｜陳糖</title>
 
 <!-- PWA 無網址列全螢幕 App 體驗設定 -->
 <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -306,17 +306,19 @@
     flex: 0 0 auto;
     flex-shrink: 0;
     width: 100%;
-    min-height: 152px;
+    min-height: 154px;
     display: flex;
     align-items: flex-end;
-    justify-content: center;
+    justify-content: flex-start;
     overflow-x: auto;
     overflow-y: visible;
-    scroll-snap-type: x mandatory;
+    scroll-snap-type: x proximity;
     -webkit-overflow-scrolling: touch;
-    gap: 6px;
-    padding: 14px 4px 4px;
+    touch-action: pan-x;
+    gap: 8px;
+    padding: 14px 8px 4px;
     cursor: grab;
+    box-sizing: border-box;
   }
   .top-slider:active { cursor: grabbing; }
   .top-slider::-webkit-scrollbar { display: none; }
@@ -374,9 +376,9 @@
   .order-card {
     position: relative;
     flex: 0 0 auto;
-    width: 31%;
-    min-width: 106px;
-    max-width: 134px;
+    width: 118px;
+    min-width: 114px;
+    max-width: 132px;
     scroll-snap-align: start;
     background: transparent;
     color: var(--paper-text);
@@ -2103,6 +2105,552 @@
       line-height: 1.38 !important;
     }
   }
+  /* ===== v8：等級／經驗值 HUD 與詳情 ===== */
+  .level-hud {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    padding: 0;
+    margin: 0;
+    border: none;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+    flex-shrink: 0;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .level-hud:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; border-radius: 20px; }
+  .level-hud .level-badge { transition: transform 0.15s ease; }
+  .level-hud:active .level-badge { transform: scale(0.94); }
+  .level-xp-chip {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 2px;
+    min-width: 40px;
+    padding: 2px 5px 3px;
+    border-radius: 9px;
+    background: rgba(255, 251, 242, 0.95);
+    border: 1.2px solid rgba(138, 106, 62, 0.38);
+    line-height: 1;
+  }
+  .level-xp-text {
+    font-size: 8.5px;
+    font-weight: 800;
+    color: #6f4718;
+    text-align: center;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+  .level-xp-mini {
+    display: block;
+    height: 3px;
+    border-radius: 999px;
+    background: rgba(138, 106, 62, 0.18);
+    overflow: hidden;
+  }
+  .level-xp-mini > span {
+    display: block;
+    height: 100%;
+    width: 0%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #faad14, #ffd666);
+    transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  @media (max-width: 359px) {
+    .level-xp-chip { display: none; }
+  }
+  @media (min-width: 900px) {
+    .level-xp-chip { min-width: 64px; padding: 4px 8px 5px; gap: 3px; }
+    .level-xp-text { font-size: 11px; }
+    .level-xp-mini { height: 4px; }
+  }
+
+  /* v8：訂單經驗值標籤 */
+  .order-reward-row { flex-direction: column; align-items: flex-start; gap: 1px; min-width: 0; }
+  .order-reward-line { display: inline-flex; align-items: center; gap: 3px; white-space: nowrap; }
+  /* 有宇宙碎片時，縮小底部列間距與按鈕左右留白，避免 🌌+1 被按鈕擠壓 */
+  .order-footer-bar.has-cosmic { gap: 3px; padding-left: 6px; }
+  .order-footer-bar.has-cosmic .order-btn { padding-left: 6px; padding-right: 6px; }
+  .order-footer-bar.has-cosmic .order-reward-line { gap: 2px; }
+  .order-cosmic-shard { font-size: 9px; }
+  @media (max-width: 360px) {
+    .order-cosmic-shard { font-size: 8px; }
+    .order-footer-bar.has-cosmic { padding-left: 4px; padding-right: 1px; gap: 1px; }
+    .order-footer-bar.has-cosmic .order-btn { padding-left: 4px; padding-right: 4px; }
+    .order-footer-bar.has-cosmic .order-xp-pill { padding: 0 2px; }
+  }
+  .order-xp-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 0 4px;
+    border-radius: 999px;
+    background: rgba(64, 130, 200, 0.12);
+    border: 1px solid rgba(47, 111, 176, 0.38);
+    color: #1f5f99;
+    font-size: 9px;
+    font-weight: 800;
+    line-height: 1.35;
+    white-space: nowrap;
+  }
+  @media (max-width: 360px) {
+    .order-xp-pill { font-size: 8px; padding: 0 3px; }
+  }
+  @media (min-width: 900px) {
+    #page-board .order-xp-pill { font-size: 9.5px; }
+  }
+
+  /* v8：等級與經驗值詳情彈窗 */
+  .lvxp-box { display: flex; flex-direction: column; gap: 10px; }
+  @media (max-height: 700px) {
+    .modal:has(.lvxp-box) { max-height: 94vh; }
+    .lvxp-box { gap: 7px; }
+    .lvxp-order { padding: 4px 8px; margin-bottom: 4px; }
+  }
+  .lvxp-head { display: flex; align-items: center; gap: 12px; }
+  .lvxp-crest {
+    width: 62px; height: 62px; border-radius: 50%; flex-shrink: 0;
+    background: radial-gradient(circle at 35% 30%, #ffe58f, #d48806 68%, #613400);
+    border: 2.5px solid #fffbe6;
+    box-shadow: 0 0 16px rgba(255, 214, 102, 0.6);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    color: #2b1d00;
+  }
+  .lvxp-crest span:first-child { font-size: 9px; font-weight: 900; line-height: 1; }
+  .lvxp-crest span:last-child { font-size: 24px; font-weight: 900; line-height: 1.05; }
+  .lvxp-progress { flex: 1; min-width: 0; }
+  .lvxp-progress-top { display: flex; justify-content: space-between; align-items: baseline; gap: 6px; font-size: 12px; font-weight: 800; color: #6f4718; margin-bottom: 5px; }
+  .lvxp-progress-top b { font-size: 14px; color: #8f5616; font-variant-numeric: tabular-nums; }
+  .lvxp-track { height: 12px; border-radius: 999px; background: rgba(138, 106, 62, 0.18); border: 1px solid rgba(138, 106, 62, 0.28); overflow: hidden; }
+  .lvxp-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, #faad14, #ffd666); box-shadow: 0 0 8px rgba(255, 214, 102, 0.8); }
+  .lvxp-remain { font-size: 11px; color: #5c4b34; margin-top: 4px; }
+  .lvxp-note {
+    font-size: 12px; line-height: 1.55; color: #3d3122;
+    background: rgba(255, 250, 240, 0.95);
+    border: 1px solid rgba(184, 123, 45, 0.38);
+    border-radius: 10px; padding: 7px 10px;
+  }
+  .lvxp-sec-title { font-size: 12.5px; font-weight: 800; color: #8f5616; margin-bottom: 5px; }
+  .lvxp-order {
+    display: flex; align-items: center; gap: 8px;
+    padding: 6px 8px; border-radius: 10px;
+    background: rgba(255, 251, 242, 0.95);
+    border: 1px solid rgba(138, 106, 62, 0.28);
+    margin-bottom: 5px;
+  }
+  .lvxp-order-npc { width: 34px; height: 38px; flex-shrink: 0; display: flex; align-items: flex-end; justify-content: center; overflow: hidden; border-radius: 8px; background: radial-gradient(circle at 50% 45%, rgba(255, 248, 225, 0.92), rgba(224, 205, 170, 0.85)); }
+  .lvxp-order-npc img { max-width: 100%; max-height: 100%; object-fit: contain; object-position: center top; }
+  .lvxp-order-main { flex: 1; min-width: 0; }
+  .lvxp-order-name { font-size: 11.5px; font-weight: 800; color: #3d3122; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .lvxp-order-reqs { display: flex; gap: 3px; margin-top: 2px; }
+  .lvxp-order-reqs .lvxp-req { width: 24px; height: 24px; display: inline-flex; }
+  .lvxp-order-xp {
+    flex-shrink: 0; font-size: 12px; font-weight: 900; color: #1f5f99;
+    background: rgba(64, 130, 200, 0.12); border: 1px solid rgba(47, 111, 176, 0.38);
+    border-radius: 999px; padding: 2px 8px; white-space: nowrap;
+  }
+  .lvxp-next { display: flex; flex-wrap: wrap; gap: 6px; }
+  .lvxp-next .lvlup-reward-pill { min-width: 0; padding: 5px 10px; font-size: 12px; }
+  .lvxp-next-note { font-size: 11px; color: #5c4b34; margin-top: 5px; line-height: 1.5; }
+
+  /* === v9: 5格訂單滑動提示、星級標籤、宇宙待領禮物列、宇宙小語卡、星域故事預告 === */
+  .orders-scroll-hint {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 10px 2px;
+    font-size: 10.5px;
+    font-weight: 800;
+    color: #6e522d;
+    letter-spacing: 0.3px;
+    user-select: none;
+  }
+  .orders-scroll-hint .hint-pill {
+    background: rgba(184, 123, 45, 0.14);
+    border: 1px solid rgba(184, 123, 45, 0.38);
+    border-radius: 999px;
+    padding: 1px 8px;
+    color: #6b4212;
+    font-size: 9.5px;
+    font-weight: 800;
+  }
+  .order-stars-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 1px;
+    padding: 1px 5px;
+    border-radius: 6px;
+    font-size: 9px;
+    font-weight: 900;
+    line-height: 1.25;
+    letter-spacing: -0.5px;
+    color: #fff;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+    white-space: nowrap;
+  }
+  .order-stars-badge.s1 { background: linear-gradient(135deg, #389e0d, #52c41a); }
+  .order-stars-badge.s2 { background: linear-gradient(135deg, #096dd9, #1890ff); }
+  .order-stars-badge.s3 { background: linear-gradient(135deg, #d48806, #faad14); }
+  .order-stars-badge.s4 { background: linear-gradient(135deg, #c41d7f, #eb2f96); }
+  .order-stars-badge.s5 { background: linear-gradient(135deg, #722ed1, #cf1322); }
+  .order-cosmic-tag {
+    padding: 1px 5px;
+    border-radius: 6px;
+    font-size: 8.5px;
+    font-weight: 800;
+    color: #f9f0ff;
+    background: linear-gradient(135deg, #531dab, #9254de);
+    border: 1px solid rgba(211, 173, 247, 0.65);
+    white-space: nowrap;
+  }
+  .cosmic-gift-tray {
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin: 2px 8px 4px;
+    padding: 6px 10px;
+    border-radius: 14px;
+    background: linear-gradient(135deg, rgba(83, 29, 171, 0.92), rgba(114, 46, 209, 0.88));
+    border: 1.5px solid rgba(255, 214, 102, 0.82);
+    box-shadow: 0 4px 14px rgba(83, 29, 171, 0.45);
+    color: #fffbe6;
+    cursor: pointer;
+    user-select: none;
+    transition: transform 0.14s ease;
+  }
+  .cosmic-gift-tray.show { display: flex; }
+  .cosmic-gift-tray:active { transform: scale(0.98); }
+  .cosmic-gift-tray-left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+  }
+  .cosmic-gift-preview {
+    width: 30px;
+    height: 30px;
+    border-radius: 8px;
+    background: rgba(255, 250, 235, 0.94);
+    border: 1.5px solid #ffd666;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    overflow: hidden;
+    padding: 2px;
+  }
+  .cosmic-gift-preview img { width: 100%; height: 100%; object-fit: contain; }
+  .cosmic-gift-title { font-size: 12px; font-weight: 900; color: #ffe58f; line-height: 1.2; }
+  .cosmic-gift-sub { font-size: 10px; color: rgba(255, 251, 230, 0.9); line-height: 1.25; }
+  .cosmic-gift-btn {
+    flex-shrink: 0;
+    background: linear-gradient(180deg, #ffe58f, #faad14);
+    color: #4a2800;
+    font-size: 11px;
+    font-weight: 900;
+    padding: 5px 10px;
+    border-radius: 10px;
+    border: none;
+    box-shadow: 0 2px 0 #b87400;
+  }
+
+  /* 宇宙小語卡 (IG Story 友善直式質感卡) — 對齊「療癒圖書館｜陳糖」象牙紙手繪系列 */
+  .quote-modal-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+  }
+  .quote-cosmic-banner {
+    width: 100%;
+    padding: 8px 10px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, rgba(196, 162, 89, 0.16), rgba(246, 239, 226, 0.9));
+    border: 1px solid rgba(196, 162, 89, 0.55);
+    color: #5a4a32;
+    font-size: 12px;
+    font-weight: 800;
+    text-align: center;
+    line-height: 1.45;
+  }
+  .quote-card-frame {
+    width: 100%;
+    max-width: 300px;
+    border-radius: 14px;
+    overflow: hidden;
+    box-shadow: 0 10px 24px rgba(62, 53, 40, 0.22);
+    background: #fbf7ef;
+  }
+  .quote-card-img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: 14px;
+  }
+  .quote-card-css {
+    position: relative;
+    aspect-ratio: 9 / 16;
+    min-height: 420px;
+    padding: 34px 26px 28px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: center;
+    text-align: center;
+    background:
+      radial-gradient(circle at 18% 12%, rgba(196, 162, 89, 0.10), transparent 42%),
+      radial-gradient(circle at 84% 88%, rgba(196, 162, 89, 0.12), transparent 46%),
+      linear-gradient(180deg, #fbf7ef 0%, #f6efe2 100%);
+    color: #3e3528;
+    box-sizing: border-box;
+    font-family: "Noto Serif CJK TC", "Noto Serif TC", "Songti TC", "PMingLiU", serif;
+  }
+  /* 外層細金框 */
+  .quote-card-css::before {
+    content: '';
+    position: absolute;
+    inset: 9px;
+    border: 1px solid #c4a259;
+    border-radius: 6px;
+    pointer-events: none;
+  }
+  /* 內層細金框（雙線金邊） */
+  .quote-card-css::after {
+    content: '';
+    position: absolute;
+    inset: 13px;
+    border: 1px solid rgba(196, 162, 89, 0.7);
+    border-radius: 4px;
+    pointer-events: none;
+  }
+  .quote-card-deco {
+    position: absolute;
+    z-index: 1;
+    color: #c4a259;
+    pointer-events: none;
+    line-height: 1;
+    font-family: "Noto Serif CJK TC", serif;
+  }
+  .quote-card-deco.tl { top: 20px; left: 22px; font-size: 22px; }
+  .quote-card-deco.tr { top: 20px; right: 22px; font-size: 13px; letter-spacing: 2px; }
+  .quote-card-deco.bl { bottom: 20px; left: 22px; font-size: 13px; }
+  .quote-card-deco.br { bottom: 20px; right: 22px; font-size: 20px; }
+  .quote-card-deco.ml { top: 50%; left: 17px; transform: translateY(-50%); font-size: 11px; }
+  .quote-card-deco.mr { top: 50%; right: 17px; transform: translateY(-50%); font-size: 11px; }
+  .quote-card-top {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    margin-top: 58px;
+  }
+  .quote-card-kicker {
+    font-size: 17px;
+    font-weight: 600;
+    letter-spacing: 3px;
+    color: #3e3528;
+  }
+  .quote-card-kicker::before { content: '✦ '; color: #c4a259; font-size: 11px; letter-spacing: 0; }
+  .quote-card-kicker::after { content: ' ☾'; color: #c4a259; font-size: 13px; letter-spacing: 0; }
+  .quote-card-num {
+    font-size: 10px;
+    color: rgba(122, 98, 68, 0.75);
+    letter-spacing: 1.5px;
+  }
+  .quote-card-center {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+    padding: 0 8px;
+  }
+  .quote-card-orb {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: rgba(251, 247, 239, 0.6);
+    border: 1px solid rgba(196, 162, 89, 0.75);
+    color: #a8843c;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+  }
+  .quote-card-orb.small-label { font-size: 12px; letter-spacing: 0.5px; font-weight: 700; }
+  .quote-card-title {
+    font-size: 12px;
+    font-weight: 600;
+    color: #8a7040;
+    letter-spacing: 2px;
+  }
+  .quote-card-text {
+    font-family: "Noto Serif CJK TC", "Noto Serif TC", "Songti TC", "PMingLiU", Georgia, serif;
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 1.9;
+    color: #3e3528;
+    word-break: break-word;
+  }
+  .quote-card-tag {
+    font-size: 10.5px;
+    color: #8a7040;
+    background: rgba(196, 162, 89, 0.10);
+    border: 1px solid rgba(196, 162, 89, 0.5);
+    padding: 3px 10px;
+    border-radius: 999px;
+    letter-spacing: 1px;
+  }
+  .quote-card-foot {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0;
+    font-size: 11px;
+    color: #5a4c38;
+    letter-spacing: 1.5px;
+    padding-bottom: 44px;
+  }
+
+  .quote-save-hint {
+    font-size: 11px;
+    color: #7a6244;
+    text-align: center;
+    line-height: 1.4;
+  }
+
+  /* 星語圖鑑清單 */
+  .quote-codex-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    margin-top: 8px;
+  }
+  .quote-codex-item {
+    border-radius: 12px;
+    padding: 10px;
+    background: linear-gradient(160deg, #2b2147, #3e2d61);
+    border: 1.5px solid rgba(255, 214, 102, 0.58);
+    color: #fffbe6;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    min-height: 98px;
+    box-shadow: 0 4px 10px rgba(38, 22, 58, 0.2);
+  }
+  .quote-codex-item.locked {
+    background: rgba(244, 235, 218, 0.85);
+    border: 1.5px dashed rgba(184, 123, 45, 0.45);
+    color: #8c7355;
+    cursor: default;
+    box-shadow: none;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+  }
+  .quote-codex-item .q-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 10px;
+    color: #ffd666;
+    font-weight: 800;
+  }
+  .quote-codex-item .q-title { font-size: 12.5px; font-weight: 900; color: #fff; }
+  .quote-codex-item .q-preview {
+    font-size: 10.5px;
+    color: rgba(255, 250, 235, 0.86);
+    line-height: 1.45;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  /* 星域故事預告卡（支援含字圖片，無圖時顯示質感 CSS 橫幅） */
+  .story-teaser-wrap {
+    margin-top: 10px;
+    border-radius: 14px;
+    overflow: hidden;
+    border: 1.5px solid rgba(255, 214, 102, 0.55);
+    box-shadow: 0 6px 18px rgba(62, 53, 40, 0.18);
+    background: #fbf7ef;
+  }
+  .story-teaser-img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: 12px;
+  }
+  .story-teaser-fallback {
+    position: relative;
+    padding: 16px 14px;
+    background:
+      radial-gradient(circle at 85% 20%, rgba(255, 214, 102, 0.26), transparent 45%),
+      radial-gradient(circle at 12% 85%, rgba(179, 127, 235, 0.24), transparent 50%),
+      linear-gradient(135deg, #1d1634 0%, #312352 55%, #473063 100%);
+    color: #fffbe6;
+    text-align: left;
+  }
+  .story-teaser-badge {
+    display: inline-block;
+    font-size: 10px;
+    font-weight: 900;
+    letter-spacing: 1px;
+    color: #2b1d00;
+    background: linear-gradient(90deg, #ffe58f, #ffd666);
+    padding: 2px 8px;
+    border-radius: 999px;
+    margin-bottom: 8px;
+  }
+  .story-teaser-title {
+    font-size: 15px;
+    font-weight: 900;
+    color: #ffe58f;
+    margin-bottom: 5px;
+    letter-spacing: 0.6px;
+  }
+  .story-teaser-desc {
+    font-size: 11.5px;
+    line-height: 1.6;
+    color: rgba(255, 249, 230, 0.9);
+    margin: 0;
+  }
+  .story-teaser-brand {
+    margin-top: 8px;
+    font-size: 10px;
+    color: rgba(255, 229, 143, 0.72);
+    text-align: right;
+  }
+
+  /* 宇宙 8 格進度網格 */
+  .cosmic-grid.grid-8 {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  @media (min-width: 768px) {
+    #page-board .top-slider {
+      justify-content: flex-start;
+      gap: 10px;
+      padding: 14px 10px 6px;
+    }
+    #page-board .order-card {
+      width: 134px;
+      min-width: 128px;
+      max-width: 146px;
+    }
+  }
+
 </style>
 </head>
 <body>
@@ -2111,7 +2659,7 @@
 <div class="app">
   <!-- 固定頂部狀態列 -->
   <div class="top-bar">
-    <div class="level-badge" id="ui-level-badge" title="經驗值 0/50"><span>LV</span><span id="ui-level">1</span></div>
+    <button type="button" class="level-hud" id="ui-level-badge" title="經驗值 0/100（點擊查看等級與經驗值）" aria-label="等級與經驗值，點擊查看詳情"><span class="level-badge"><span>LV</span><span id="ui-level">1</span></span><span class="level-xp-chip" aria-hidden="true"><span class="level-xp-text" id="ui-level-xp">0/100</span><span class="level-xp-mini"><span id="ui-level-xp-mini"></span></span></span></button>
     <div class="resources">
       <div class="res-pill" title="少於 100 時每 1 分鐘回復 1 點體力">
         ⚡<span id="ui-energy">100</span><span class="energy-timer" id="ui-energy-timer"></span>
@@ -2119,7 +2667,7 @@
       <div class="res-pill">🪙<span id="ui-gold">150</span></div>
       <div class="res-pill">💎<span id="ui-gems">30</span></div>
     </div>
-    <button class="cosmic-cat-badge locked" id="btn-cosmic-cat" title="宇宙獎賞（12 塊碎片）">
+    <button class="cosmic-cat-badge locked" id="btn-cosmic-cat" title="宇宙套組（8 張宇宙單）">
       <span class="cat-ico">🐱</span>
       <span class="cosmic-cat-pill" id="ui-cosmic-pill">Lv.5</span>
     </button>
@@ -2131,8 +2679,22 @@
   <div class="pages" id="pages">
     <!-- 分頁 1：棋盤頁 -->
     <div class="page active" id="page-board">
-      <!-- 上方可左右滑動的「活動 + 訂單」整合區 -->
+      <!-- 上方可左右滑動的 5 格訂單整合區 -->
       <div class="top-slider" id="top-slider"></div>
+      <div class="orders-scroll-hint" id="orders-scroll-hint">
+        <span>✨ 星使訂單（5 格）</span>
+        <span class="hint-pill">← 左右滑動查看全部 →</span>
+      </div>
+      <div class="cosmic-gift-tray" id="cosmic-gift-tray" role="button" tabindex="0" title="點擊把宇宙禮物放到棋盤空位">
+        <div class="cosmic-gift-tray-left">
+          <div class="cosmic-gift-preview" id="cosmic-gift-preview">🎁</div>
+          <div>
+            <div class="cosmic-gift-title" id="cosmic-gift-title">🎁 宇宙禮物待領 (0)</div>
+            <div class="cosmic-gift-sub" id="cosmic-gift-sub">點擊領取 1 件高階星象禮物到棋盤空位</div>
+          </div>
+        </div>
+        <span class="cosmic-gift-btn">領取 ▸</span>
+      </div>
 
       <div class="board-wrap">
         <div class="board" id="board"></div>
@@ -2163,6 +2725,7 @@
       <div class="codex-tabs">
         <button class="tab-pill active" id="codex-tab-main">主線圖鑑 (36)</button>
         <button class="tab-pill" id="codex-tab-sub">副線圖鑑 (23)</button>
+        <button class="tab-pill" id="codex-tab-quotes">✨ 星語圖鑑 (0/16)</button>
       </div>
       <div id="codex-content"></div>
     </div>
@@ -2914,6 +3477,10 @@ let state = {
   cosmicShards: 0,
   cosmicSetCount: 0,
   cosmicHardSpawned: false,
+  cosmicQueue: [],
+  cosmicSetHasFiveStar: false,
+  cosmicGiftQueue: [],
+  unlockedQuotes: [],
   orders: [],
   shopItems: [],
   tutStep: 0,
@@ -3041,83 +3608,235 @@ function generateShopItems() {
 
 function pickNpc(pool) { return pool[Math.floor(Math.random() * pool.length)]; }
 
-function makeOrder(diff) {
+// === v9：5 格訂單 × 5 星難度 × 8 張宇宙單套組 × 16 張宇宙小語卡 ===
+const ORDER_SLOTS = 5;
+const COSMIC_SET_SIZE = 8;
+
+const STAR_ORDER_REWARDS = {
+  1: { gold: 50,   exp: 25,  shards: 1 },
+  2: { gold: 140,  exp: 65,  shards: 1 },
+  3: { gold: 320,  exp: 140, shards: 2 },
+  4: { gold: 750,  exp: 300, shards: 3 },
+  5: { gold: 1200, exp: 480, shards: 3 }
+};
+
+const STAR_QUOTES = [
+  { id: 1,  orb: '♄', title: '土星的根基', tag: '土星 · 穩步扎根', img: 'star_quote_card_01.jpg',
+    text: '土星的慢，從來不是在阻擋你，而是在幫你把夢想修建成站得穩的根基。' },
+  { id: 2,  orb: '☉', title: '太陽的位置', tag: '太陽 · 自我光芒',
+    text: '太陽落在你心裡的位置，提醒你：你本來就有光，不必借別人的天空來證明自己。' },
+  { id: 3,  orb: '☿', title: '水星的整理', tag: '水星 · 思緒澄明',
+    text: '水星想說的話，不必一次講完。把思緒慢慢寫下來，你會聽見自己真正想表達的聲音。' },
+  { id: 4,  orb: '♀', title: '金星的喜愛', tag: '金星 · 自我價值',
+    text: '金星守護的不是擁有多少，而是你如何溫柔地對待自己。被好好喜愛，是你本來就值得的事。' },
+  { id: 5,  orb: '♂', title: '火星的界線', tag: '火星 · 行動勇氣',
+    text: '火星的勇氣不是衝撞一切，而是在該前進時邁出一步，也在該停下來時，守住自己的界線。' },
+  { id: 6,  orb: '♃', title: '木星的開闊', tag: '木星 · 生命擴展',
+    text: '木星把視野輕輕打開。那些看似繞遠的路，往往正帶你走向更寬闊、也更適合你的風景。' },
+  { id: 7,  orb: '☽', title: '月亮的潮汐', tag: '月亮 · 內在節奏',
+    text: '月亮知道你的潮汐。情緒起伏不是軟弱，而是內在節奏在提醒你：先照顧好自己的感受。' },
+  { id: 8,  orb: '♅', title: '天王星的轉角', tag: '天王星 · 破框靈感',
+    text: '天王星忽然轉了一個角度。當舊的方式不再讓你自由，那不是失敗，而是靈感在邀請你換一條路。' },
+  { id: 9,  orb: '♆', title: '海王星的低語', tag: '海王星 · 柔水覺察',
+    text: '海王星的低語很輕。放下反覆推敲，深吸一口氣，心底自然浮現的那個念頭，往往就是答案。' },
+  { id: 10, orb: '♇', title: '冥王星的留白', tag: '冥王星 · 深度重生',
+    text: '冥王星帶來的告別會有一點空。正是那片留白，讓真正屬於你的新篇章，得以慢慢走進來。' },
+  { id: 11, orb: 'ASC', title: '上升的第一道光', tag: '上升星座 · 真實登場',
+    text: '上升星座是你走向世界的第一道光。不必急著完美登場，帶著真實的自己出發，就已經足夠。' },
+  { id: 12, orb: '🌑', title: '新月的心願', tag: '新月 · 悄悄播種',
+    text: '新月是悄悄許願的時刻。允許自己種下一個小小的心願，不必立刻看見結果，種子已經開始生長。' },
+  { id: 13, orb: '🌕', title: '滿月的照亮', tag: '滿月 · 情緒承認',
+    text: '滿月把藏著的感受照亮。看見情緒，不是要你立刻解決它，而是讓它被溫柔地承認。' },
+  { id: 14, orb: '⌂', title: '宮位的房間', tag: '宮位 · 安放自己',
+    text: '每一個宮位都是生命的一間房間。今天，先走進最需要被整理、也被好好安放的那一間。' },
+  { id: 15, orb: '△', title: '相位的對話', tag: '相位 · 關係與自己',
+    text: '行星之間的相位，像關係裡的對話。有時和諧，有時拉扯；無論哪一種，都在教你更靠近真實的自己。' },
+  { id: 16, orb: '✦', title: '行運的節奏', tag: '行運 · 此刻的功課',
+    text: '行運不是催促你追上時間，而是宇宙按自己的節奏，把適合此刻的功課，輕輕放到你面前。' }
+];
+
+function renderStarsText(stars) {
+  const s = Math.max(1, Math.min(5, Number(stars) || 1));
+  return '★'.repeat(s);
+}
+
+function getCosmicProgressMessage(shards) {
+  if (shards >= COSMIC_SET_SIZE) return '8/8，星光大爆送即將開啟！';
+  if (shards === 7) return '7/8，最後 1 張就大爆送！';
+  if (shards === 6) return '6/8，快解鎖星光回饋！';
+  return `${shards}/${COSMIC_SET_SIZE} 張宇宙單`;
+}
+
+function buildCosmicSetQueue() {
+  // 每兩次 4 星單、1 次 5 星單；Lv.10 以下以 4 星為主
+  const hasFiveStar = (state.level >= 11) && ((state.cosmicSetCount % 3) === 2);
+  const deck = [hasFiveStar ? 5 : 4, 3, 3, 3, 3, 2, 2, 1];
+  for (let i = deck.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    const tmp = deck[i];
+    deck[i] = deck[j];
+    deck[j] = tmp;
+  }
+  state.cosmicQueue = deck;
+  state.cosmicSetHasFiveStar = hasFiveStar;
+  return deck;
+}
+
+function popNextCosmicStar() {
+  if (!Array.isArray(state.cosmicQueue) || state.cosmicQueue.length === 0) {
+    buildCosmicSetQueue();
+  }
+  let star = state.cosmicQueue.shift();
+  if (state.level <= 10 && star > 4) star = 4;
+  return Math.max(1, Math.min(5, Number(star) || 3));
+}
+
+function getSlotStarForLevel(oIdx, lvl) {
+  const L = Number(lvl) || 1;
+  if (L <= 2) return [1, 1, 1, 1, 2][oIdx] || 1;
+  if (L <= 4) return [1, 1, 2, 2, 3][oIdx] || 1;
+  if (L <= 10) {
+    // Lv.5-10：Slot 0 保底 1★ 快單；最高 4★；Slot 4 為宇宙套組
+    if (oIdx === 0) return 1;
+    if (oIdx === 1) return 2;
+    if (oIdx === 2) return 3;
+    if (oIdx === 3) return L <= 6 ? 3 : (Math.random() < 0.5 ? 3 : 4);
+    return 3;
+  }
+  // Lv.11+：開放 5★，Slot 0 永遠保底 1★ 或 2★ 快單，Slot 4 為宇宙套組
+  if (oIdx === 0) return Math.random() < 0.6 ? 1 : 2;
+  if (oIdx === 1) return Math.random() < 0.5 ? 2 : 3;
+  if (oIdx === 2) return Math.random() < 0.5 ? 3 : 4;
+  if (oIdx === 3) return Math.random() < 0.65 ? 4 : 5;
+  return 4;
+}
+
+function makeOrder(starOrDiff, opts = {}) {
   const mainKeys = ['planet', 'zodiac', 'house'];
   const pickMain = () => mainKeys[Math.floor(Math.random() * mainKeys.length)];
-  const cosmicUnlocked = state.level >= 5;
 
-  const EASY_NPCS = [1, 3];          // 事務長, PR
-  const MID_NPCS = [2, 4, 7, 8];     // CIO, Sales, 創新科技長, 創意總監
-  const HARD_NPCS = [5, 6];          // 業務拓展長, 核數教官
-  const BOSS_NPCS = [0, 9];          // CEO, 企業重組顧問
+  let isCosmic = !!opts.isCosmic;
+  let stars = 1;
+  if (typeof starOrDiff === 'number') {
+    stars = Math.max(1, Math.min(5, Math.round(starOrDiff)));
+  } else if (starOrDiff === 'cosmic') {
+    isCosmic = true;
+    stars = popNextCosmicStar();
+  } else if (starOrDiff === 'easy') {
+    stars = 1;
+  } else if (starOrDiff === 'mid') {
+    stars = 2;
+  } else if (starOrDiff === 'hard') {
+    stars = 3;
+  } else {
+    stars = 1;
+  }
+
+  if ((Number(state.level) || 1) <= 10 && stars > 4) stars = 4;
+
+  const EASY_NPCS = [1, 3];
+  const MID_NPCS = [2, 4, 7, 8];
+  const HARD_NPCS = [5, 6];
+  const BOSS_NPCS = [0, 9];
+
+  const npcPoolForStar = (s) => {
+    if (s === 1) return EASY_NPCS;
+    if (s === 2) return MID_NPCS;
+    if (s === 3) return [...MID_NPCS, ...HARD_NPCS];
+    if (s === 4) return [...HARD_NPCS, ...BOSS_NPCS];
+    return BOSS_NPCS;
+  };
+
+  const randInt = (min, max) => min + Math.floor(Math.random() * (max - min + 1));
 
   const buildCandidate = () => {
     const pickPlanetLvlForNpc = (npcIdx, minLvl, maxLvl) => {
-      const selfLvl = (npcIdx % 10) + 1; // npc_01=太陽(1) ... npc_10=冥王星(10)
+      const selfLvl = (npcIdx % 10) + 1;
       const candidates = [];
       for (let lv = minLvl; lv <= maxLvl; lv++) {
         if (lv !== selfLvl) candidates.push(lv);
       }
-      return candidates.length ? candidates[Math.floor(Math.random() * candidates.length)] : ((selfLvl % 10) + 1);
+      return candidates.length ? candidates[Math.floor(Math.random() * candidates.length)] : minLvl;
     };
     const pickReqForNpc = (npcIdx, series, minLvl, maxLvl) => {
       const lvl = series === 'planet'
         ? pickPlanetLvlForNpc(npcIdx, minLvl, maxLvl)
-        : (minLvl + Math.floor(Math.random() * (maxLvl - minLvl + 1)));
+        : randInt(minLvl, maxLvl);
       return { series, lvl };
     };
 
-    if (diff === 'cosmic' && cosmicUnlocked) {
-      if (!state.cosmicHardSpawned) {
-        const npcIdx = pickNpc(BOSS_NPCS);
-        return {
-          _markHard: true,
-          diff: 'cosmic', npcIdx, gold: 420, exp: 110, shards: 3, cosmicShard: 1,
-          reqs: [pickReqForNpc(npcIdx, pickMain(), 8, 8)]
-        };
+    const npcIdx = pickNpc(npcPoolForStar(stars));
+    const reward = STAR_ORDER_REWARDS[stars] || STAR_ORDER_REWARDS[1];
+    let reqs = [];
+
+    if (stars === 1) {
+      const max1 = (Number(state.level) || 1) <= 2 ? 4 : 5;
+      reqs = [pickReqForNpc(npcIdx, pickMain(), 2, max1)];
+    } else if (stars === 2) {
+      reqs = [
+        pickReqForNpc(npcIdx, pickMain(), 2, 5),
+        pickReqForNpc(npcIdx, pickMain(), 6, 8)
+      ];
+    } else if (stars === 3) {
+      if (Math.random() < 0.5) {
+        reqs = [
+          pickReqForNpc(npcIdx, pickMain(), 6, 8),
+          pickReqForNpc(npcIdx, pickMain(), 6, 8)
+        ];
+      } else {
+        reqs = [pickReqForNpc(npcIdx, pickMain(), 8, 10)];
       }
-      const npcIdx = pickNpc([...BOSS_NPCS, ...HARD_NPCS]);
-      return {
-        diff: 'cosmic', npcIdx, gold: 160, exp: 50, shards: 2, cosmicShard: 1,
-        reqs: [pickReqForNpc(npcIdx, pickMain(), 3, 5)]
-      };
+    } else if (stars === 4) {
+      if (Math.random() < 0.5) {
+        reqs = [
+          pickReqForNpc(npcIdx, pickMain(), 8, 10),
+          pickReqForNpc(npcIdx, pickMain(), 8, 10)
+        ];
+      } else {
+        reqs = [pickReqForNpc(npcIdx, pickMain(), 11, 12)];
+      }
+    } else {
+      reqs = [
+        pickReqForNpc(npcIdx, pickMain(), 4, 8),
+        pickReqForNpc(npcIdx, pickMain(), 11, 12)
+      ];
     }
 
-    if (diff === 'easy') {
-      const npcIdx = pickNpc(EASY_NPCS);
-      return {
-        diff: 'easy', npcIdx, gold: 55, exp: 25, shards: 1,
-        cosmicShard: cosmicUnlocked && Math.random() < 0.45 ? 1 : 0,
-        reqs: [pickReqForNpc(npcIdx, pickMain(), 2, 3)]
-      };
-    }
-    if (diff === 'mid') {
-      const npcIdx = pickNpc(MID_NPCS);
-      return {
-        diff: 'mid', npcIdx, gold: 105, exp: 40, shards: 2,
-        cosmicShard: cosmicUnlocked && Math.random() < 0.65 ? 1 : 0,
-        reqs: [pickReqForNpc(npcIdx, pickMain(), 2, 3), pickReqForNpc(npcIdx, pickMain(), 2, 3)]
-      };
-    }
-    const npcIdx = pickNpc([...BOSS_NPCS, ...HARD_NPCS]);
+    const diff = isCosmic ? 'cosmic' : (stars === 1 ? 'easy' : stars === 2 ? 'mid' : 'hard');
     return {
-      diff: 'hard', npcIdx, gold: 195, exp: 65, shards: 3,
-      cosmicShard: cosmicUnlocked ? 1 : 0,
-      reqs: [pickReqForNpc(npcIdx, pickMain(), 3, 4), pickReqForNpc(npcIdx, pickMain(), 2, 3)]
+      stars,
+      isCosmic,
+      diff,
+      npcIdx,
+      gold: reward.gold,
+      exp: reward.exp,
+      shards: reward.shards,
+      cosmicShard: isCosmic ? 1 : 0,
+      reqs
     };
   };
 
   let candidate = buildCandidate();
-  // 最多重試 8 次，避免剛交付完又立刻出現可直接交付的超簡單單
   for (let attempt = 0; attempt < 8; attempt++) {
     if (!canFulfill(candidate)) break;
     candidate = buildCandidate();
   }
-  if (candidate._markHard) {
-    state.cosmicHardSpawned = true;
-    delete candidate._markHard;
-  }
   return candidate;
+}
+
+function makeOrderForSlot(oIdx) {
+  if (oIdx === 4 && (Number(state.level) || 1) >= 5) {
+    return makeOrder('cosmic');
+  }
+  return makeOrder(getSlotStarForLevel(oIdx, state.level), { isCosmic: false });
+}
+
+function makeAllOrders() {
+  const list = [];
+  for (let i = 0; i < ORDER_SLOTS; i++) {
+    list.push(makeOrderForSlot(i));
+  }
+  return list;
 }
 
 function initNewGame() {
@@ -3144,6 +3863,10 @@ function initNewGame() {
     cosmicShards: 0,
     cosmicSetCount: 0,
     cosmicHardSpawned: false,
+    cosmicQueue: [],
+    cosmicSetHasFiveStar: false,
+    cosmicGiftQueue: [],
+    unlockedQuotes: [],
     orders: [],
     shopItems: [],
     tutStep: 0,
@@ -3157,9 +3880,11 @@ function initNewGame() {
   state.board[3] = { type: 'gen', genId: 'gen_zodiac' };
   state.board[4] = { type: 'gen', genId: 'gen_house' };
   state.orders = [
-    { diff: 'easy', npcIdx: 3, gold: 45, exp: 20, shards: 1, cosmicShard: 0, reqs: [{ series: 'planet', lvl: 2 }] },
-    makeOrder('mid'),
-    makeOrder('hard')
+    { stars: 1, isCosmic: false, diff: 'easy', npcIdx: 3, gold: 45, exp: 20, shards: 1, cosmicShard: 0, reqs: [{ series: 'planet', lvl: 2 }] },
+    makeOrderForSlot(1),
+    makeOrderForSlot(2),
+    makeOrderForSlot(3),
+    makeOrderForSlot(4)
   ];
   state.shopItems = generateShopItems();
   saveState();
@@ -3169,8 +3894,28 @@ function normalizeLoadedState() {
   if (!Array.isArray(state.storage)) state.storage = [];
   if (!state.storageCapacity || state.storageCapacity < 8) state.storageCapacity = 8;
   if (typeof state.muted !== 'boolean') state.muted = false;
-  if (!state.orders || state.orders.length !== 3) {
-    state.orders = [makeOrder('easy'), makeOrder('mid'), makeOrder('hard')];
+  if (!Array.isArray(state.cosmicQueue)) state.cosmicQueue = [];
+  if (typeof state.cosmicSetHasFiveStar !== 'boolean') state.cosmicSetHasFiveStar = false;
+  if (!Array.isArray(state.cosmicGiftQueue)) state.cosmicGiftQueue = [];
+  if (!Array.isArray(state.unlockedQuotes)) state.unlockedQuotes = [];
+  if (typeof state.cosmicShards !== 'number' || state.cosmicShards < 0) state.cosmicShards = 0;
+  if (state.cosmicShards >= COSMIC_SET_SIZE) state.cosmicShards = COSMIC_SET_SIZE - 1;
+
+  if (!Array.isArray(state.orders) || state.orders.length === 0) {
+    state.orders = makeAllOrders();
+  } else {
+    state.orders = state.orders.slice(0, ORDER_SLOTS).map((o, idx) => {
+      if (!o || !Array.isArray(o.reqs)) return makeOrderForSlot(idx);
+      const inferredStars = o.stars || (o.diff === 'easy' ? 1 : o.diff === 'mid' ? 2 : 3);
+      const isCosmic = typeof o.isCosmic === 'boolean' ? o.isCosmic : (o.diff === 'cosmic' && idx === 4);
+      return { ...o, stars: Math.max(1, Math.min(5, inferredStars)), isCosmic, cosmicShard: isCosmic ? 1 : 0 };
+    });
+    while (state.orders.length < ORDER_SLOTS) {
+      state.orders.push(makeOrderForSlot(state.orders.length));
+    }
+    if ((Number(state.level) || 1) >= 5 && state.orders[4] && !state.orders[4].isCosmic) {
+      state.orders[4] = makeOrderForSlot(4);
+    }
   }
   if (!state.shopItems || state.shopItems.length === 0) {
     state.shopItems = generateShopItems();
@@ -3512,6 +4257,12 @@ function showLevelUpModal(oldLvl, newLvl, rewards, milestones) {
   `);
 }
 
+// v8：Lv.10 以後的「神話卡碎片／神話卡冊」暫時收起。
+// Candy 規劃：將來集齊神話碎片後用來開啟 RPG 故事，而不是作為獎賞。
+// 存檔欄位 mythShards / mythClaimed 與訂單欄位 shards 全部保留，舊存檔可平滑讀取；
+// 日後要接 RPG 故事解鎖時，把 MYTH_SHARDS_ENABLED 改回 true 即可恢復原本的碎片累積／商店購買／領獎流程。
+const MYTH_SHARDS_ENABLED = false;
+
 function addExp(n) {
   state.exp += n;
   const oldLvl = state.level;
@@ -3540,10 +4291,14 @@ function addExp(n) {
     totalGems += rGems;
 
     if (prevLvl < 5 && state.level >= 5) {
-      state.orders[2] = makeOrder('cosmic');
-      milestones.push('解鎖 <strong>宇宙獎賞</strong>（完成訂單蒐集 12 塊宇宙碎片）！');
+      if (!Array.isArray(state.cosmicQueue) || state.cosmicQueue.length === 0) buildCosmicSetQueue();
+      state.orders[4] = makeOrder('cosmic');
+      milestones.push('解鎖 <strong>宇宙 8 單套組</strong>（第 5 格出現宇宙單，集齊 8 張享高階禮物大爆送與今日宇宙小語卡）！');
     }
-    if (prevLvl < 10 && state.level >= 10) {
+    if (prevLvl < 11 && state.level >= 11) {
+      milestones.push('解鎖 <strong>5 星高階訂單</strong> 與 <strong>5 星宇宙大套組</strong>！');
+    }
+    if (MYTH_SHARDS_ENABLED && prevLvl < 10 && state.level >= 10) {
       milestones.push('解鎖 <strong>神話卡冊</strong>（完成訂單蒐集 16 片神話碎片）！');
     }
   }
@@ -3878,29 +4633,106 @@ document.getElementById('btn-store').onclick = () => {
   renderAll();
 };
 
+function unlockNextStarQuote() {
+  if (!Array.isArray(state.unlockedQuotes)) state.unlockedQuotes = [];
+  for (let i = 0; i < STAR_QUOTES.length; i++) {
+    if (!state.unlockedQuotes.includes(i)) {
+      state.unlockedQuotes.push(i);
+      return i;
+    }
+  }
+  return state.cosmicSetCount % STAR_QUOTES.length;
+}
+
+function buildStarQuoteCardHtml(quoteIdx, cosmicSummaryText) {
+  const q = STAR_QUOTES[quoteIdx] || STAR_QUOTES[0];
+  const numStr = '#' + String(q.id).padStart(2, '0') + ' / ' + STAR_QUOTES.length;
+  const cssCardHtml = `
+    <div class="quote-card-css" id="quote-card-css-${q.id}">
+      <span class="quote-card-deco tl" aria-hidden="true">☾</span>
+      <span class="quote-card-deco tr" aria-hidden="true">✦ · ✧</span>
+      <span class="quote-card-deco ml" aria-hidden="true">✦</span>
+      <span class="quote-card-deco mr" aria-hidden="true">✦</span>
+      <span class="quote-card-deco bl" aria-hidden="true">✧</span>
+      <span class="quote-card-deco br" aria-hidden="true">☽</span>
+      <div class="quote-card-top">
+        <div class="quote-card-kicker">今日宇宙小語</div>
+        <div class="quote-card-num">${numStr}</div>
+      </div>
+      <div class="quote-card-center">
+        <div class="quote-card-orb${q.orb.length > 2 ? ' small-label' : ''}">${q.orb}</div>
+        <div class="quote-card-text">${q.text}</div>
+        <div class="quote-card-tag">${q.tag}</div>
+      </div>
+      <div class="quote-card-foot">
+        <span>· 療癒圖書館｜陳糖 ·</span>
+      </div>
+    </div>
+  `;
+  const hasImg = !!q.img;
+  const cardInner = hasImg
+    ? `<img src="${q.img}" alt="今日宇宙小語 ${q.title}" class="quote-card-img" onload="var fb=this.nextElementSibling;if(fb)fb.style.display='none';" onerror="this.style.display='none';var fb=this.nextElementSibling;if(fb)fb.style.display='flex';">${cssCardHtml.replace('class="quote-card-css"', 'class="quote-card-css" style="display:none;"')}`
+    : cssCardHtml;
+
+  return `
+    <div class="quote-modal-wrap">
+      ${cosmicSummaryText ? `<div class="quote-cosmic-banner">${cosmicSummaryText}</div>` : ''}
+      <div class="quote-card-frame">${cardInner}</div>
+      <div class="quote-save-hint">✨ 長按或截圖即可收藏／分享給需要溫柔提醒的自己<br>已自動收進「📖 圖鑑 → ✨ 星語圖鑑」</div>
+      <button class="btn-primary" style="width:100%;" onclick="closeModal()">收下星語與禮物</button>
+    </div>
+  `;
+}
+
+window.showStarQuoteModal = (quoteIdx, cosmicSummaryText = '') => {
+  if (typeof SFX !== 'undefined' && SFX.tap) SFX.tap();
+  openModal('✨ 今日宇宙小語', buildStarQuoteCardHtml(quoteIdx, cosmicSummaryText));
+};
+
+window.claimNextCosmicGift = () => {
+  if (!Array.isArray(state.cosmicGiftQueue) || state.cosmicGiftQueue.length === 0) return;
+  const empty = findEmptyCell();
+  if (empty === -1) {
+    SFX.error();
+    showToast('棋盤已滿，先合成或存入倉庫再領取宇宙禮物喔！');
+    return;
+  }
+  const gift = state.cosmicGiftQueue.shift();
+  state.board[empty] = { type: 'item', series: gift.series, lvl: gift.lvl };
+  pendingPopIdx = empty;
+  markUnlocked(gift.series, gift.lvl);
+  SFX.bubble();
+  spawnParticles(empty, Math.min(8, gift.lvl));
+  const itemName = (SERIES[gift.series] && SERIES[gift.series].names[gift.lvl - 1]) || ('Lv.' + gift.lvl);
+  spawnFloatText(empty, `🎁 Lv.${gift.lvl}`, '#ffe58f', -6);
+  showToast(`已領取 ${itemName} (Lv.${gift.lvl}) 到棋盤！剩餘 ${state.cosmicGiftQueue.length} 件`);
+  saveState();
+  renderAll();
+};
+
 function grantCosmicGift() {
   SFX.levelUp();
+  const wasFiveStar = !!state.cosmicSetHasFiveStar;
   state.cosmicShards = 0;
   state.cosmicSetCount += 1;
   state.cosmicHardSpawned = false;
+  state.cosmicQueue = [];
+  state.cosmicSetHasFiveStar = false;
+
   const mainKeys = ['planet', 'zodiac', 'house'];
-  let placed = 0;
-  for (let i = 0; i < 8; i++) {
-    const empty = findEmptyCell();
-    if (empty === -1) break;
-    const series = mainKeys[Math.floor(Math.random() * mainKeys.length)];
-    const lvl = 2 + Math.floor(Math.random() * 4);
-    state.board[empty] = { type: 'item', series, lvl };
-    markUnlocked(series, lvl);
-    placed++;
-  }
-  const extraGold = (8 - placed) * 60;
-  if (extraGold > 0) state.gold += extraGold;
-  openModal('🌌 宇宙獎賞達成！', `
-    <p style="line-height:1.6;">恭喜你集齊 12 塊宇宙碎片！</p>
-    <p style="color:#8f5616;font-weight:800;">已送出 ${placed} 件 Lv.2～5 星象禮物到棋盤${extraGold > 0 ? `（棋盤已滿的 ${8 - placed} 件已折算為 🪙+${extraGold}）` : ''}！</p>
-    <button class="btn-primary" style="width:100%;" onclick="closeModal()">太棒了</button>
-  `);
+  const levels = wasFiveStar ? [7, 7, 8, 8, 9, 10, 11] : [6, 6, 7, 7, 8, 9];
+  if (!Array.isArray(state.cosmicGiftQueue)) state.cosmicGiftQueue = [];
+  const startOffset = Math.floor(Math.random() * mainKeys.length);
+  levels.forEach((lvl, idx) => {
+    const series = mainKeys[(startOffset + idx) % mainKeys.length];
+    state.cosmicGiftQueue.push({ series, lvl });
+  });
+
+  const quoteIdx = unlockNextStarQuote();
+  const summaryText = wasFiveStar
+    ? `🌌 8/8 宇宙 5★ 大套組完成！已將 7 件 Lv.7～11 高階禮物放進「🎁 宇宙禮物待領列」，隨時點擊領取不塞盤面！`
+    : `🌌 8/8 宇宙套組完成！已將 6 件 Lv.6～9 高階禮物放進「🎁 宇宙禮物待領列」，隨時點擊領取不塞盤面！`;
+  openModal('🌌 宇宙套組達成 · 今日宇宙小語', buildStarQuoteCardHtml(quoteIdx, summaryText));
 }
 
 // === 7. 棋盤操作邏輯 ===
@@ -3942,11 +4774,10 @@ function tryUseTool(toolIdx, targetIdx) {
     pendingPopIdx = targetIdx;
     markUnlocked(target.series, newLvl);
     state.koiScore += newLvl * 4;
-    const expGain = newLvl * 5;
-    addExp(expGain);
+    // v8：升級器視同合成升級，不再給予經驗值（經驗值主要來自交付訂單）
     SFX.tool();
     spawnParticles(targetIdx, newLvl);
-    spawnFloatText(targetIdx, `⬆️ Lv.${newLvl} (+${expGain} EXP)`, '#b7eb8f');
+    spawnFloatText(targetIdx, `⬆️ Lv.${newLvl}`, '#b7eb8f');
     showInfo(state.board[targetIdx], targetIdx);
     showToast(`⬆️ 已升級為 Lv.${newLvl} ${getItemName(target.series, newLvl)}`);
     saveState();
@@ -3959,7 +4790,7 @@ function finishTutorial() {
   state.tutStep = 11;
   state.gold += 100;
   state.energy += 20;
-  state.orders = [makeOrder('easy'), makeOrder('mid'), makeOrder('hard')];
+  state.orders = makeAllOrders();
   saveState();
   SFX.levelUp();
   setTimeout(() => {
@@ -3981,12 +4812,10 @@ function mergeCells(from, to) {
   pendingPopIdx = to;
   markUnlocked(a.series, newLvl);
   state.koiScore += newLvl * 4;
-  const expGain = newLvl * 5;
-  addExp(expGain);
+  // v8：合成成功不再給予經驗值，也不再顯示「+EXP」浮字；經驗值主要來自交付訂單。
 
   SFX.merge(newLvl);
   spawnParticles(to, newLvl);
-  spawnFloatText(to, `+${expGain} EXP`, '#91d5ff', -6);
 
   state.bubbleMergesSince = (Number(state.bubbleMergesSince) || 0) + 1;
   const bubbleOnBoard = state.board.some(it => it && it.type === 'bubble');
@@ -4210,30 +5039,37 @@ function fulfillOrder(oIdx, cardEl) {
   setTimeout(() => spawnFloatText(cardEl, `+${order.exp} EXP`, '#91d5ff', 10), 140);
 
   addExp(order.exp);
-  if (state.level >= 10 && state.mythShards < 16) {
+  // v8：神話碎片暫停發放（MYTH_SHARDS_ENABLED=false），保留原本邏輯供日後 RPG 故事解鎖使用
+  if (MYTH_SHARDS_ENABLED && state.level >= 10 && state.mythShards < 16) {
     state.mythShards = Math.min(16, state.mythShards + order.shards);
   }
-  if (state.level >= 5 && order.cosmicShard) {
-    state.cosmicShards += order.cosmicShard;
-    showToast(`獲得宇宙碎片 +${order.cosmicShard} 🌌`);
-    if (state.cosmicShards >= 12) grantCosmicGift();
+  if (state.level >= 5 && (order.isCosmic || order.cosmicShard)) {
+    state.cosmicShards += 1;
+    if (state.cosmicShards >= COSMIC_SET_SIZE) {
+      grantCosmicGift();
+    } else if (state.cosmicShards === 7) {
+      showToast('🌌 宇宙單進度 7/8，最後 1 張就大爆送！');
+    } else if (state.cosmicShards === 6) {
+      showToast('🌌 宇宙單進度 6/8，快解鎖星光回饋！');
+    } else {
+      showToast(`🌌 宇宙單進度 ${state.cosmicShards}/${COSMIC_SET_SIZE}！🪙+${order.gold}`);
+    }
   } else {
-    showToast(`交付完成！🪙+${order.gold}`);
+    showToast(`交付完成！🪙+${order.gold} · ✦+${order.exp} EXP`);
   }
 
   if (state.tutStep === 3 && oIdx === 0) {
     state.tutStep = 4;
-    state.orders[0] = { diff: 'easy', npcIdx: 1, gold: 80, exp: 35, shards: 1, cosmicShard: 0, reqs: [{ series: 'zodiac', lvl: 3 }] };
+    state.orders[0] = { stars: 1, isCosmic: false, diff: 'easy', npcIdx: 1, gold: 80, exp: 35, shards: 1, cosmicShard: 0, reqs: [{ series: 'zodiac', lvl: 3 }] };
   } else if (state.tutStep === 6 && oIdx === 0) {
     state.tutStep = 7;
-    state.orders[0] = { diff: 'mid', npcIdx: 2, gold: 100, exp: 40, shards: 2, cosmicShard: 0, reqs: [{ series: 'house', lvl: 1 }, { series: 'zodiac', lvl: 1 }] };
+    state.orders[0] = { stars: 2, isCosmic: false, diff: 'mid', npcIdx: 2, gold: 100, exp: 40, shards: 2, cosmicShard: 0, reqs: [{ series: 'house', lvl: 1 }, { series: 'zodiac', lvl: 1 }] };
   } else if (state.tutStep === 8 && oIdx === 0) {
     state.tutStep = 9;
     state.tutStep8Clicks = 0;
-    state.orders[0] = makeOrder('easy');
+    state.orders[0] = makeOrderForSlot(0);
   } else {
-    const nextDiff = (state.level >= 5 && oIdx === 2) ? 'cosmic' : (oIdx === 0 ? 'easy' : oIdx === 1 ? 'mid' : 'hard');
-    state.orders[oIdx] = makeOrder(nextDiff);
+    state.orders[oIdx] = makeOrderForSlot(oIdx);
   }
 
   saveState();
@@ -4243,12 +5079,18 @@ function fulfillOrder(oIdx, cardEl) {
 // === 8. 主畫面與各分頁渲染 ===
 function renderAll() {
   document.getElementById('ui-level').textContent = state.level;
-  const expNeed = state.level * 50;
+  // v8：升級門檻實際為 level * 100（見 addExp），原本顯示用 level * 50 會令進度條提早滿格，這裡改為一致
+  const expNeed = getExpNeed();
   const expPct = Math.min(100, Math.max(0, (state.exp / expNeed) * 100));
   const expFillEl = document.getElementById('ui-exp-fill');
   if (expFillEl) expFillEl.style.width = `${expPct}%`;
   const lvlBadge = document.getElementById('ui-level-badge');
-  if (lvlBadge) lvlBadge.title = `經驗值 ${state.exp} / ${expNeed}`;
+  if (lvlBadge) lvlBadge.title = `經驗值 ${state.exp} / ${expNeed}（點擊查看等級與經驗值）`;
+  const xpText = document.getElementById('ui-level-xp');
+  if (xpText) xpText.textContent = `${state.exp}/${expNeed}`;
+  const xpMini = document.getElementById('ui-level-xp-mini');
+  if (xpMini) xpMini.style.width = `${expPct}%`;
+  if (lvxpModalOpen && document.getElementById('modal-mask').classList.contains('show')) refreshLevelXpModal();
 
   renderEnergyUI();
   document.getElementById('ui-gold').textContent = state.gold.toLocaleString();
@@ -4259,17 +5101,35 @@ function renderAll() {
   const catPill = document.getElementById('ui-cosmic-pill');
   if (state.level >= 5) {
     catBadge.classList.remove('locked');
-    catPill.textContent = `${state.cosmicShards}/12`;
+    catPill.textContent = `${state.cosmicShards}/${COSMIC_SET_SIZE}`;
   } else {
     catBadge.classList.add('locked');
     catPill.textContent = 'Lv.5';
+  }
+
+  const giftTray = document.getElementById('cosmic-gift-tray');
+  if (giftTray) {
+    const q = Array.isArray(state.cosmicGiftQueue) ? state.cosmicGiftQueue : [];
+    if (q.length > 0) {
+      giftTray.classList.add('show');
+      const nextGift = q[0];
+      const prevEl = document.getElementById('cosmic-gift-preview');
+      const titleEl = document.getElementById('cosmic-gift-title');
+      const subEl = document.getElementById('cosmic-gift-sub');
+      if (prevEl) prevEl.innerHTML = renderItemHtml({ type: 'item', series: nextGift.series, lvl: nextGift.lvl });
+      if (titleEl) titleEl.textContent = `🎁 宇宙禮物待領 (${q.length})`;
+      const gName = (SERIES[nextGift.series] && SERIES[nextGift.series].names[nextGift.lvl - 1]) || ('Lv.' + nextGift.lvl);
+      if (subEl) subEl.textContent = `下一件：${gName} (Lv.${nextGift.lvl}) · 點擊放上棋盤`;
+    } else {
+      giftTray.classList.remove('show');
+    }
   }
 
   const hasCodexReward = Object.keys(state.unlocked).some(k => !state.codexClaimed[k]);
   document.getElementById('dot-codex').classList.toggle('show', hasCodexReward);
   const hasKoiReward = [50, 120, 250].some(t => state.koiScore >= t && !state.koiClaimed[t]);
   const hasDailyReward = !state.dailyClaimed;
-  const hasMythReward = state.level >= 10 && state.mythShards >= 16 && !state.mythClaimed;
+  const hasMythReward = MYTH_SHARDS_ENABLED && state.level >= 10 && state.mythShards >= 16 && !state.mythClaimed;
   const hasEventReward = hasKoiReward || hasDailyReward || hasMythReward;
   const dotRewards = document.getElementById('dot-rewards');
   if (dotRewards) dotRewards.classList.toggle('show', hasEventReward);
@@ -4280,12 +5140,13 @@ function renderAll() {
   const prevScrollLeft = sliderEl.scrollLeft;
   sliderEl.innerHTML = '';
 
-  // 先放 3 張訂單（方便新手教學聚光燈定位，且一打開就看得到訂單）
+  // 渲染 5 張星使訂單（第 1 格永遠保底 1-2★ 快單；Lv.5+ 第 5 格為 8 單宇宙套組）
   state.orders.forEach((order, oIdx) => {
     const ready = canFulfill(order);
-    const diffMap = { easy: '簡單', mid: '普通', hard: '困難', cosmic: '宇宙' };
+    const stars = Math.max(1, Math.min(5, Number(order.stars) || 1));
+    const isCosmic = !!(order.isCosmic || order.diff === 'cosmic');
     const card = document.createElement('div');
-    card.className = 'order-card' + (order.diff === 'cosmic' ? ' cosmic-order' : '');
+    card.className = 'order-card' + (isCosmic ? ' cosmic-order' : '');
     const stock = {};
     order.reqs.forEach(r => {
       const k = getItemKey(r.series, r.lvl);
@@ -4297,6 +5158,8 @@ function renderAll() {
         <div class="npc-wrap">
           <div class="npc-avatar">${renderNpcAvatar(order.npcIdx || 0)}</div>
           <div class="npc-meta">
+            <span class="order-stars-badge s${stars}" title="${stars} 星難度">${renderStarsText(stars)}</span>
+            ${isCosmic ? `<span class="order-cosmic-tag">🌌 ${state.cosmicShards}/${COSMIC_SET_SIZE}</span>` : ''}
             <span class="npc-role">${(NPCS[(order.npcIdx || 0) % NPCS.length] || {}).name || ''}</span>
           </div>
         </div>
@@ -4313,10 +5176,10 @@ function renderAll() {
         }).join('')}
         ${ready ? `<button class="deliver-overlay-btn" type="button">✓ 交付訂單</button>` : ''}
       </div>
-      <div class="order-footer-bar">
+      <div class="order-footer-bar${state.level >= 5 && order.cosmicShard ? ' has-cosmic' : ''}">
         <div class="order-reward-row">
-          <span>🪙${order.gold}</span>
-          ${state.level >= 5 && order.cosmicShard ? `<span>🌌+${order.cosmicShard}</span>` : ''}
+          <span class="order-reward-line"><span>🪙${order.gold}</span></span>
+          <span class="order-reward-line"><span class="order-xp-pill" title="交付此訂單可獲得 ${Number(order.exp) || 0} 經驗值">✦+${Number(order.exp) || 0}</span>${state.level >= 5 && order.cosmicShard ? `<span class="order-cosmic-shard">🌌+${order.cosmicShard}</span>` : ''}</span>
         </div>
         <button class="order-btn ${ready ? 'ready' : ''}" ${ready ? '' : 'disabled'}>${ready ? '可交付' : '收集中'}</button>
       </div>
@@ -4431,11 +5294,11 @@ function renderShopPage() {
           <div class="shop-name">隨機星匣<small style="color:#ffe58f">Lv.1~2 物件</small></div>
           <button class="shop-buy-btn" ${state.gold >= 45 ? '' : 'disabled'} onclick="buySupply('box')">🪙 45</button>
         </div>
-        <div class="shop-card ${mythLocked ? 'sold' : ''}">
+        ${MYTH_SHARDS_ENABLED ? `<div class="shop-card ${mythLocked ? 'sold' : ''}">
           <div class="shop-pic">🃏</div>
           <div class="shop-name">神話碎片<small style="color:#ffe58f">${mythLocked ? 'Lv.10 解鎖' : '+1 碎片'}</small></div>
           <button class="shop-buy-btn" ${(!mythLocked && state.gold >= 150 && state.mythShards < 16) ? '' : 'disabled'} onclick="buySupply('shard')">🪙 150</button>
-        </div>
+        </div>` : '' /* v8：神話碎片商店項目暫時收起 */}
       </div>
     </div>
 
@@ -4459,8 +5322,44 @@ function renderShopPage() {
 
 function renderCodexPage() {
   const showSub = codexFilter === 'sub';
-  document.getElementById('codex-tab-main').classList.toggle('active', !showSub);
+  const showQuotes = codexFilter === 'quotes';
+  const unlockedQuotes = Array.isArray(state.unlockedQuotes) ? state.unlockedQuotes : [];
+  document.getElementById('codex-tab-main').classList.toggle('active', !showSub && !showQuotes);
   document.getElementById('codex-tab-sub').classList.toggle('active', showSub);
+  const qTabBtn = document.getElementById('codex-tab-quotes');
+  if (qTabBtn) {
+    qTabBtn.classList.toggle('active', showQuotes);
+    qTabBtn.textContent = `✨ 星語圖鑑 (${unlockedQuotes.length}/${STAR_QUOTES.length})`;
+  }
+
+  if (showQuotes) {
+    const cardsHtml = STAR_QUOTES.map((q, idx) => {
+      const owned = unlockedQuotes.includes(idx);
+      if (owned) {
+        return `<div class="quote-codex-item" onclick="showStarQuoteModal(${idx})">
+          <div class="q-head"><span>${q.orb} #${String(q.id).padStart(2, '0')}</span><span>點擊細看 ▸</span></div>
+          <div class="q-title">${q.title}</div>
+          <div class="q-preview">${q.text}</div>
+        </div>`;
+      }
+      return `<div class="quote-codex-item locked">
+        <div style="font-size:20px;">✦</div>
+        <div style="font-size:11.5px;font-weight:800;">星語 #${String(q.id).padStart(2, '0')}</div>
+        <div style="font-size:10px;">完成 8 張宇宙單解鎖</div>
+      </div>`;
+    }).join('');
+    document.getElementById('codex-content').innerHTML = `
+      <div class="panel-card" style="margin-top:8px;">
+        <div class="section-title"><span>✨ 星語圖鑑（宇宙小語收藏）</span><span style="font-size:11px;color:#7a6244;">已收集 ${unlockedQuotes.length} / ${STAR_QUOTES.length}</span></div>
+        <p style="font-size:11.5px;color:#5c4b34;line-height:1.5;margin:0;">
+          每完成一整套 8 張宇宙單，就會獲得一張專屬「今日宇宙小語」並收錄於此。點擊已收集的小語卡即可重溫或截圖保存。
+        </p>
+        <div class="quote-codex-grid">${cardsHtml}</div>
+      </div>
+    `;
+    return;
+  }
+
   let html = '';
   for (const sKey of Object.keys(SERIES)) {
     const s = SERIES[sKey];
@@ -4485,15 +5384,34 @@ function renderCodexPage() {
   document.getElementById('codex-content').innerHTML = html;
 }
 
+function renderStarStoryTeaserHtml() {
+  return `
+    <div class="story-teaser-wrap" id="star-story-teaser">
+      <img src="star_story_teaser.jpg" alt="星域故事 · 即將開啟" class="story-teaser-img"
+           onload="var fb=this.nextElementSibling;if(fb)fb.style.display='none';"
+           onerror="this.style.display='none';var fb=this.nextElementSibling;if(fb)fb.style.display='block';">
+      <div class="story-teaser-fallback" style="display:none;">
+        <div class="story-teaser-badge">COMING SOON · RPG 劇情預告</div>
+        <div class="story-teaser-title">✨ 星域故事 · 即將開啟</div>
+        <p class="story-teaser-desc">
+          原本的神話卡碎片正在蛻變為「星域故事」的入場鑰匙——未來集齊碎片後，將正式開啟專屬占星 RPG 劇情章節，而不只是領取獎賞。現在累積的等級與「星語圖鑑」收藏，都會為即將到來的旅程蓄力！
+        </p>
+        <div class="story-teaser-brand">🗝️ 療癒圖書館｜陳糖</div>
+      </div>
+    </div>
+  `;
+}
+
 function renderRewardsPage() {
   const hasKoiReward = [50, 120, 250].some(t => state.koiScore >= t && !state.koiClaimed[t]);
   const hasDailyReward = !state.dailyClaimed;
-  const hasMythReward = state.level >= 10 && state.mythShards >= 16 && !state.mythClaimed;
+  const hasGiftQueue = Array.isArray(state.cosmicGiftQueue) && state.cosmicGiftQueue.length > 0;
+  const unlockedCount = Array.isArray(state.unlockedQuotes) ? state.unlockedQuotes.length : 0;
   const rewardCards = [
-    { ico: '🌌', title: '宇宙獎賞', sub: state.level >= 5 ? `${state.cosmicShards}/12 碎片` : 'Lv.5 解鎖', desc: '完成指定訂單集齊 12 塊碎片，送 8 件 Lv.2～5 星象禮物。', notify: false, action: 'showCosmicModal()' },
+    { ico: '🌌', title: '宇宙 8 單套組', sub: state.level >= 5 ? getCosmicProgressMessage(state.cosmicShards) : 'Lv.5 解鎖', desc: '每套 8 張宇宙單，集齊享高階星象禮物大爆送＋今日宇宙小語卡！', notify: hasGiftQueue, action: 'showCosmicModal()' },
+    { ico: '✨', title: '星語圖鑑', sub: `已收集 ${unlockedCount}/${STAR_QUOTES.length}`, desc: '重溫每一次完成宇宙套組時收到的溫柔提醒與占星小語。', notify: false, action: "codexFilter='quotes';switchTab('codex')" },
     { ico: '🎏', title: '錦鯉衝刺', sub: `目前 ${state.koiScore} 分`, desc: '合成與完成訂單累積積分，達標可領金幣與寶石。', notify: hasKoiReward, action: "switchTab('events')" },
-    { ico: '🎁', title: '七日星禮', sub: state.dailyClaimed ? '明日再來' : '今日可領取', desc: `第 ${state.dailyDay} / 7 天簽到，領取 ⚡30 + 🪙100。`, notify: hasDailyReward, action: "switchTab('events')" },
-    { ico: '🃏', title: '神話卡冊', sub: state.level >= 10 ? `${state.mythShards}/16 碎片` : 'Lv.10 解鎖', desc: '集齊 16 片神話碎片，領取 🪙5000 + 💎300 + ⚡100 大獎。', notify: hasMythReward, action: "switchTab('events')" }
+    { ico: '🎁', title: '七日星禮', sub: state.dailyClaimed ? '明日再來' : '今日可領取', desc: `第 ${state.dailyDay} / 7 天簽到，領取 ⚡30 + 🪙100。`, notify: hasDailyReward, action: "switchTab('events')" }
   ];
   document.getElementById('page-rewards').innerHTML = `
     <div class="panel-card">
@@ -4508,6 +5426,7 @@ function renderRewardsPage() {
           </div>
         `).join('')}
       </div>
+      ${renderStarStoryTeaserHtml()}
     </div>
   `;
 }
@@ -4516,9 +5435,9 @@ function renderEventsPage() {
   const tiers = [50, 120, 250];
   document.getElementById('page-events').innerHTML = `
     <div class="panel-card">
-      <div class="section-title"><span>🌌 宇宙獎賞（12 碎片）</span><span>${state.level >= 5 ? `${state.cosmicShards}/12` : 'Lv.5 解鎖'}</span></div>
+      <div class="section-title"><span>🌌 宇宙 8 單套組</span><span>${state.level >= 5 ? getCosmicProgressMessage(state.cosmicShards) : 'Lv.5 解鎖'}</span></div>
       <p style="font-size:12px;color:#5c4b34;line-height:1.5;margin:0;">
-        達到 <strong>Lv.5</strong> 後，部分訂單將掉落宇宙碎片（每組必有一張 8 級以上訂單）。集齊 12 塊即送 <strong>8 件 Lv.2～5 禮物</strong>！
+        達到 <strong>Lv.5</strong> 後，第 5 格固定出現宇宙單（每套 8 張：1 張 4★/5★＋4 張 3★＋2 張 2★＋1 張 1★）。完成整套即送 <strong>6～7 件高階禮物進待領列</strong>，再附一張專屬 <strong>今日宇宙小語卡</strong>！
       </p>
     </div>
 
@@ -4541,13 +5460,13 @@ function renderEventsPage() {
       </div>
     </div>
 
-    <div class="panel-card">
+    ${MYTH_SHARDS_ENABLED ? `<div class="panel-card">
       <div class="section-title"><span>🃏 神話卡冊</span><span>${state.level >= 10 ? `${state.mythShards}/16` : 'Lv.10 解鎖'}</span></div>
       <div class="event-item">
         <span>集齊 16 片大獎：🪙5000 + 💎300 + ⚡100</span>
         <button class="btn-primary" ${(state.level >= 10 && state.mythShards >= 16 && !state.mythClaimed) ? '' : 'disabled'} onclick="claimMyth(this)">${state.mythClaimed ? '已領取' : '領取'}</button>
       </div>
-    </div>
+    </div>` : '' /* v8：神話卡冊暫時收起 */}
   `;
 }
 
@@ -4810,24 +5729,27 @@ function showCosmicModal() {
   SFX.tap();
   const unlocked = state.level >= 5;
   let slotsHtml = '';
-  for (let i = 1; i <= 12; i++) {
+  for (let i = 1; i <= COSMIC_SET_SIZE; i++) {
     const got = unlocked && i <= state.cosmicShards;
     slotsHtml += `<div class="cosmic-slot ${got ? 'got' : ''}">
       <span class="slot-ico">${got ? '🌌' : '✦'}</span>
       <span>#${i}</span>
     </div>`;
   }
-  openModal('🐱 宇宙獎賞（12 塊碎片）', `
+  const setTypeLabel = state.cosmicSetHasFiveStar ? '本套含 5★ 大單（完成送 7 件 Lv.7～11 高階禮物）' : '本套含 4★ 單（完成送 6 件 Lv.6～9 高階禮物）';
+  const pendingGifts = Array.isArray(state.cosmicGiftQueue) ? state.cosmicGiftQueue.length : 0;
+  openModal('🐱 宇宙 8 單套組', `
     <p style="font-size:12.5px;color:#5c4b34;line-height:1.55;margin:0;">
       ${unlocked
-        ? `目前收集進度：<strong>${state.cosmicShards} / 12</strong>（已完成 ${state.cosmicSetCount} 套）`
-        : `達到 <strong>Lv.5</strong> 後自動解鎖！`}
+        ? `目前進度：<strong>${getCosmicProgressMessage(state.cosmicShards)}</strong>（已完成 ${state.cosmicSetCount} 套）<br><span style="color:#531dab;font-weight:700;">${setTypeLabel}</span>`
+        : `達到 <strong>Lv.5</strong> 後自動解鎖第 5 格宇宙單套組！`}
     </p>
-    <div class="cosmic-grid">${slotsHtml}</div>
-    <p style="font-size:12px;color:#8f5616;line-height:1.5;margin:8px 0 0;">
-      散落在訂單上，完成指定訂單獲得 1 塊，集齊 12 塊送 <strong>8 件 2-5 級禮物</strong>（每組必含至少 1 張 8 級以上訂單）。
+    <div class="cosmic-grid grid-8">${slotsHtml}</div>
+    <p style="font-size:11.5px;color:#8f5616;line-height:1.55;margin:8px 0 0;">
+      每套組成：1 張 4★/5★（每兩套 4★、一次 5★）＋4 張 3★＋2 張 2★＋1 張 1★。完成第 8 張時，所有大爆送禮物會先放進<strong>待領列</strong>讓你手動領上棋盤，還會解鎖一張<strong>今日宇宙小語卡</strong>！
     </p>
-    <button class="btn-primary" style="width:100%;margin-top:12px;" onclick="closeModal()">關閉</button>
+    ${pendingGifts > 0 ? `<button class="btn-primary" style="width:100%;margin-top:10px;background:linear-gradient(135deg,#722ed1,#9254de);" onclick="closeModal();switchTab('board');claimNextCosmicGift();">🎁 立即領取待領禮物（剩 ${pendingGifts} 件）</button>` : ''}
+    <button class="btn-primary" style="width:100%;margin-top:10px;" onclick="closeModal()">關閉</button>
   `);
 }
 document.getElementById('btn-cosmic-cat').onclick = showCosmicModal;
@@ -5026,7 +5948,7 @@ document.getElementById('rpg-skip-btn').onclick = () => {
 const AO_TOUR_STEPS = [
   { tab: 'shop',    title: 'AO 導覽 1/4 · 商店', text: 'AO：這裡是「商店」！除了每天精選的星象物件，也可以用金幣或寶石補充體力，或購買超實用的「星象剪刀」與「星穹升級器」。' },
   { tab: 'codex',   title: 'AO 導覽 2/4 · 圖鑑', text: 'AO：這裡是「圖鑑」！只要合成解鎖過的主線或副線物件，都能在這裡點開查看占星小知識，還能領取首次解鎖獎勵喔！' },
-  { tab: 'rewards', title: 'AO 導覽 3/4 · 獎賞', text: 'AO：這裡是「獎賞中心」！可以一眼看到宇宙獎賞、錦鯉衝刺、七日星禮與神話卡冊的目前進度，有紅點就代表有獎勵可領！' },
+  { tab: 'rewards', title: 'AO 導覽 3/4 · 獎賞', text: 'AO：這裡是「獎賞中心」！可以一眼看到宇宙獎賞、錦鯉衝刺與七日星禮的目前進度，有紅點就代表有獎勵可領！' },
   { tab: 'events',  title: 'AO 導覽 4/4 · 活動', text: 'AO：這裡是「活動頁」！記得每天來領「七日星禮」的簽到補給，合成與交付訂單也能順手衝刺「錦鯉衝刺」積分拿大獎！' }
 ];
 let aoTourIdx = -1;
@@ -5079,18 +6001,100 @@ function showAoTourStep() {
   }, 80);
 }
 
+// === v8：等級與經驗值詳情 ===
+function getExpNeed() {
+  return Math.max(1, (Number(state.level) || 1) * 100);
+}
+
+var lvxpModalOpen = false; // 用 var，避免啟動期間 renderAll 早於此行執行時出現 TDZ 錯誤
+
+function buildLevelXpHtml() {
+  const lvl = Number(state.level) || 1;
+  const need = getExpNeed();
+  const cur = Math.max(0, Number(state.exp) || 0);
+  const pct = Math.min(100, Math.max(0, (cur / need) * 100));
+  const remain = Math.max(0, need - cur);
+  const nextLvl = lvl + 1;
+  const ordersHtml = (state.orders || []).map((order, i) => {
+    const npc = NPCS[(order.npcIdx || 0) % NPCS.length] || {};
+    const ready = canFulfill(order);
+    const stars = Math.max(1, Math.min(5, Number(order.stars) || 1));
+    const isCosmic = !!(order.isCosmic || order.diff === 'cosmic');
+    return `<div class="lvxp-order" data-order="${i}">
+      <div class="lvxp-order-npc">${renderNpcAvatar(order.npcIdx || 0)}</div>
+      <div class="lvxp-order-main">
+        <div class="lvxp-order-name">訂單 ${i + 1} · ${renderStarsText(stars)}${isCosmic ? ' 🌌宇宙' : ''} · ${npc.name || ''}${ready ? ' · 可交付' : ''}</div>
+        <div class="lvxp-order-reqs">${(order.reqs || []).map(r => `<span class="lvxp-req">${renderItemHtml({ type: 'item', series: r.series, lvl: r.lvl })}</span>`).join('')}</div>
+      </div>
+      <div class="lvxp-order-xp">✦ +${Number(order.exp) || 0} EXP</div>
+    </div>`;
+  }).join('');
+
+  const nextGold = nextLvl * 50;
+  const nextGems = nextLvl % 5 === 0 ? 15 : 5;
+  const nextNotes = [];
+  if (lvl < 5 && nextLvl >= 5) nextNotes.push('升到 Lv.5 會解鎖 <strong>宇宙 8 單套組</strong>與 <strong>今日宇宙小語卡</strong>。');
+  if (lvl < 11 && nextLvl >= 11) nextNotes.push('升到 Lv.11 會解鎖 <strong>5 星高階訂單</strong>。');
+  // v8：神話卡冊已收起，這裡不預告神話碎片
+  if (MYTH_SHARDS_ENABLED && lvl < 10 && nextLvl >= 10) nextNotes.push('升到 Lv.10 會解鎖 <strong>神話卡冊</strong>。');
+
+  return `
+    <div class="lvxp-box" id="lvxp-box">
+      <div class="lvxp-head">
+        <div class="lvxp-crest"><span>LV</span><span>${lvl}</span></div>
+        <div class="lvxp-progress">
+          <div class="lvxp-progress-top"><span>經驗值</span><b id="lvxp-numbers">${cur} / ${need}</b></div>
+          <div class="lvxp-track"><div class="lvxp-fill" style="width:${pct}%"></div></div>
+          <div class="lvxp-remain">距離 Lv.${nextLvl} 還差 <strong>${remain}</strong> 經驗值</div>
+        </div>
+      </div>
+      <div class="lvxp-note">📜 經驗值主要靠<strong>交付訂單</strong>獲得；合成成功不會獲得經驗值。</div>
+      <div>
+        <div class="lvxp-sec-title">📋 目前訂單可獲得的經驗值</div>
+        ${ordersHtml || '<div class="lvxp-next-note">目前沒有訂單。</div>'}
+      </div>
+      <div>
+        <div class="lvxp-sec-title">🎁 升到 Lv.${nextLvl} 的升級獎賞</div>
+        <div class="lvxp-next">
+          <div class="lvlup-reward-pill">🪙 +${nextGold.toLocaleString()}</div>
+          <div class="lvlup-reward-pill">💎 +${nextGems}</div>
+          <div class="lvlup-reward-pill">⚡ 體力補滿</div>
+        </div>
+        <div class="lvxp-next-note">升級時體力不足 100 會補滿至 100；若已達 100 以上則 +20。${nextNotes.length ? ' ' + nextNotes.join(' ') : ''}</div>
+      </div>
+      <button class="btn-primary" style="width:100%;" onclick="closeModal()">關閉</button>
+    </div>
+  `;
+}
+
+function refreshLevelXpModal() {
+  const body = document.getElementById('modal-body');
+  if (body && body.querySelector('#lvxp-box')) body.innerHTML = buildLevelXpHtml();
+}
+
+window.showLevelXpModal = () => {
+  if (typeof SFX !== 'undefined' && SFX.tap) SFX.tap();
+  lvxpModalOpen = true;
+  openModal('⭐ 等級與經驗值', buildLevelXpHtml());
+};
+
 // === 11. 彈窗與按鈕事件 ===
 function openModal(title, html) {
   document.getElementById('modal-title').textContent = title;
   document.getElementById('modal-body').innerHTML = html;
   document.getElementById('modal-mask').classList.add('show');
 }
-window.closeModal = () => document.getElementById('modal-mask').classList.remove('show');
+window.closeModal = () => { lvxpModalOpen = false; document.getElementById('modal-mask').classList.remove('show'); };
+document.getElementById('ui-level-badge').addEventListener('click', () => showLevelXpModal());
 document.getElementById('modal-close').onclick = closeModal;
 document.getElementById('modal-mask').onclick = (e) => { if (e.target.id === 'modal-mask') closeModal(); };
 
 document.getElementById('codex-tab-main').onclick = () => { SFX.tap(); codexFilter = 'main'; renderCodexPage(); };
 document.getElementById('codex-tab-sub').onclick = () => { SFX.tap(); codexFilter = 'sub'; renderCodexPage(); };
+const codexQuotesTabEl = document.getElementById('codex-tab-quotes');
+if (codexQuotesTabEl) codexQuotesTabEl.onclick = () => { SFX.tap(); codexFilter = 'quotes'; renderCodexPage(); };
+const cosmicGiftTrayEl = document.getElementById('cosmic-gift-tray');
+if (cosmicGiftTrayEl) cosmicGiftTrayEl.onclick = () => claimNextCosmicGift();
 
 window.buyTool = (toolId) => {
   const tool = TOOLS[toolId];
@@ -5133,6 +6137,7 @@ window.buySupply = (type) => {
     SFX.coin();
     showToast(`開出 Lv.${lvl} ${getItemName(series, lvl)}`);
   } else if (type === 'shard') {
+    if (!MYTH_SHARDS_ENABLED) return; // v8：神話碎片暫停販售
     if (state.level < 10 || state.gold < 150 || state.mythShards >= 16) return;
     state.gold -= 150;
     state.mythShards = Math.min(16, state.mythShards + 1);
@@ -5227,6 +6232,7 @@ window.claimDaily = (btnEl) => {
 };
 
 window.claimMyth = (btnEl) => {
+  if (!MYTH_SHARDS_ENABLED) return; // v8：神話卡冊大獎暫停，保留函式供日後使用
   state.mythClaimed = true;
   state.gold += 5000;
   state.gems += 300;
@@ -5240,15 +6246,39 @@ window.claimMyth = (btnEl) => {
 
 window.testJumpLv5 = () => {
   closeModal();
-  if (state.level < 5) {
-    state.level = 5;
-    state.exp = 0;
-    state.orders[2] = makeOrder('cosmic');
-    SFX.levelUp();
-    showToast('已跳至 Lv.5，宇宙獎賞已解鎖！');
-  } else {
-    showToast('目前已達 Lv.5 以上');
-  }
+  state.level = Math.max(5, state.level);
+  if (state.level === 5) state.exp = 0;
+  state.tutStep = 11;
+  state.rpgIntroSeen = true;
+  buildCosmicSetQueue();
+  state.orders = makeAllOrders();
+  SFX.levelUp();
+  showToast('已跳至 Lv.5，5 格訂單與宇宙 8 單套組已解鎖！');
+  saveState();
+  renderAll();
+};
+
+window.testJumpLv11 = () => {
+  closeModal();
+  state.level = Math.max(11, state.level);
+  state.exp = 0;
+  state.tutStep = 11;
+  state.rpgIntroSeen = true;
+  buildCosmicSetQueue();
+  state.orders = makeAllOrders();
+  SFX.levelUp();
+  showToast('已跳至 Lv.11，已開放 5 星訂單與星域故事預告！');
+  saveState();
+  renderAll();
+};
+
+window.testPreviewCosmicReward = () => {
+  closeModal();
+  if (state.level < 5) state.level = 5;
+  state.tutStep = 11;
+  state.rpgIntroSeen = true;
+  switchTab('board');
+  grantCosmicGift();
   saveState();
   renderAll();
 };
@@ -5277,7 +6307,9 @@ function openSettingsModal() {
       <button class="btn-primary" onclick="replayRpgIntro()">🎭 重播 AO 開場劇場</button>
       <button class="btn-primary" onclick="restartTutorial()">📖 重看新手教學 (11 步驟)</button>
       <button class="btn-primary" onclick="showInstallGuide()">📲 加入主畫面（全螢幕 App 指引）</button>
-      <button class="btn-ghost" style="padding:10px;" onclick="testJumpLv5()">🧪 測試功能：直接跳至 Lv.5</button>
+      <button class="btn-ghost" style="padding:10px;" onclick="testJumpLv5()">🧪 Demo 預覽：跳至 Lv.5（解鎖 5 格宇宙套組）</button>
+      <button class="btn-ghost" style="padding:10px;" onclick="testJumpLv11()">🧪 Demo 預覽：跳至 Lv.11（解鎖 5★ 單 & 星域故事預告）</button>
+      <button class="btn-ghost" style="padding:10px;" onclick="testPreviewCosmicReward()">✨ Demo 預覽：宇宙 8 單大爆送 ＋ 今日宇宙小語卡</button>
       <button class="btn-primary" onclick="copySaveCode()">📋 複製存檔碼</button>
       <button class="btn-primary" onclick="openImportSaveCode()">📥 匯入存檔碼</button>
       <button class="btn-ghost" style="padding:10px;border-color:#ff7875;color:#ffccc7;" onclick="resetGameSave()">🗑️ 重置遊戲存檔</button>
