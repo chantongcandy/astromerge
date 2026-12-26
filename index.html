@@ -2667,7 +2667,7 @@
       <div class="res-pill">🪙<span id="ui-gold">150</span></div>
       <div class="res-pill">💎<span id="ui-gems">30</span></div>
     </div>
-    <button class="cosmic-cat-badge locked" id="btn-cosmic-cat" title="宇宙套組（8 張宇宙單）">
+    <button class="cosmic-cat-badge locked" id="btn-cosmic-cat" title="宇宙套組">
       <span class="cat-ico">🐱</span>
       <span class="cosmic-cat-pill" id="ui-cosmic-pill">Lv.5</span>
     </button>
@@ -3007,16 +3007,16 @@ const BUBBLE_COOLDOWN_MERGES = 5;
 const BUBBLE_COOLDOWN_MS = 60 * 1000;
 
 const NPCS = [
-  { id: 'npc_01', name: 'CEO', file: 'npc_01.png', sym: '👑', tier: 'boss' },
-  { id: 'npc_02', name: '事務長', file: 'npc_02.png', sym: '📋', tier: 'easy' },
-  { id: 'npc_03', name: 'CIO', file: 'npc_03.png', sym: '💻', tier: 'mid' },
-  { id: 'npc_04', name: 'PR', file: 'npc_04.png', sym: '🎨', tier: 'easy' },
-  { id: 'npc_05', name: 'Sales', file: 'npc_05.png', sym: '🛡️', tier: 'mid' },
-  { id: 'npc_06', name: '業務拓展長', file: 'npc_06.png', sym: '🌍', tier: 'hard' },
-  { id: 'npc_07', name: '核數教官', file: 'npc_07.png', sym: '⚖️', tier: 'hard' },
-  { id: 'npc_08', name: '創新科技長', file: 'npc_08.png', sym: '⚡', tier: 'mid' },
-  { id: 'npc_09', name: '創意總監', file: 'npc_09.png', sym: '🎭', tier: 'mid' },
-  { id: 'npc_10', name: '企業重組顧問', file: 'npc_10.png', sym: '♟️', tier: 'boss' }
+  { id: 'npc_01', name: '太陽', file: 'npc_01.png', sym: '👑', tier: 'boss' },
+  { id: 'npc_02', name: '月亮', file: 'npc_02.png', sym: '📋', tier: 'easy' },
+  { id: 'npc_03', name: '水星', file: 'npc_03.png', sym: '💻', tier: 'mid' },
+  { id: 'npc_04', name: '金星', file: 'npc_04.png', sym: '🎨', tier: 'easy' },
+  { id: 'npc_05', name: '火星', file: 'npc_05.png', sym: '🛡️', tier: 'mid' },
+  { id: 'npc_06', name: '木星', file: 'npc_06.png', sym: '🌍', tier: 'hard' },
+  { id: 'npc_07', name: '土星', file: 'npc_07.png', sym: '⚖️', tier: 'hard' },
+  { id: 'npc_08', name: '天王星', file: 'npc_08.png', sym: '⚡', tier: 'mid' },
+  { id: 'npc_09', name: '海王星', file: 'npc_09.png', sym: '🎭', tier: 'mid' },
+  { id: 'npc_10', name: '冥王星', file: 'npc_10.png', sym: '♟️', tier: 'boss' }
 ];
 
 const SERIES = {
@@ -4293,10 +4293,10 @@ function addExp(n) {
     if (prevLvl < 5 && state.level >= 5) {
       if (!Array.isArray(state.cosmicQueue) || state.cosmicQueue.length === 0) buildCosmicSetQueue();
       state.orders[4] = makeOrder('cosmic');
-      milestones.push('解鎖 <strong>宇宙 8 單套組</strong>（第 5 格出現宇宙單，集齊 8 張享高階禮物大爆送與今日宇宙小語卡）！');
+      milestones.push('解鎖 <strong>宇宙套組</strong>（第 5 格出現宇宙單，完成整套享高階禮物大爆送與今日宇宙小語卡）！');
     }
     if (prevLvl < 11 && state.level >= 11) {
-      milestones.push('解鎖 <strong>5 星高階訂單</strong> 與 <strong>5 星宇宙大套組</strong>！');
+      milestones.push('解鎖 <strong>5 星高階訂單</strong>！');
     }
     if (MYTH_SHARDS_ENABLED && prevLvl < 10 && state.level >= 10) {
       milestones.push('解鎖 <strong>神話卡冊</strong>（完成訂單蒐集 16 片神話碎片）！');
@@ -4730,7 +4730,7 @@ function grantCosmicGift() {
 
   const quoteIdx = unlockNextStarQuote();
   const summaryText = wasFiveStar
-    ? `🌌 8/8 宇宙 5★ 大套組完成！已將 7 件 Lv.7～11 高階禮物放進「🎁 宇宙禮物待領列」，隨時點擊領取不塞盤面！`
+    ? `🌌 8/8 宇宙套組完成！已將 7 件 Lv.7～11 高階禮物放進「🎁 宇宙禮物待領列」，隨時點擊領取不塞盤面！`
     : `🌌 8/8 宇宙套組完成！已將 6 件 Lv.6～9 高階禮物放進「🎁 宇宙禮物待領列」，隨時點擊領取不塞盤面！`;
   openModal('🌌 宇宙套組達成 · 今日宇宙小語', buildStarQuoteCardHtml(quoteIdx, summaryText));
 }
@@ -5345,14 +5345,14 @@ function renderCodexPage() {
       return `<div class="quote-codex-item locked">
         <div style="font-size:20px;">✦</div>
         <div style="font-size:11.5px;font-weight:800;">星語 #${String(q.id).padStart(2, '0')}</div>
-        <div style="font-size:10px;">完成 8 張宇宙單解鎖</div>
+        <div style="font-size:10px;">完成宇宙套組解鎖</div>
       </div>`;
     }).join('');
     document.getElementById('codex-content').innerHTML = `
       <div class="panel-card" style="margin-top:8px;">
         <div class="section-title"><span>✨ 星語圖鑑（宇宙小語收藏）</span><span style="font-size:11px;color:#7a6244;">已收集 ${unlockedQuotes.length} / ${STAR_QUOTES.length}</span></div>
         <p style="font-size:11.5px;color:#5c4b34;line-height:1.5;margin:0;">
-          每完成一整套 8 張宇宙單，就會獲得一張專屬「今日宇宙小語」並收錄於此。點擊已收集的小語卡即可重溫或截圖保存。
+          每完成一整套宇宙單，就會獲得一張專屬「今日宇宙小語」並收錄於此。點擊已收集的小語卡即可重溫或截圖保存。
         </p>
         <div class="quote-codex-grid">${cardsHtml}</div>
       </div>
@@ -5408,7 +5408,7 @@ function renderRewardsPage() {
   const hasGiftQueue = Array.isArray(state.cosmicGiftQueue) && state.cosmicGiftQueue.length > 0;
   const unlockedCount = Array.isArray(state.unlockedQuotes) ? state.unlockedQuotes.length : 0;
   const rewardCards = [
-    { ico: '🌌', title: '宇宙 8 單套組', sub: state.level >= 5 ? getCosmicProgressMessage(state.cosmicShards) : 'Lv.5 解鎖', desc: '每套 8 張宇宙單，集齊享高階星象禮物大爆送＋今日宇宙小語卡！', notify: hasGiftQueue, action: 'showCosmicModal()' },
+    { ico: '🌌', title: '宇宙套組', sub: state.level >= 5 ? getCosmicProgressMessage(state.cosmicShards) : 'Lv.5 解鎖', desc: '完成一整套宇宙單，享高階星象禮物大爆送＋今日宇宙小語卡！', notify: hasGiftQueue, action: 'showCosmicModal()' },
     { ico: '✨', title: '星語圖鑑', sub: `已收集 ${unlockedCount}/${STAR_QUOTES.length}`, desc: '重溫每一次完成宇宙套組時收到的溫柔提醒與占星小語。', notify: false, action: "codexFilter='quotes';switchTab('codex')" },
     { ico: '🎏', title: '錦鯉衝刺', sub: `目前 ${state.koiScore} 分`, desc: '合成與完成訂單累積積分，達標可領金幣與寶石。', notify: hasKoiReward, action: "switchTab('events')" },
     { ico: '🎁', title: '七日星禮', sub: state.dailyClaimed ? '明日再來' : '今日可領取', desc: `第 ${state.dailyDay} / 7 天簽到，領取 ⚡30 + 🪙100。`, notify: hasDailyReward, action: "switchTab('events')" }
@@ -5435,9 +5435,9 @@ function renderEventsPage() {
   const tiers = [50, 120, 250];
   document.getElementById('page-events').innerHTML = `
     <div class="panel-card">
-      <div class="section-title"><span>🌌 宇宙 8 單套組</span><span>${state.level >= 5 ? getCosmicProgressMessage(state.cosmicShards) : 'Lv.5 解鎖'}</span></div>
+      <div class="section-title"><span>🌌 宇宙套組</span><span>${state.level >= 5 ? getCosmicProgressMessage(state.cosmicShards) : 'Lv.5 解鎖'}</span></div>
       <p style="font-size:12px;color:#5c4b34;line-height:1.5;margin:0;">
-        達到 <strong>Lv.5</strong> 後，第 5 格固定出現宇宙單（每套 8 張：1 張 4★/5★＋4 張 3★＋2 張 2★＋1 張 1★）。完成整套即送 <strong>6～7 件高階禮物進待領列</strong>，再附一張專屬 <strong>今日宇宙小語卡</strong>！
+        達到 <strong>Lv.5</strong> 後，第 5 格固定出現宇宙單。完成整套即送 <strong>6～7 件高階禮物進待領列</strong>，再附一張專屬 <strong>今日宇宙小語卡</strong>！
       </p>
     </div>
 
@@ -5736,17 +5736,16 @@ function showCosmicModal() {
       <span>#${i}</span>
     </div>`;
   }
-  const setTypeLabel = state.cosmicSetHasFiveStar ? '本套含 5★ 大單（完成送 7 件 Lv.7～11 高階禮物）' : '本套含 4★ 單（完成送 6 件 Lv.6～9 高階禮物）';
   const pendingGifts = Array.isArray(state.cosmicGiftQueue) ? state.cosmicGiftQueue.length : 0;
-  openModal('🐱 宇宙 8 單套組', `
+  openModal('🐱 宇宙套組', `
     <p style="font-size:12.5px;color:#5c4b34;line-height:1.55;margin:0;">
       ${unlocked
-        ? `目前進度：<strong>${getCosmicProgressMessage(state.cosmicShards)}</strong>（已完成 ${state.cosmicSetCount} 套）<br><span style="color:#531dab;font-weight:700;">${setTypeLabel}</span>`
+        ? `目前進度：<strong>${getCosmicProgressMessage(state.cosmicShards)}</strong>（已完成 ${state.cosmicSetCount} 套）`
         : `達到 <strong>Lv.5</strong> 後自動解鎖第 5 格宇宙單套組！`}
     </p>
     <div class="cosmic-grid grid-8">${slotsHtml}</div>
     <p style="font-size:11.5px;color:#8f5616;line-height:1.55;margin:8px 0 0;">
-      每套組成：1 張 4★/5★（每兩套 4★、一次 5★）＋4 張 3★＋2 張 2★＋1 張 1★。完成第 8 張時，所有大爆送禮物會先放進<strong>待領列</strong>讓你手動領上棋盤，還會解鎖一張<strong>今日宇宙小語卡</strong>！
+      完成整套宇宙單時，所有大爆送禮物會先放進<strong>待領列</strong>讓你手動領上棋盤，還會解鎖一張<strong>今日宇宙小語卡</strong>！
     </p>
     ${pendingGifts > 0 ? `<button class="btn-primary" style="width:100%;margin-top:10px;background:linear-gradient(135deg,#722ed1,#9254de);" onclick="closeModal();switchTab('board');claimNextCosmicGift();">🎁 立即領取待領禮物（剩 ${pendingGifts} 件）</button>` : ''}
     <button class="btn-primary" style="width:100%;margin-top:10px;" onclick="closeModal()">關閉</button>
@@ -6033,7 +6032,7 @@ function buildLevelXpHtml() {
   const nextGold = nextLvl * 50;
   const nextGems = nextLvl % 5 === 0 ? 15 : 5;
   const nextNotes = [];
-  if (lvl < 5 && nextLvl >= 5) nextNotes.push('升到 Lv.5 會解鎖 <strong>宇宙 8 單套組</strong>與 <strong>今日宇宙小語卡</strong>。');
+  if (lvl < 5 && nextLvl >= 5) nextNotes.push('升到 Lv.5 會解鎖 <strong>宇宙套組</strong>與 <strong>今日宇宙小語卡</strong>。');
   if (lvl < 11 && nextLvl >= 11) nextNotes.push('升到 Lv.11 會解鎖 <strong>5 星高階訂單</strong>。');
   // v8：神話卡冊已收起，這裡不預告神話碎片
   if (MYTH_SHARDS_ENABLED && lvl < 10 && nextLvl >= 10) nextNotes.push('升到 Lv.10 會解鎖 <strong>神話卡冊</strong>。');
@@ -6307,9 +6306,7 @@ function openSettingsModal() {
       <button class="btn-primary" onclick="replayRpgIntro()">🎭 重播 AO 開場劇場</button>
       <button class="btn-primary" onclick="restartTutorial()">📖 重看新手教學 (11 步驟)</button>
       <button class="btn-primary" onclick="showInstallGuide()">📲 加入主畫面（全螢幕 App 指引）</button>
-      <button class="btn-ghost" style="padding:10px;" onclick="testJumpLv5()">🧪 Demo 預覽：跳至 Lv.5（解鎖 5 格宇宙套組）</button>
-      <button class="btn-ghost" style="padding:10px;" onclick="testJumpLv11()">🧪 Demo 預覽：跳至 Lv.11（解鎖 5★ 單 & 星域故事預告）</button>
-      <button class="btn-ghost" style="padding:10px;" onclick="testPreviewCosmicReward()">✨ Demo 預覽：宇宙 8 單大爆送 ＋ 今日宇宙小語卡</button>
+      <!-- v10：Demo 預覽按鈕已從設定介面收起；testJumpLv5 / testJumpLv11 / testPreviewCosmicReward 函式保留，日後可還原 -->
       <button class="btn-primary" onclick="copySaveCode()">📋 複製存檔碼</button>
       <button class="btn-primary" onclick="openImportSaveCode()">📥 匯入存檔碼</button>
       <button class="btn-ghost" style="padding:10px;border-color:#ff7875;color:#ffccc7;" onclick="resetGameSave()">🗑️ 重置遊戲存檔</button>
