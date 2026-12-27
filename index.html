@@ -825,6 +825,41 @@
     gap: 4px;
     flex-shrink: 0;
   }
+
+  /* v13: 生產倍數切換 */
+  .produce-mult-bar {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 6px;
+    padding: 0 4px 4px;
+    flex-shrink: 0;
+  }
+  .produce-mult-btn {
+    border: 1.5px solid #c9a96e;
+    background: linear-gradient(180deg, #fff8e8, #f3e2be);
+    color: #6b4a1e;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 900;
+    padding: 4px 10px;
+    min-width: 52px;
+    cursor: pointer;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.18);
+    touch-action: manipulation;
+  }
+  .produce-mult-btn:active { transform: scale(0.96); }
+  .produce-mult-btn.locked {
+    opacity: 0.55;
+    background: #ece7db;
+    color: #8a7a62;
+  }
+  .produce-mult-hint {
+    font-size: 9.5px;
+    color: #ffe9b5;
+    font-weight: 700;
+    text-shadow: 0 1px 2px rgba(0,0,0,0.35);
+  }
   .store-btn {
     border: none;
     border-radius: 8px;
@@ -2255,6 +2290,7 @@
   .lvxp-next-note { font-size: 11px; color: #5c4b34; margin-top: 5px; line-height: 1.5; }
 
   /* === v9: 5格訂單滑動提示、星級標籤、宇宙待領禮物列、宇宙小語卡、星域故事預告 === */
+  /* v13b: 此列改為 左箭嘴 · 生產倍數按鈕 · 右箭嘴（箭嘴只作左右滑動標示） */
   .orders-scroll-hint {
     display: flex;
     align-items: center;
@@ -2265,6 +2301,25 @@
     color: #6e522d;
     letter-spacing: 0.3px;
     user-select: none;
+  }
+  .orders-scroll-hint .orders-scroll-arrow {
+    flex: 0 0 auto;
+    min-width: 28px;
+    text-align: center;
+    font-size: 15px;
+    line-height: 1;
+    font-weight: 900;
+    color: #6b4212;
+    pointer-events: none;
+  }
+  .orders-scroll-hint .produce-mult-btn {
+    flex: 0 0 auto;
+    padding: 0 12px;
+    min-width: 48px;
+    height: 18px;
+    font-size: 11px;
+    line-height: 15px;
+    box-sizing: border-box;
   }
   .orders-scroll-hint .hint-pill {
     background: rgba(184, 123, 45, 0.14);
@@ -2700,8 +2755,9 @@
       <!-- 上方可左右滑動的 5 格訂單整合區 -->
       <div class="top-slider" id="top-slider"></div>
       <div class="orders-scroll-hint" id="orders-scroll-hint">
-        <span>✨ 星使訂單（5 格）</span>
-        <span class="hint-pill">← 左右滑動查看全部 →</span>
+        <span class="orders-scroll-arrow" aria-hidden="true">←</span>
+        <button type="button" class="produce-mult-btn" id="btn-produce-mult" title="切換生產倍數 1x / 2x / 4x">1x</button>
+        <span class="orders-scroll-arrow" aria-hidden="true">→</span>
       </div>
       <div class="cosmic-gift-tray" id="cosmic-gift-tray" role="button" tabindex="0" title="點擊把宇宙禮物放到棋盤空位">
         <div class="cosmic-gift-tray-left">
@@ -3019,6 +3075,17 @@ function getBoardCols() { return 7; }
 const SAVE_KEY = 'star_merge_v4_full';
 const MAX_REGEN_ENERGY = 100;
 const REGEN_MS = 60 * 1000;
+const ENERGY_GOLD_COST = 100;
+const ENERGY_GOLD_AMOUNT = 50;
+const ENERGY_GEM_COST = 10;
+const ENERGY_GEM_AMOUNT = 200;
+const KOI_OLD_TIERS = [50, 120, 250];
+const KOI_TIERS = [150, 400, 1200];
+const KOI_REWARDS = {
+  150: { gold: 150, gems: 10, energy: 30 },
+  400: { gold: 400, gems: 10, energy: 60 },
+  1200: { gold: 1200, gems: 10, energy: 100 }
+};
 const MAX_STORAGE_SLOTS = 24;
 const BUBBLE_DURATION_MS = 60 * 1000;
 const BUBBLE_COOLDOWN_MERGES = 5;
@@ -3487,6 +3554,9 @@ let state = {
   codexClaimed: {},
   koiScore: 0,
   koiClaimed: {},
+  koiDailyExp: 0,
+  koiDate: '',
+  koiV13Migrated: false,
   dailyDay: 1,
   dailyClaimed: false,
   lastDailyDate: '',
@@ -3505,7 +3575,8 @@ let state = {
   tutSubGenId: null,
   tutSubSeries: null,
   tutStep8Clicks: 0,
-  muted: false
+  muted: false,
+  produceMult: 1
 };
 
 let currentTab = 'board';
@@ -3533,14 +3604,94 @@ function showToast(msg) {
 
 function checkDailyReset() {
   const today = getTodayStr();
+  let changed = false;
+  const koiGrant = ensureKoiDay();
+  if (koiGrant) changed = true;
   if (state.dailyClaimed && state.lastDailyDate && state.lastDailyDate !== today) {
     state.dailyClaimed = false;
     state.dailyDay = (state.dailyDay % 7) + 1;
-    saveState();
-    return true;
+    changed = true;
   }
-  return false;
+  if (changed) saveState();
+  return changed;
 }
+
+function getKoiReward(tier) {
+  return KOI_REWARDS[tier] || null;
+}
+
+function hasClaimableKoi() {
+  ensureKoiDay();
+  return KOI_TIERS.some(t => (Number(state.koiDailyExp) || 0) >= t && !state.koiClaimed[t]);
+}
+
+function grantUnclaimedKoiRewards() {
+  let gold = 0, gems = 0, energy = 0;
+  const tiers = [];
+  for (const t of KOI_TIERS) {
+    if ((Number(state.koiDailyExp) || 0) >= t && !state.koiClaimed[t]) {
+      const r = getKoiReward(t);
+      if (!r) continue;
+      state.koiClaimed[t] = true;
+      gold += r.gold; gems += r.gems; energy += r.energy;
+      state.gold += r.gold; state.gems += r.gems; state.energy += r.energy;
+      tiers.push(t);
+    }
+  }
+  if (!tiers.length) return null;
+  return { gold, gems, energy, tiers };
+}
+
+function ensureKoiDay() {
+  const today = getTodayStr();
+  if (!state.koiDate) {
+    state.koiDate = today;
+    if (typeof state.koiDailyExp !== 'number') state.koiDailyExp = 0;
+    if (!state.koiClaimed || typeof state.koiClaimed !== 'object') state.koiClaimed = {};
+    return null;
+  }
+  if (state.koiDate === today) return null;
+  const granted = grantUnclaimedKoiRewards();
+  state.koiDailyExp = 0;
+  state.koiClaimed = {};
+  state.koiDate = today;
+  if (granted) {
+    state._koiAutoGrantMsg = '🎏 錦鯉未領獎勵已入帳：🪙' + granted.gold + ' + 💎' + granted.gems + ' + ⚡' + granted.energy;
+  }
+  return granted || { rolled: true };
+}
+
+function addKoiDailyExp(n) {
+  ensureKoiDay();
+  const add = Math.max(0, Number(n) || 0);
+  if (!add) return;
+  state.koiDailyExp = (Number(state.koiDailyExp) || 0) + add;
+}
+
+function migrateKoiToDailyExp() {
+  if (state.koiV13Migrated) return null;
+  const oldScore = Number(state.koiScore) || 0;
+  const oldClaimed = (state.koiClaimed && typeof state.koiClaimed === 'object') ? state.koiClaimed : {};
+  let gold = 0, gems = 0;
+  const parts = [];
+  for (const t of KOI_OLD_TIERS) {
+    if (oldScore >= t && !oldClaimed[t]) {
+      gold += t; gems += 10;
+      parts.push('🪙' + t + '+💎10');
+    }
+  }
+  if (gold || gems) {
+    state.gold += gold; state.gems += gems;
+    state._koiMigrateMsg = '🎏 舊錦鯉未領已補發：' + parts.join('、');
+  }
+  state.koiScore = 0;
+  state.koiDailyExp = 0;
+  state.koiDate = getTodayStr();
+  state.koiClaimed = {};
+  state.koiV13Migrated = true;
+  return { gold, gems, parts };
+}
+
 
 function updateEnergyRegen() {
   const now = Date.now();
@@ -3791,9 +3942,10 @@ function makeOrder(starOrDiff, opts = {}) {
       const max1 = (Number(state.level) || 1) <= 2 ? 4 : 5;
       reqs = [pickReqForNpc(npcIdx, pickMain(), 2, max1)];
     } else if (stars === 2) {
+      // v13：2★ 改為一件 Lv.2–5 + 一件 Lv.4–7（從零合成最多約 80 體力）
       reqs = [
         pickReqForNpc(npcIdx, pickMain(), 2, 5),
-        pickReqForNpc(npcIdx, pickMain(), 6, 8)
+        pickReqForNpc(npcIdx, pickMain(), 4, 7)
       ];
     } else if (stars === 3) {
       if (Math.random() < 0.5) {
@@ -3842,10 +3994,45 @@ function makeOrder(starOrDiff, opts = {}) {
   return candidate;
 }
 
-function makeOrderForSlot(oIdx) {
-  if (oIdx === 4 && (Number(state.level) || 1) >= 5) {
-    return makeOrder('cosmic');
+function hasOneOrTwoStarOrder(orders = state.orders) {
+  return (orders || []).some(o => o && (Number(o.stars) === 1 || Number(o.stars) === 2));
+}
+
+function hasActiveCosmicOrder(orders = state.orders) {
+  return (orders || []).some(o => o && (o.isCosmic || o.cosmicShard));
+}
+
+function peekNextCosmicStar() {
+  if (!Array.isArray(state.cosmicQueue) || state.cosmicQueue.length === 0) {
+    buildCosmicSetQueue();
   }
+  let star = state.cosmicQueue[0];
+  if ((Number(state.level) || 1) <= 10 && star > 4) star = 4;
+  return Math.max(1, Math.min(5, Number(star) || 3));
+}
+
+function markOrderAsCosmic(order) {
+  if (!order) return;
+  order.isCosmic = true;
+  order.cosmicShard = 1;
+  order.diff = 'cosmic';
+}
+
+function tryPlaceCosmicMarker() {
+  if ((Number(state.level) || 1) < 5) return false;
+  if (Number(state.cosmicShards) >= COSMIC_SET_SIZE) return false;
+  if (hasActiveCosmicOrder()) return false;
+  const needStar = peekNextCosmicStar();
+  const idx = state.orders.findIndex(o => o && !o.isCosmic && !o.cosmicShard && Number(o.stars) === needStar);
+  if (idx === -1) return false;
+  // 消耗佇列中對應星級（需求已存在於該單，不改寫 reqs）
+  popNextCosmicStar();
+  markOrderAsCosmic(state.orders[idx]);
+  return true;
+}
+
+function makeOrderForSlot(oIdx) {
+  // v13：宇宙標記改由 tryPlaceCosmicMarker 放到符合星級的現有訂單，不再固定第 5 格
   return makeOrder(getSlotStarForLevel(oIdx, state.level), { isCosmic: false });
 }
 
@@ -3873,6 +4060,9 @@ function initNewGame() {
     codexClaimed: {},
     koiScore: 0,
     koiClaimed: {},
+    koiDailyExp: 0,
+    koiDate: '',
+    koiV13Migrated: true,
     dailyDay: 1,
     dailyClaimed: false,
     lastDailyDate: '',
@@ -3892,7 +4082,8 @@ function initNewGame() {
     tutSubSeries: null,
     tutStep8Clicks: 0,
     rpgIntroSeen: false,
-    muted: prevMuted
+    muted: prevMuted,
+    produceMult: 1
   };
   state.board[2] = { type: 'gen', genId: 'gen_planet' };
   state.board[3] = { type: 'gen', genId: 'gen_zodiac' };
@@ -3918,6 +4109,13 @@ function normalizeLoadedState() {
   if (!Array.isArray(state.storage)) state.storage = [];
   if (!state.storageCapacity || state.storageCapacity < 8) state.storageCapacity = 8;
   if (typeof state.muted !== 'boolean') state.muted = false;
+  if (![1, 2, 4].includes(Number(state.produceMult))) state.produceMult = 1;
+  else state.produceMult = Number(state.produceMult);
+  if (typeof state.koiDailyExp !== 'number' || state.koiDailyExp < 0) state.koiDailyExp = 0;
+  if (typeof state.koiDate !== 'string') state.koiDate = '';
+  if (!state.koiClaimed || typeof state.koiClaimed !== 'object') state.koiClaimed = {};
+  if (!state.koiV13Migrated) migrateKoiToDailyExp();
+  // 跨日入帳由 checkDailyReset -> ensureKoiDay 統一處理並存檔
   if (!Array.isArray(state.cosmicQueue)) state.cosmicQueue = [];
   if (typeof state.cosmicSetHasFiveStar !== 'boolean') state.cosmicSetHasFiveStar = false;
   if (!Array.isArray(state.cosmicGiftQueue)) state.cosmicGiftQueue = [];
@@ -3937,9 +4135,7 @@ function normalizeLoadedState() {
     while (state.orders.length < ORDER_SLOTS) {
       state.orders.push(makeOrderForSlot(state.orders.length));
     }
-    if ((Number(state.level) || 1) >= 5 && state.orders[4] && !state.orders[4].isCosmic) {
-      state.orders[4] = makeOrderForSlot(4);
-    }
+    // v13：讀檔不強制改寫第 5 格為宇宙單；保留舊存檔的宇宙標記，之後完成時再按新規則分配
   }
   if (!state.shopItems || state.shopItems.length === 0) {
     state.shopItems = generateShopItems();
@@ -4317,8 +4513,8 @@ function addExp(n) {
 
     if (prevLvl < 5 && state.level >= 5) {
       if (!Array.isArray(state.cosmicQueue) || state.cosmicQueue.length === 0) buildCosmicSetQueue();
-      state.orders[4] = makeOrder('cosmic');
-      milestones.push('解鎖 <strong>宇宙套組</strong>（第 5 格出現宇宙單，完成整套享高階禮物大爆送與今日宇宙小語卡）！');
+      tryPlaceCosmicMarker();
+      milestones.push('解鎖 <strong>宇宙套組</strong>（宇宙標記會出現在符合星級的訂單上，完成整套享高階禮物大爆送與今日宇宙小語卡）！');
     }
     if (prevLvl < 11 && state.level >= 11) {
       milestones.push('解鎖 <strong>5 星高階訂單</strong>！');
@@ -4778,6 +4974,8 @@ function grantCosmicGift() {
   state.cosmicHardSpawned = false;
   state.cosmicQueue = [];
   state.cosmicSetHasFiveStar = false;
+  // v13：完成一整套宇宙套組額外送 ⚡50
+  state.energy += 50;
 
   const mainKeys = ['planet', 'zodiac', 'house'];
   const levels = wasFiveStar ? [7, 7, 8, 8, 9, 10, 11] : [6, 6, 7, 7, 8, 9];
@@ -4790,8 +4988,8 @@ function grantCosmicGift() {
 
   const quoteIdx = unlockNextStarQuote();
   const summaryText = wasFiveStar
-    ? `🌌 8/8 宇宙套組完成！已將 7 件 Lv.7～11 高階禮物放進「🎁 宇宙禮物待領列」，隨時點擊領取不塞盤面！`
-    : `🌌 8/8 宇宙套組完成！已將 6 件 Lv.6～9 高階禮物放進「🎁 宇宙禮物待領列」，隨時點擊領取不塞盤面！`;
+    ? `🌌 8/8 宇宙套組完成！已將 7 件 Lv.7～11 高階禮物放進「🎁 宇宙禮物待領列」，並獲得 ⚡+50！`
+    : `🌌 8/8 宇宙套組完成！已將 6 件 Lv.6～9 高階禮物放進「🎁 宇宙禮物待領列」，並獲得 ⚡+50！`;
   openModal('🌌 宇宙套組達成 · 今日宇宙小語', buildStarQuoteCardHtml(quoteIdx, summaryText));
 }
 
@@ -4833,7 +5031,7 @@ function tryUseTool(toolIdx, targetIdx) {
     state.board[toolIdx] = null;
     pendingPopIdx = targetIdx;
     markUnlocked(target.series, newLvl);
-    state.koiScore += newLvl * 4;
+    // v13：錦鯉改為每日訂單經驗值，升級器不再增加錦鯉進度
     // v8：升級器視同合成升級，不再給予經驗值（經驗值主要來自交付訂單）
     SFX.tool();
     spawnParticles(targetIdx, newLvl);
@@ -4872,7 +5070,7 @@ function mergeCells(from, to) {
   state.board[from] = null;
   pendingPopIdx = to;
   markUnlocked(a.series, newLvl);
-  state.koiScore += newLvl * 4;
+  // v13：錦鯉改為每日訂單經驗值，合成不再增加錦鯉進度
   // v8：合成成功不再給予經驗值，也不再顯示「+EXP」浮字；經驗值主要來自交付訂單。
 
   SFX.merge(newLvl);
@@ -4955,7 +5153,7 @@ function handleCellTap(idx) {
     showInfo(cellItem, idx);
     if (state.energy <= 0) {
       SFX.error();
-      showToast('體力不足！請稍候回復或到商店補給 ⚡');
+      showEnergyBuyModal();
       return;
     }
     const empty = findEmptyCell();
@@ -4965,11 +5163,24 @@ function handleCellTap(idx) {
       return;
     }
     const gen = GENERATORS[cellItem.genId];
+    // v13：教學期間固定 1x；2x/4x 依等級解鎖；體力不夠倍數則降回 1x
+    let mult = getEffectiveProduceMult();
+    if (state.energy < mult) {
+      if (state.energy >= 1 && mult > 1) {
+        state.produceMult = 1;
+        mult = 1;
+        showToast('體力不足目前倍數，已切回 1x');
+        renderProduceMultBtn();
+      } else {
+        SFX.error();
+        showEnergyBuyModal();
+        return;
+      }
+    }
     if (state.energy >= MAX_REGEN_ENERGY) state.lastEnergyTime = Date.now();
-    state.energy -= 1;
+    state.energy -= mult;
 
- 
-let spawnedSeries = gen.series;
+    let spawnedSeries = gen.series;
     if (state.tutStep <= 8) {
       spawnedSeries = gen.series;
     } else if (state.tutStep === 9) {
@@ -4991,9 +5202,10 @@ let spawnedSeries = gen.series;
       spawnedSeries = Math.random() < gen.subChance ? gen.subSeries : gen.series;
     }
 
-    const spawnedItem = { type: 'item', series: spawnedSeries, lvl: 1 };
+    const spawnLvl = mult === 4 ? 3 : (mult === 2 ? 2 : 1);
+    const spawnedItem = { type: 'item', series: spawnedSeries, lvl: spawnLvl };
     state.board[empty] = spawnedItem;
-    markUnlocked(spawnedSeries, 1);
+    markUnlocked(spawnedSeries, spawnLvl);
 
     if (state.tutStep === 0 && cellItem.genId === 'gen_planet') state.tutStep = 1;
     else if (state.tutStep === 1 && cellItem.genId === 'gen_planet') state.tutStep = 2;
@@ -5101,6 +5313,7 @@ function fulfillOrder(oIdx, cardEl) {
   setTimeout(() => spawnFloatText(cardEl, `+${order.exp} EXP`, '#91d5ff', 10), 140);
 
   addExp(order.exp);
+  addKoiDailyExp(order.exp);
   // v8：神話碎片暫停發放（MYTH_SHARDS_ENABLED=false），保留原本邏輯供日後 RPG 故事解鎖使用
   if (MYTH_SHARDS_ENABLED && state.level >= 10 && state.mythShards < 16) {
     state.mythShards = Math.min(16, state.mythShards + order.shards);
@@ -5117,8 +5330,10 @@ function fulfillOrder(oIdx, cardEl) {
       showToast(`🌌 宇宙單進度 ${state.cosmicShards}/${COSMIC_SET_SIZE}！🪙+${order.gold}`);
     }
   } else {
-    showToast(`交付完成！🪙+${order.gold} · ✦+${order.exp} EXP`);
+    showToast(`交付完成！🪙+${order.gold} · EXP +${order.exp}`);
   }
+
+  const wasCosmic = !!(order.isCosmic || order.cosmicShard);
 
   if (state.tutStep === 3 && oIdx === 0) {
     state.tutStep = 4;
@@ -5131,7 +5346,16 @@ function fulfillOrder(oIdx, cardEl) {
     state.tutStep8Clicks = 0;
     state.orders[0] = makeOrderForSlot(0);
   } else {
+    // v13：先補一般單，不改寫其他未完成訂單
     state.orders[oIdx] = makeOrderForSlot(oIdx);
+    // 完成非宇宙單且目前沒有 1★/2★ 時，在剛完成的那格補回快單
+    if (!wasCosmic && !hasOneOrTwoStarOrder()) {
+      state.orders[oIdx] = makeOrder(Math.random() < 0.55 ? 1 : 2, { isCosmic: false });
+    }
+    // 宇宙標記放到符合下一張宇宙單星級的現有訂單（含剛補出的那格）
+    if ((Number(state.level) || 1) >= 5) {
+      tryPlaceCosmicMarker();
+    }
   }
 
   saveState();
@@ -5140,6 +5364,8 @@ function fulfillOrder(oIdx, cardEl) {
 
 // === 8. 主畫面與各分頁渲染 ===
 function renderAll() {
+  if (state._koiMigrateMsg) { const msg = state._koiMigrateMsg; delete state._koiMigrateMsg; setTimeout(() => showToast(msg), 80); }
+  if (state._koiAutoGrantMsg) { const msg = state._koiAutoGrantMsg; delete state._koiAutoGrantMsg; setTimeout(() => showToast(msg), 160); }
   document.getElementById('ui-level').textContent = state.level;
   // v8：升級門檻實際為 level * 100（見 addExp），原本顯示用 level * 50 會令進度條提早滿格，這裡改為一致
   const expNeed = getExpNeed();
@@ -5155,6 +5381,7 @@ function renderAll() {
   if (lvxpModalOpen && document.getElementById('modal-mask').classList.contains('show')) refreshLevelXpModal();
 
   renderEnergyUI();
+  renderProduceMultBtn();
   document.getElementById('ui-gold').textContent = state.gold.toLocaleString();
   document.getElementById('ui-gems').textContent = state.gems;
   document.getElementById('ui-bag-count').textContent = `${state.storage.length}/${state.storageCapacity}`;
@@ -5189,7 +5416,7 @@ function renderAll() {
 
   const hasCodexReward = Object.keys(state.unlocked).some(k => !state.codexClaimed[k]);
   document.getElementById('dot-codex').classList.toggle('show', hasCodexReward);
-  const hasKoiReward = [50, 120, 250].some(t => state.koiScore >= t && !state.koiClaimed[t]);
+  const hasKoiReward = hasClaimableKoi();
   const hasDailyReward = !state.dailyClaimed;
   const hasMythReward = MYTH_SHARDS_ENABLED && state.level >= 10 && state.mythShards >= 16 && !state.mythClaimed;
   const hasEventReward = hasKoiReward || hasDailyReward || hasMythReward;
@@ -5202,7 +5429,7 @@ function renderAll() {
   const prevScrollLeft = sliderEl.scrollLeft;
   sliderEl.innerHTML = '';
 
-  // 渲染 5 張星使訂單（第 1 格永遠保底 1-2★ 快單；Lv.5+ 第 5 格為 8 單宇宙套組）
+  // 渲染 5 張星使訂單（v13：快單保底改為完成非宇宙單後補回；宇宙標記放在符合星級的訂單上）
   state.orders.forEach((order, oIdx) => {
     const ready = canFulfill(order);
     const stars = Math.max(1, Math.min(5, Number(order.stars) || 1));
@@ -5240,7 +5467,7 @@ function renderAll() {
       <div class="order-footer-bar${state.level >= 5 && order.cosmicShard ? ' has-cosmic' : ''}">
         <div class="order-reward-row">
           <span class="order-reward-line"><span>🪙${order.gold}</span></span>
-          <span class="order-reward-line"><span class="order-xp-pill" title="交付此訂單可獲得 ${Number(order.exp) || 0} 經驗值">✦+${Number(order.exp) || 0}</span>${state.level >= 5 && order.cosmicShard ? `<span class="order-cosmic-shard">🌌+${order.cosmicShard}</span>` : ''}</span>
+          <span class="order-reward-line"><span class="order-xp-pill" title="交付此訂單可獲得 ${Number(order.exp) || 0} 經驗值">EXP +${Number(order.exp) || 0}</span>${state.level >= 5 && order.cosmicShard ? `<span class="order-cosmic-shard">🌌+${order.cosmicShard}</span>` : ''}</span>
         </div>
         <button class="order-btn ${ready ? 'ready' : ''}" ${ready ? '' : 'disabled'}>${ready ? '可交付' : '收集中'}</button>
       </div>
@@ -5346,13 +5573,13 @@ function renderShopPage() {
       <div class="shop-grid-2">
         <div class="shop-card">
           <div class="shop-pic">⚡</div>
-          <div class="shop-name">能量藥水<small style="color:#9a5b00">+30 體力</small></div>
-          <button class="shop-buy-btn" ${state.gold >= 60 ? '' : 'disabled'} onclick="buySupply('energy')">🪙 60</button>
+          <div class="shop-name">能量藥水<small style="color:#9a5b00">+${ENERGY_GOLD_AMOUNT} 體力</small></div>
+          <button class="shop-buy-btn" ${state.gold >= ENERGY_GOLD_COST ? '' : 'disabled'} onclick="buySupply('energy')">🪙 ${ENERGY_GOLD_COST}</button>
         </div>
         <div class="shop-card gem-card">
           <div class="shop-pic">🧪</div>
-          <div class="shop-name">星穹能量瓶<small style="color:#1d5e99">+100 體力</small></div>
-          <button class="shop-buy-btn gem-btn" ${state.gems >= 10 ? '' : 'disabled'} onclick="buySupply('gem_energy')">💎 10</button>
+          <div class="shop-name">星穹能量瓶<small style="color:#1d5e99">+${ENERGY_GEM_AMOUNT} 體力</small></div>
+          <button class="shop-buy-btn gem-btn" ${state.gems >= ENERGY_GEM_COST ? '' : 'disabled'} onclick="buySupply('gem_energy')">💎 ${ENERGY_GEM_COST}</button>
         </div>
         <div class="shop-card">
           <div class="shop-pic">🎁</div>
@@ -5468,14 +5695,14 @@ function renderStarStoryTeaserHtml() {
 }
 
 function renderRewardsPage() {
-  const hasKoiReward = [50, 120, 250].some(t => state.koiScore >= t && !state.koiClaimed[t]);
+  const hasKoiReward = hasClaimableKoi();
   const hasDailyReward = !state.dailyClaimed;
   const hasGiftQueue = Array.isArray(state.cosmicGiftQueue) && state.cosmicGiftQueue.length > 0;
   const unlockedCount = Array.isArray(state.unlockedQuotes) ? state.unlockedQuotes.length : 0;
   const rewardCards = [
     { ico: '🌌', title: '宇宙套組', sub: state.level >= 5 ? getCosmicProgressMessage(state.cosmicShards) : 'Lv.5 解鎖', desc: '完成一整套宇宙單，享高階星象禮物大爆送＋今日宇宙小語卡！', notify: hasGiftQueue, action: 'showCosmicModal()' },
     { ico: '✨', title: '星語圖鑑', sub: `已收集 ${unlockedCount}/${STAR_QUOTES.length}`, desc: '重溫每一次完成宇宙套組時收到的溫柔提醒與占星小語。', notify: false, action: "codexFilter='quotes';switchTab('codex')" },
-    { ico: '🎏', title: '錦鯉衝刺', sub: `目前 ${state.koiScore} 分`, desc: '合成與完成訂單累積積分，達標可領金幣與寶石。', notify: hasKoiReward, action: "switchTab('events')" },
+    { ico: '🎏', title: '錦鯉衝刺', sub: `EXP ${Number(state.koiDailyExp) || 0}`, desc: '交付訂單累積經驗值達標可領金幣、鑽石與體力。每日00:00 更新。', notify: hasKoiReward, action: "switchTab('events')" },
     { ico: '🎁', title: '七日星禮', sub: state.dailyClaimed ? '明日再來' : '今日可領取', desc: `第 ${state.dailyDay} / 7 天簽到，領取 ⚡30 + 🪙100。`, notify: hasDailyReward, action: "switchTab('events')" }
   ];
   document.getElementById('page-rewards').innerHTML = `
@@ -5497,21 +5724,23 @@ function renderRewardsPage() {
 }
 
 function renderEventsPage() {
-  const tiers = [50, 120, 250];
+  ensureKoiDay();
   document.getElementById('page-events').innerHTML = `
     <div class="panel-card">
       <div class="section-title"><span>🌌 宇宙套組</span><span>${state.level >= 5 ? getCosmicProgressMessage(state.cosmicShards) : 'Lv.5 解鎖'}</span></div>
       <p style="font-size:12px;color:#5c4b34;line-height:1.5;margin:0;">
-        達到 <strong>Lv.5</strong> 後，第 5 格固定出現宇宙單。完成整套即送 <strong>6～7 件高階禮物進待領列</strong>，再附一張專屬 <strong>今日宇宙小語卡</strong>！
+        達到 <strong>Lv.5</strong> 後解鎖宇宙套組：宇宙標記會出現在<strong>符合星級</strong>的訂單上。完成整套即送 <strong>6～7 件高階禮物進待領列</strong>、額外 <strong>⚡+50</strong>，再附一張專屬 <strong>今日宇宙小語卡</strong>！
       </p>
     </div>
 
-    <div class="panel-card">
-      <div class="section-title"><span>🎏 錦鯉衝刺</span><span>積分 ${state.koiScore}</span></div>
-      ${tiers.map(t => {
-        const can = state.koiScore >= t && !state.koiClaimed[t];
+        <div class="panel-card">
+      <div style="font-size:11px;color:#8a7a62;font-weight:800;margin:0 0 6px;">每日00:00 更新</div>
+      <div class="section-title"><span>🎏 錦鯉衝刺</span><span>EXP ${Number(state.koiDailyExp) || 0}</span></div>
+      ${KOI_TIERS.map(t => {
+        const can = (Number(state.koiDailyExp) || 0) >= t && !state.koiClaimed[t];
+        const r = KOI_REWARDS[t];
         return `<div class="event-item">
-          <span>積分達 ${t} 分（🪙${t} + 💎10）</span>
+          <span>達 ${t} EXP（🪙${r.gold} + 💎${r.gems} + ⚡${r.energy}）</span>
           ${state.koiClaimed[t] ? '<span>✅ 已領</span>' : `<button class="btn-primary" ${can ? '' : 'disabled'} onclick="claimKoi(${t}, this)">領取</button>`}
         </div>`;
       }).join('')}
@@ -6068,7 +6297,7 @@ const AO_TOUR_STEPS = [
   { tab: 'shop',    title: 'AO 導覽 1/4 · 商店', text: 'AO：這裡是「商店」！除了每天精選的星象物件，也可以用金幣或寶石補充體力，或購買超實用的「星象剪刀」與「星穹升級器」。' },
   { tab: 'codex',   title: 'AO 導覽 2/4 · 圖鑑', text: 'AO：這裡是「圖鑑」！只要合成解鎖過的主線或副線物件，都能在這裡點開查看占星小知識，還能領取首次解鎖獎勵喔！' },
   { tab: 'rewards', title: 'AO 導覽 3/4 · 獎賞', text: 'AO：這裡是「獎賞中心」！可以一眼看到宇宙獎賞、錦鯉衝刺與七日星禮的目前進度，有紅點就代表有獎勵可領！' },
-  { tab: 'events',  title: 'AO 導覽 4/4 · 活動', text: 'AO：這裡是「活動頁」！記得每天來領「七日星禮」的簽到補給，合成與交付訂單也能順手衝刺「錦鯉衝刺」積分拿大獎！' }
+  { tab: 'events',  title: 'AO 導覽 4/4 · 活動', text: 'AO：這裡是「活動頁」！記得每天來領「七日星禮」的簽到補給，交付訂單累積的經驗值也能衝刺「錦鯉衝刺」拿大獎！' }
 ];
 let aoTourIdx = -1;
 
@@ -6145,7 +6374,7 @@ function buildLevelXpHtml() {
         <div class="lvxp-order-name">訂單 ${i + 1}${isCosmic ? ' · 🌌宇宙' : ''} · ${npc.name || ''}${ready ? ' · 可交付' : ''}</div>
         <div class="lvxp-order-reqs">${(order.reqs || []).map(r => `<span class="lvxp-req">${renderItemHtml({ type: 'item', series: r.series, lvl: r.lvl })}</span>`).join('')}</div>
       </div>
-      <div class="lvxp-order-xp">✦ +${Number(order.exp) || 0} EXP</div>
+      <div class="lvxp-order-xp">EXP +${Number(order.exp) || 0}</div>
     </div>`;
   }).join('');
 
@@ -6197,6 +6426,85 @@ window.showLevelXpModal = () => {
   openModal('⭐ 等級與經驗值', buildLevelXpHtml());
 };
 
+
+// === v13：生產倍數與體力購買視窗 ===
+function isTutorialActive() {
+  return (Number(state.tutStep) || 0) < 13;
+}
+
+function getEffectiveProduceMult() {
+  if (isTutorialActive()) return 1;
+  let m = Number(state.produceMult) || 1;
+  if (m === 4 && state.level < 8) m = (state.level >= 5) ? 2 : 1;
+  if (m === 2 && state.level < 5) m = 1;
+  if (![1, 2, 4].includes(m)) m = 1;
+  if (state.produceMult !== m) state.produceMult = m;
+  return m;
+}
+
+function renderProduceMultBtn() {
+  const btn = document.getElementById('btn-produce-mult');
+  const hint = document.getElementById('produce-mult-hint');
+  if (!btn) return;
+  const m = getEffectiveProduceMult();
+  btn.textContent = m + 'x';
+  btn.classList.toggle('locked', isTutorialActive() || state.level < 5);
+  if (hint) {
+    if (isTutorialActive()) hint.textContent = '教學中固定 1x';
+    else if (state.level < 5) hint.textContent = 'Lv.5 解鎖 2x';
+    else if (state.level < 8) hint.textContent = '2x 已解鎖 · Lv.8 解鎖 4x';
+    else hint.textContent = '1x → 2x → 4x';
+  }
+}
+
+function cycleProduceMult() {
+  SFX.tap();
+  if (isTutorialActive()) {
+    showToast('新手教學期間固定 1x');
+    renderProduceMultBtn();
+    return;
+  }
+  if (state.level < 5) {
+    showToast('達到 Lv.5 後可解鎖 2x');
+    renderProduceMultBtn();
+    return;
+  }
+  const order = [1, 2, 4];
+  let i = order.indexOf(getEffectiveProduceMult());
+  if (i < 0) i = 0;
+  for (let n = 0; n < 3; n++) {
+    i = (i + 1) % 3;
+    const next = order[i];
+    if (next === 1) { state.produceMult = 1; break; }
+    if (next === 2 && state.level >= 5) { state.produceMult = 2; break; }
+    if (next === 4 && state.level >= 8) { state.produceMult = 4; break; }
+  }
+  const spawnLvl = state.produceMult === 4 ? 3 : (state.produceMult === 2 ? 2 : 1);
+  showToast('生產倍數：' + state.produceMult + 'x（扣 ' + state.produceMult + ' 體力，產出 Lv.' + spawnLvl + '）');
+  renderProduceMultBtn();
+  saveState();
+}
+
+function showEnergyBuyModal() {
+  const goldOk = state.gold >= ENERGY_GOLD_COST;
+  const gemOk = state.gems >= ENERGY_GEM_COST;
+  openModal('⚡ 體力不足', `
+    <div style="text-align:center;margin-bottom:10px;color:#5c4b34;font-size:13px;line-height:1.45;">
+      體力用完了！可以用金幣或鑽石立即補給。<br>
+      <span style="font-size:12px;color:#8a7a62;">少於 100 時仍會每分鐘自動回復 1 點。</span>
+    </div>
+    <div style="display:grid;gap:8px;">
+      <button class="btn-primary" style="width:100%;" onclick="buySupply('energy', { fromModal: true })">
+        🪙 ${ENERGY_GOLD_COST}　買　⚡ +${ENERGY_GOLD_AMOUNT}${goldOk ? '' : ''}
+      </button>
+      <button class="btn-primary" style="width:100%;background:linear-gradient(180deg,#5b8def,#3a66c9);" onclick="buySupply('gem_energy', { fromModal: true })">
+        💎 ${ENERGY_GEM_COST}　買　⚡ +${ENERGY_GEM_AMOUNT}${gemOk ? '' : ''}
+      </button>
+      <button class="btn-ghost" style="width:100%;" onclick="closeModal()">稍後再說</button>
+    </div>
+  `);
+}
+
 // === 11. 彈窗與按鈕事件 ===
 function openModal(title, html) {
   document.getElementById('modal-title').textContent = title;
@@ -6207,6 +6515,8 @@ window.closeModal = () => { lvxpModalOpen = false; document.getElementById('moda
 document.getElementById('ui-level-badge').addEventListener('click', () => showLevelXpModal());
 document.getElementById('modal-close').onclick = closeModal;
 document.getElementById('modal-mask').onclick = (e) => { if (e.target.id === 'modal-mask') closeModal(); };
+const produceMultBtnEl = document.getElementById('btn-produce-mult');
+if (produceMultBtnEl) produceMultBtnEl.onclick = () => cycleProduceMult();
 
 document.getElementById('codex-tab-main').onclick = () => { SFX.tap(); codexFilter = 'main'; renderCodexPage(); };
 document.getElementById('codex-tab-sub').onclick = () => { SFX.tap(); codexFilter = 'sub'; renderCodexPage(); };
@@ -6229,20 +6539,38 @@ window.buyTool = (toolId) => {
   renderAll();
 };
 
-window.buySupply = (type) => {
+window.buySupply = (type, opts = {}) => {
+  const fromModal = !!(opts && opts.fromModal);
   if (type === 'energy') {
-    if (state.gold < 60) return;
-    state.gold -= 60;
-    state.energy += 30;
+    if (state.gold < ENERGY_GOLD_COST) {
+      SFX.error();
+      showToast('金幣不足！需要 🪙' + ENERGY_GOLD_COST);
+      return false;
+    }
+    state.gold -= ENERGY_GOLD_COST;
+    state.energy += ENERGY_GOLD_AMOUNT;
     SFX.coin();
-    showToast('⚡ 已獲得 +30 體力');
+    showToast('⚡ 已獲得 +' + ENERGY_GOLD_AMOUNT + ' 體力');
+    if (fromModal) closeModal();
+    saveState();
+    renderAll();
+    return true;
   } else if (type === 'gem_energy') {
-    if (state.gems < 10) return;
-    state.gems -= 10;
-    state.energy += 100;
+    if (state.gems < ENERGY_GEM_COST) {
+      SFX.error();
+      showToast('鑽石不足！需要 💎' + ENERGY_GEM_COST);
+      return false;
+    }
+    state.gems -= ENERGY_GEM_COST;
+    state.energy += ENERGY_GEM_AMOUNT;
     SFX.order();
-    showToast('🧪 已獲得 +100 體力！');
+    showToast('🧪 已獲得 +' + ENERGY_GEM_AMOUNT + ' 體力！');
+    if (fromModal) closeModal();
+    saveState();
+    renderAll();
+    return true;
   } else if (type === 'box') {
+
     if (state.gold < 45) return;
     const empty = findEmptyCell();
     if (empty === -1) { SFX.error(); showToast('棋盤已滿！請先清出空格。'); return; }
@@ -6327,12 +6655,18 @@ window.claimCodex = (k, btnEl) => {
 };
 
 window.claimKoi = (t, btnEl) => {
-  state.koiClaimed[t] = true;
-  state.gold += t;
-  state.gems += 10;
+  ensureKoiDay();
+  const tier = Number(t);
+  const reward = getKoiReward(tier);
+  if (!reward) return;
+  if ((Number(state.koiDailyExp) || 0) < tier || state.koiClaimed[tier]) return;
+  state.koiClaimed[tier] = true;
+  state.gold += reward.gold;
+  state.gems += reward.gems;
+  state.energy += reward.energy;
   SFX.order();
-  spawnFloatText(btnEl, `+🪙${t} +💎10`, '#ffd666');
-  showToast(`領取錦鯉獎勵：🪙${t} + 💎10`);
+  spawnFloatText(btnEl, '+🪙' + reward.gold + ' +💎' + reward.gems + ' +⚡' + reward.energy, '#ffd666');
+  showToast('領取錦鯉獎勵：🪙' + reward.gold + ' + 💎' + reward.gems + ' + ⚡' + reward.energy);
   saveState();
   renderAll();
 };
@@ -6371,6 +6705,7 @@ window.testJumpLv5 = () => {
   state.rpgIntroSeen = true;
   buildCosmicSetQueue();
   state.orders = makeAllOrders();
+  tryPlaceCosmicMarker();
   SFX.levelUp();
   showToast('已跳至 Lv.5，5 格訂單與宇宙 8 單套組已解鎖！');
   saveState();
@@ -6385,6 +6720,7 @@ window.testJumpLv11 = () => {
   state.rpgIntroSeen = true;
   buildCosmicSetQueue();
   state.orders = makeAllOrders();
+  tryPlaceCosmicMarker();
   SFX.levelUp();
   showToast('已跳至 Lv.11，已開放 5 星訂單與星域故事預告！');
   saveState();
