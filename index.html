@@ -1203,12 +1203,27 @@
     z-index: 900;
     border-radius: 12px;
     border: 3px solid var(--gold);
-    box-shadow: 0 0 0 9999px rgba(5, 8, 22, 0.72), 0 0 22px rgba(255, 214, 102, 0.95);
+    /* v13d：暗幕改由 #tut-dim 的 SVG mask 負責，才能同時挖多個洞；這裡只保留金色光暈 */
+    box-shadow: 0 0 22px rgba(255, 214, 102, 0.95);
     display: none;
     transition: left 0.2s ease, top 0.2s ease, width 0.2s ease, height 0.2s ease;
     animation: tutSpotPulse 1.1s ease-in-out infinite;
   }
   .tut-spotlight.show { display: block; }
+  /* v13d：共用暗幕，mask 可同時為主聚光燈與教學棋子挖出多個亮洞 */
+  .tut-dim {
+    position: fixed;
+    left: 0;
+    top: 0;
+    width: 100vw;
+    height: 100vh;
+    pointer-events: none;
+    z-index: 899;
+    display: none;
+    overflow: visible;
+  }
+  .tut-dim.show { display: block; }
+  .tut-spotlight.tut-extra-spot { z-index: 900; transition: none; }
   @keyframes tutSpotPulse { 0%, 100% { border-color: var(--gold); } 50% { border-color: #fff; } }
 
   .tut-card {
@@ -2852,7 +2867,17 @@
   </div>
 </div>
 
+<svg class="tut-dim" id="tut-dim" aria-hidden="true" focusable="false">
+  <defs>
+    <mask id="tut-dim-mask" maskUnits="userSpaceOnUse" x="0" y="0" width="100%" height="100%">
+      <rect x="0" y="0" width="100%" height="100%" fill="#fff"></rect>
+      <g id="tut-dim-holes"></g>
+    </mask>
+  </defs>
+  <rect x="0" y="0" width="100%" height="100%" fill="rgba(5, 8, 22, 0.72)" mask="url(#tut-dim-mask)"></rect>
+</svg>
 <div class="tut-spotlight" id="tut-spotlight"></div>
+<div id="tut-extra-spots" aria-hidden="true"></div>
 <div class="tut-card" id="tut-card">
   <div class="tut-card-top">
     <span class="tut-step-tag" id="tut-step-tag">AO 新手教學 1/13</span>
@@ -3991,6 +4016,29 @@ function makeOrder(starOrDiff, opts = {}) {
     if (!canFulfill(candidate)) break;
     candidate = buildCandidate();
   }
+  // v13c：新生成的訂單有 5% 機率，把其中一件主線需求改成對應副線。
+  // 只作用於新生成；讀檔不會改寫玩家現有訂單。教學期間不改，避免動到教學訂單。
+  if (typeof isTutorialActive === 'function' && isTutorialActive()) return candidate;
+  if (Math.random() >= 0.05) return candidate;
+  const subOf = { planet: 'planet_person', zodiac: 'zodiac_spirit', house: 'house_relic' };
+  const reqs = Array.isArray(candidate.reqs) ? candidate.reqs : [];
+  const mapped = [];
+  for (let i = 0; i < reqs.length; i++) {
+    const req = reqs[i];
+    if (req && subOf[req.series]) mapped.push(i);
+  }
+  if (!mapped.length) return candidate;
+  const within = mapped.filter(i => {
+    const sub = subOf[reqs[i].series];
+    return (Number(reqs[i].lvl) || 1) <= getItemMaxLvl(sub);
+  });
+  const pool = within.length ? within : mapped;
+  const pick = pool[Math.floor(Math.random() * pool.length)];
+  const src = reqs[pick];
+  const sub = subOf[src.series];
+  const cap = getItemMaxLvl(sub);
+  const lvl = Math.min(Number(src.lvl) || 1, cap);
+  candidate.reqs = reqs.map((req, i) => i === pick ? { series: sub, lvl } : req);
   return candidate;
 }
 
@@ -4499,11 +4547,8 @@ function addExp(n) {
     const prevEnergy = state.energy;
     const rGold = state.level * 50;
     const rGems = state.level % 5 === 0 ? 15 : 5;
-    if (state.energy < 100) {
-      state.energy = 100;
-    } else {
-      state.energy += 20;
-    }
+    // v13c：每升一級直接 +100 體力，即使目前已超過 100 也再加 100
+    state.energy += 100;
     const rEnergy = state.energy - prevEnergy;
     state.gold += rGold;
     state.gems += rGems;
@@ -4539,6 +4584,34 @@ function findEmptyCell() {
   for (let i = 0; i < TOTAL; i++) if (!state.board[i]) empties.push(i);
   if (!empties.length) return -1;
   return empties[Math.floor(Math.random() * empties.length)];
+}
+
+// v13c：新手教學期間，生產器產出改落到玩家看得到、且盡量靠近該生產器的空格。
+// 教學卡在目標位於上半部時會固定在底部，隨機落點可能把新棋子放到被教學卡蓋住的最底列。
+function isBoardCellCenterVisible(idx) {
+  const cell = document.querySelector(`.cell[data-index="${idx}"]`);
+  if (!cell) return false;
+  const r = cell.getBoundingClientRect();
+  if (r.width < 2 || r.height < 2) return false;
+  const cx = r.left + r.width / 2;
+  const cy = r.top + r.height / 2;
+  if (cx < 0 || cy < 0 || cx > window.innerWidth || cy > window.innerHeight) return false;
+  const top = document.elementFromPoint(cx, cy);
+  return !!top && (top === cell || cell.contains(top));
+}
+
+function findTutorialSpawnCell(fromIdx) {
+  const empties = [];
+  for (let i = 0; i < TOTAL; i++) if (!state.board[i]) empties.push(i);
+  if (!empties.length) return -1;
+  const cols = 7;
+  const fr = Math.floor(fromIdx / cols);
+  const fc = fromIdx % cols;
+  const dist = (i) => Math.abs(Math.floor(i / cols) - fr) + Math.abs((i % cols) - fc);
+  const visible = empties.filter(isBoardCellCenterVisible);
+  const pool = visible.length ? visible : empties;
+  pool.sort((a, b) => dist(a) - dist(b) || Math.floor(a / cols) - Math.floor(b / cols) || a - b);
+  return pool[0];
 }
 
 function getSellPrice(item) {
@@ -5156,7 +5229,7 @@ function handleCellTap(idx) {
       showEnergyBuyModal();
       return;
     }
-    const empty = findEmptyCell();
+    const empty = isTutorialActive() ? findTutorialSpawnCell(idx) : findEmptyCell();
     if (empty === -1) {
       SFX.error();
       showToast('棋盤已滿！可存入 🎒 倉庫或先合成。');
@@ -5808,6 +5881,7 @@ window.addEventListener('pointermove', (e) => {
       applyMergeHints(dragIdx);
     }
     moveDragGhost(e.clientX, e.clientY);
+    followTutorialDragSpotlight(e.clientX, e.clientY);
     const el = document.elementFromPoint(e.clientX, e.clientY);
     const targetCell = el ? el.closest('.cell') : null;
     document.querySelectorAll('.cell.drop-target').forEach(c => c.classList.remove('drop-target'));
@@ -5873,6 +5947,123 @@ function clearTutUI() {
   document.getElementById('tut-spotlight').classList.remove('show');
   document.getElementById('tut-card').classList.remove('show');
   document.getElementById('tut-finger').classList.remove('show');
+  clearTutorialExtraSpotlights();
+}
+
+// === v13d：新手教學期間，為落在主聚光燈暗區的棋子加同樣樣式的聚光燈 ===
+let tutDragSpot = null; // 拖曳中臨時跟著手指的聚光燈 { idx, el }
+
+function clearTutorialExtraSpotlights() {
+  const host = document.getElementById('tut-extra-spots');
+  if (host) host.innerHTML = '';
+  tutDragSpot = null;
+  const dim = document.getElementById('tut-dim');
+  if (dim) dim.classList.remove('show');
+  const holes = document.getElementById('tut-dim-holes');
+  if (holes) holes.innerHTML = '';
+}
+
+function tutorialMainSpotRect() {
+  const spot = document.getElementById('tut-spotlight');
+  if (!spot || !spot.classList.contains('show')) return null;
+  const r = spot.getBoundingClientRect();
+  if (r.width < 2 || r.height < 2) return null;
+  return r;
+}
+
+function tutorialRectContains(rect, x, y) {
+  return !!rect && x >= rect.left && x <= rect.right && y >= rect.top && y <= rect.bottom;
+}
+
+function makeTutorialExtraSpot(idx) {
+  const el = document.createElement('div');
+  el.className = 'tut-spotlight tut-extra-spot show';
+  el.dataset.idx = String(idx);
+  document.getElementById('tut-extra-spots').appendChild(el);
+  return el;
+}
+
+function placeTutorialSpotOnRect(el, rect, pad = 4) {
+  el.style.left = Math.max(0, rect.left - pad) + 'px';
+  el.style.top = Math.max(0, rect.top - pad) + 'px';
+  el.style.width = (rect.width + pad * 2) + 'px';
+  el.style.height = (rect.height + pad * 2) + 'px';
+}
+
+// 依目前畫面上的主聚光燈與額外聚光燈，重畫暗幕的洞
+function refreshTutorialDimMask() {
+  const dim = document.getElementById('tut-dim');
+  const holes = document.getElementById('tut-dim-holes');
+  if (!dim || !holes) return;
+  const main = tutorialMainSpotRect();
+  if (!main || state.tutStep >= 13 || currentTab !== 'board') {
+    dim.classList.remove('show');
+    holes.innerHTML = '';
+    return;
+  }
+  const spots = [document.getElementById('tut-spotlight'), ...document.querySelectorAll('#tut-extra-spots .tut-extra-spot')];
+  let html = '';
+  spots.forEach(el => {
+    if (!el || !el.classList.contains('show')) return;
+    const r = el.getBoundingClientRect();
+    if (r.width < 2 || r.height < 2) return;
+    html += '<rect x="' + r.left + '" y="' + r.top + '" width="' + r.width + '" height="' + r.height + '" rx="12" ry="12" fill="#000"></rect>';
+  });
+  holes.innerHTML = html;
+  dim.classList.add('show');
+}
+
+// 教學進行中：棋盤上每個 type === 'item' 的棋子，若中心不在主聚光燈內，就加一盞聚光燈。
+// 已被主聚光燈（含 spotPair 框住的一對）照到的棋子不加，避免雙框。
+function syncTutorialExtraSpotlights() {
+  const host = document.getElementById('tut-extra-spots');
+  if (!host) return;
+  host.innerHTML = '';
+  tutDragSpot = null;
+  const main = tutorialMainSpotRect();
+  if (!main || state.tutStep >= 13 || currentTab !== 'board') {
+    refreshTutorialDimMask();
+    return;
+  }
+  for (let i = 0; i < TOTAL; i++) {
+    const it = state.board[i];
+    if (!it || it.type !== 'item') continue;
+    const cell = document.querySelector('.cell[data-index="' + i + '"]');
+    if (!cell) continue;
+    const r = cell.getBoundingClientRect();
+    if (r.width < 2 || r.height < 2) continue;
+    const cx = r.left + r.width / 2;
+    const cy = r.top + r.height / 2;
+    if (tutorialRectContains(main, cx, cy)) continue;
+    placeTutorialSpotOnRect(makeTutorialExtraSpot(i), r);
+  }
+  refreshTutorialDimMask();
+}
+
+// 拖曳中：被拖的棋子以殘影跟著手指，聚光燈也跟著殘影；放開後由 renderAll 重新定位或移除。
+function followTutorialDragSpotlight(x, y) {
+  if (state.tutStep >= 13 || currentTab !== 'board' || dragIdx === null) return;
+  const it = state.board[dragIdx];
+  if (!it || it.type !== 'item') return;
+  const main = tutorialMainSpotRect();
+  if (!main) return;
+  let el = document.querySelector('#tut-extra-spots .tut-extra-spot[data-idx="' + dragIdx + '"]');
+  if (!el) {
+    if (tutorialRectContains(main, x, y)) {
+      if (tutDragSpot && tutDragSpot.idx === dragIdx) {
+        tutDragSpot.el.remove();
+        tutDragSpot = null;
+        refreshTutorialDimMask();
+      }
+      return;
+    }
+    el = makeTutorialExtraSpot(dragIdx);
+    tutDragSpot = { idx: dragIdx, el };
+  }
+  const cell = document.querySelector('.cell[data-index="' + dragIdx + '"]');
+  const cr = cell ? cell.getBoundingClientRect() : { width: 48, height: 48 };
+  placeTutorialSpotOnRect(el, { left: x - cr.width / 2, top: y - cr.height / 2, width: cr.width, height: cr.height });
+  refreshTutorialDimMask();
 }
 
 function positionSpotlightAndCard(rect, card, opts = {}) {
@@ -6034,6 +6225,7 @@ function updateTutorialOverlay() {
     text.innerHTML = 'AO：右上角的齒輪是「設定」。點進去可以開關音效，也可以「複製存檔碼」備份進度、「匯入存檔碼」把進度搬回來。想把占星合語一鍵存到手機上，就點「加入主畫面」：支援的瀏覽器會直接詢問安裝，其他手機會顯示加入主畫面的步驟。<div class="tut-next-btn" style="margin-top:8px;text-align:right;"><button class="btn-primary" type="button" style="padding:5px 14px;font-size:13px;" onclick="advanceSettingsTutorial()">完成教學 ✓</button></div>';
     spotEl('#btn-settings');
   }
+  syncTutorialExtraSpotlights();
 }
 
 
@@ -6406,9 +6598,9 @@ function buildLevelXpHtml() {
         <div class="lvxp-next">
           <div class="lvlup-reward-pill">🪙 +${nextGold.toLocaleString()}</div>
           <div class="lvlup-reward-pill">💎 +${nextGems}</div>
-          <div class="lvlup-reward-pill">⚡ 體力補滿</div>
+          <div class="lvlup-reward-pill">⚡ +100</div>
         </div>
-        <div class="lvxp-next-note">升級時體力不足 100 會補滿至 100；若已達 100 以上則 +20。${nextNotes.length ? ' ' + nextNotes.join(' ') : ''}</div>
+        <div class="lvxp-next-note">升級獲得 ⚡ +100。${nextNotes.length ? ' ' + nextNotes.join(' ') : ''}</div>
       </div>
       <button class="btn-primary" style="width:100%;" onclick="closeModal()">關閉</button>
     </div>
