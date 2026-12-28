@@ -2366,6 +2366,11 @@
   .order-detail-meta { font-size: 11px; color: #7a6244; margin-top: 2px; line-height: 1.4; }
   .order-detail-how { font-size: 12px; color: #5c4b34; margin-top: 4px; line-height: 1.45; }
   .order-detail-locate { margin-top: 6px; padding: 5px 8px; font-size: 11.5px; }
+  .order-detail-gen { display: flex; align-items: center; gap: 8px; margin-top: 6px; padding: 5px 8px; border-radius: 10px; background: rgba(255, 255, 255, 0.72); border: 1px solid rgba(64, 169, 255, 0.45); }
+  .order-detail-gen-pic { width: 46px; height: 46px; flex-shrink: 0; border-radius: 9px; background: radial-gradient(circle at 30% 25%, #fffaf0, #eadbc0); border: 1.5px solid #69c0ff; padding: 2px; display: flex; align-items: center; justify-content: center; }
+  .order-detail-gen-pic img { width: 100%; height: 100%; object-fit: contain; }
+  .order-detail-gen-text { min-width: 0; font-size: 12px; line-height: 1.35; color: #5c4b34; }
+  .order-detail-gen-text strong { display: block; font-size: 12.5px; color: #1f5f99; }
   .order-detail-reward { font-size: 12px; font-weight: 800; color: #1f5f99; margin: 10px 0; }
   .order-card { cursor: pointer; }
   .tut-next-btn { margin-top: 8px; }
@@ -3917,6 +3922,117 @@ function getSlotStarForLevel(oIdx, lvl) {
   return 4;
 }
 
+// === v16：訂單等級循序漸進 ===
+// 六條線分開記錄「交付過的最高棋子等級」。同一條線交付過 Lv.N，之後這條線的新訂單最高才到 Lv.N+1。
+// 玩家等級未到 15 以前，新訂單以 Lv.2、Lv.3 為主，Lv.4 只偶爾出現（約每 10 件 Lv.2/3 配 1 件 Lv.4），不出 Lv.5 以上。
+const ORDER_PACE_SERIES = ['planet', 'zodiac', 'house', 'planet_person', 'zodiac_spirit', 'house_relic'];
+const ORDER_PACE_LV4_CHANCE = 1 / 9.5; // 原本 Lv.4 以上的需求約 1/9.5 保留 Lv.4，整體約每 10 件 Lv.2/3 配 1 件 Lv.4
+const ORDER_PACE_PLAYER_LV = 15;
+const ORDER_PACE_EARLY_CAP = 4;
+
+function emptyOrderDeliveredMax() {
+  const o = {};
+  ORDER_PACE_SERIES.forEach(k => { o[k] = 0; });
+  return o;
+}
+
+function highestUnlockedLvl(series) {
+  let max = 0;
+  const u = state.unlocked && typeof state.unlocked === 'object' ? state.unlocked : {};
+  const top = getItemMaxLvl(series);
+  for (let lv = 1; lv <= top; lv++) {
+    if (u[getItemKey(series, lv)]) max = lv;
+  }
+  return max;
+}
+
+function migrateOrderPaceV16() {
+  const had = state.orderDeliveredMax && typeof state.orderDeliveredMax === 'object' && !Array.isArray(state.orderDeliveredMax);
+  const rec = had ? state.orderDeliveredMax : {};
+  const out = emptyOrderDeliveredMax();
+  ORDER_PACE_SERIES.forEach(k => {
+    if (had) {
+      const n = Math.floor(Number(rec[k]) || 0);
+      out[k] = Math.max(0, Math.min(getItemMaxLvl(k), n));
+    } else {
+      // 舊存檔沒有交付紀錄：以該線圖鑑已解鎖的最高等級當作已做過，避免老玩家被打回低等級
+      out[k] = highestUnlockedLvl(k);
+    }
+  });
+  state.orderDeliveredMax = out;
+  state.orderPaceV16 = true;
+}
+
+function ensureOrderDeliveredMax() {
+  if (!state.orderPaceV16 || !state.orderDeliveredMax || typeof state.orderDeliveredMax !== 'object') migrateOrderPaceV16();
+  return state.orderDeliveredMax;
+}
+
+function recordOrderDelivery(order) {
+  if (!order || !Array.isArray(order.reqs)) return;
+  const rec = ensureOrderDeliveredMax();
+  for (const r of order.reqs) {
+    if (!r || !ORDER_PACE_SERIES.includes(r.series)) continue;
+    const lvl = Math.floor(Number(r.lvl) || 0);
+    if (lvl > (Number(rec[r.series]) || 0)) rec[r.series] = Math.min(lvl, getItemMaxLvl(r.series));
+  }
+}
+
+// 這條線目前新訂單允許的最高棋子等級
+function getPacedMaxLvl(series) {
+  const rec = ensureOrderDeliveredMax();
+  const delivered = Number(rec[series]) || 0;
+  let allowed = Math.max(2, delivered + 1); // 未交付過 Lv.2 的線，最高只出 Lv.2
+  if ((Number(state.level) || 1) < ORDER_PACE_PLAYER_LV) allowed = Math.min(allowed, ORDER_PACE_EARLY_CAP);
+  return Math.min(allowed, getItemMaxLvl(series));
+}
+
+function paceOrderLevels(order) {
+  if (!order || !Array.isArray(order.reqs)) return order;
+  const early = (Number(state.level) || 1) < ORDER_PACE_PLAYER_LV;
+  const reqs = order.reqs.map(r => ({ ...r }));
+  reqs.forEach((r) => {
+    if (!r || !SERIES[r.series]) return;
+    const cap = getPacedMaxLvl(r.series);
+    let lvl = Math.floor(Number(r.lvl) || 1);
+    if (lvl <= 1) return; // Lv.1 需求維持原樣
+    if (early) {
+      if (lvl > cap) lvl = cap;          // 先降到目前允許的等級
+      if (lvl >= 4 && cap >= 4) {
+        // Lv.4 只偶爾出現：約 1/11 保留 Lv.4，其餘改為 Lv.2 或 Lv.3
+        lvl = Math.random() < ORDER_PACE_LV4_CHANCE ? 4 : (Math.random() < 0.5 ? 2 : 3);
+      }
+    } else if (lvl > cap) {
+      lvl = cap;                          // Lv.15 以後：超過允許等級就降到允許的最高等級（一次只多一級）
+    }
+    r.lvl = lvl;
+  });
+  // 降級後若同一張訂單出現兩件完全相同的需求，嘗試把後一件改成另一個允許的等級
+  for (let i = 1; i < reqs.length; i++) {
+    const r = reqs[i];
+    if (!r || !SERIES[r.series] || r.lvl <= 1) continue;
+    const dup = reqs.slice(0, i).some(o => o && o.series === r.series && Number(o.lvl) === Number(r.lvl));
+    if (!dup) continue;
+    const cap = getPacedMaxLvl(r.series);
+    const top = early ? Math.min(cap, 3) : cap;
+    const used = new Set(reqs.filter((o, j) => j !== i && o && o.series === r.series).map(o => Number(o.lvl)));
+    let fixed = false;
+    for (let alt = top; alt >= 2; alt--) {
+      if (!used.has(alt)) { r.lvl = alt; fixed = true; break; }
+    }
+    // 這條線目前只允許 Lv.2，無法用等級區分：改為另一條同類型（主線換主線、副線換副線）且不重複的系列，仍是 Lv.2
+    if (!fixed && Number(r.lvl) === 2) {
+      const isSub = !!SERIES[r.series].isSub;
+      const group = ORDER_PACE_SERIES.filter(k => !!SERIES[k].isSub === isSub);
+      const taken = new Set(reqs.filter((o, j) => j !== i && o).map(o => o.series + '_' + Number(o.lvl)));
+      const choices = group.filter(k => k !== r.series && !taken.has(k + '_2') && getPacedMaxLvl(k) >= 2);
+      if (choices.length) r.series = choices[Math.floor(Math.random() * choices.length)];
+    }
+  }
+  order.reqs = reqs;
+  return order;
+}
+
 function makeOrder(starOrDiff, opts = {}) {
   const mainKeys = ['planet', 'zodiac', 'house'];
   const pickMain = () => mainKeys[Math.floor(Math.random() * mainKeys.length)];
@@ -4030,8 +4146,8 @@ function makeOrder(starOrDiff, opts = {}) {
   }
   // v13c：新生成的訂單有 5% 機率，把其中一件主線需求改成對應副線。
   // 只作用於新生成；讀檔不會改寫玩家現有訂單。教學期間不改，避免動到教學訂單。
-  if (typeof isTutorialActive === 'function' && isTutorialActive()) return candidate;
-  if (Math.random() >= 0.05) return candidate;
+  if (typeof isTutorialActive === 'function' && isTutorialActive()) { paceOrderLevels(candidate); return candidate; } // 教學固定訂單不經 makeOrder，不受影響；教學期間其他格的新訂單同樣循序
+  if (Math.random() >= 0.05) { paceOrderLevels(candidate); return candidate; }
   const subOf = { planet: 'planet_person', zodiac: 'zodiac_spirit', house: 'house_relic' };
   const reqs = Array.isArray(candidate.reqs) ? candidate.reqs : [];
   const mapped = [];
@@ -4039,7 +4155,7 @@ function makeOrder(starOrDiff, opts = {}) {
     const req = reqs[i];
     if (req && subOf[req.series]) mapped.push(i);
   }
-  if (!mapped.length) return candidate;
+  if (!mapped.length) { paceOrderLevels(candidate); return candidate; }
   const within = mapped.filter(i => {
     const sub = subOf[reqs[i].series];
     return (Number(reqs[i].lvl) || 1) <= getItemMaxLvl(sub);
@@ -4051,6 +4167,7 @@ function makeOrder(starOrDiff, opts = {}) {
   const cap = getItemMaxLvl(sub);
   const lvl = Math.min(Number(src.lvl) || 1, cap);
   candidate.reqs = reqs.map((req, i) => i === pick ? { series: sub, lvl } : req);
+  paceOrderLevels(candidate); // 副線改寫後，按副線自己的交付紀錄再限制一次
   return candidate;
 }
 
@@ -4142,6 +4259,8 @@ function initNewGame() {
     tutSubSeries: null,
     tutStep8Clicks: 0,
     rpgIntroSeen: false,
+    orderDeliveredMax: emptyOrderDeliveredMax(),
+    orderPaceV16: true,
     muted: prevMuted,
     produceMult: 1
   };
@@ -4209,6 +4328,7 @@ function normalizeLoadedState() {
   }
   state.tutGuideV11 = true;
   migrateTutorialV13e();
+  migrateOrderPaceV16();
 
   if (!Array.isArray(state.storage)) state.storage = [];
   if (!state.storageCapacity || state.storageCapacity < 8) state.storageCapacity = 8;
@@ -4822,7 +4942,8 @@ function showOrderDetail(oIdx) {
       <div class="order-detail-pic">${renderItemHtml({ type: 'item', series: r.series, lvl: r.lvl })}</div>
       <div class="order-detail-copy">
         <div class="order-detail-name">Lv.${r.lvl} ${itemName}</div>
-        <div class="order-detail-meta">${s.label || ''} · 來自「${gen.name}」 · 棋盤上有 ${have} 件</div>
+        <div class="order-detail-meta">${s.label || ''} · 棋盤上有 ${have} 件</div>
+        <div class="order-detail-gen"><div class="order-detail-gen-pic">${renderItemHtml({ type: 'gen', genId })}</div><div class="order-detail-gen-text">來自這台生產器<strong>「${gen.name}」</strong></div></div>
         <div class="order-detail-how">${how}</div>
         <button class="btn-ghost order-detail-locate" type="button" onclick="locateGenerator('${genId}')">✨ 在棋盤上標記「${gen.name}」</button>
       </div>
@@ -5446,6 +5567,7 @@ function canFulfill(order) {
 function fulfillOrder(oIdx, cardEl) {
   const order = state.orders[oIdx];
   if (!canFulfill(order)) return;
+  recordOrderDelivery(order); // v16：記錄這張訂單每件需求所屬系列的交付等級
   for (const r of order.reqs) {
     const idx = state.board.findIndex(it => it && it.type === 'item' && it.series === r.series && it.lvl === r.lvl);
     if (idx !== -1) state.board[idx] = null;
