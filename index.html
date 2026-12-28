@@ -1636,6 +1636,16 @@
   /* 讓底部導覽列在版權列上方，減少重複 safe-area 空白 */
   .bottom-nav { padding-bottom: 4px !important; }
 
+  /* v14：讀檔完成前先蓋住棋盤，避免開場劇情出現前閃出空棋盤 */
+  #boot-cover {
+    position: fixed;
+    inset: 0;
+    z-index: 1400;
+    background-color: #0b1026;
+    pointer-events: auto;
+  }
+  #boot-cover.boot-cover-hide { display: none; }
+
   /* === RPG 開場劇情對話框（預留背景與立繪檔名） === */
   .rpg-overlay {
     position: fixed;
@@ -2742,6 +2752,8 @@
 </style>
 </head>
 <body>
+<!-- v14：開機遮罩，讀檔完成並決定顯示開場或棋盤後才移除 -->
+<div id="boot-cover" aria-hidden="true"></div>
 <div class="stars"></div>
 
 <div class="app">
@@ -4463,6 +4475,12 @@ function flushSave() {
   saveState();
 }
 
+// v14：移除開機遮罩（只在已決定顯示開場或棋盤之後呼叫）
+function hideBootCover() {
+  const cover = document.getElementById('boot-cover');
+  if (cover) cover.classList.add('boot-cover-hide');
+}
+
 async function bootGame() {
   saveReady = false;
   let chosen = null;
@@ -4500,6 +4518,8 @@ async function bootGame() {
     clearTutUI();
     playRpgScript(RPG_INTRO_SCRIPT, () => updateTutorialOverlay());
   }
+  // v14：此時開場已蓋上，或已確定直接顯示棋盤
+  hideBootCover();
 }
 
 function markUnlocked(series, lvl) {
@@ -7153,7 +7173,12 @@ bootGame().catch(() => {
     initNewGame();
     renderAll();
   }
+}).finally(() => {
+  hideBootCover();
 });
+
+// v14：保底，若讀檔異常卡住，最多 8 秒後仍移除遮罩，避免一直停在深色畫面
+setTimeout(hideBootCover, 8000);
 
 setInterval(() => {
   if (checkDailyReset()) renderAll();
