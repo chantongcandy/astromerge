@@ -3907,28 +3907,43 @@ function getSlotStarForLevel(oIdx, lvl) {
   if (L <= 2) return [1, 1, 1, 1, 2][oIdx] || 1;
   if (L <= 4) return [1, 1, 2, 2, 3][oIdx] || 1;
   if (L <= 10) {
-    // Lv.5-10：Slot 0 保底 1★ 快單；最高 4★；Slot 4 為宇宙套組
+    // Lv.5-10：Slot 0 保底 1★ 快單；最高 4★（Lv.7 起 Slot3 可出 4★）
     if (oIdx === 0) return 1;
     if (oIdx === 1) return 2;
     if (oIdx === 2) return 3;
     if (oIdx === 3) return L <= 6 ? 3 : (Math.random() < 0.5 ? 3 : 4);
     return 3;
   }
-  // Lv.11+：開放 5★，Slot 0 永遠保底 1★ 或 2★ 快單，Slot 4 為宇宙套組
-  if (oIdx === 0) return Math.random() < 0.6 ? 1 : 2;
-  if (oIdx === 1) return Math.random() < 0.5 ? 2 : 3;
-  if (oIdx === 2) return Math.random() < 0.5 ? 3 : 4;
-  if (oIdx === 3) return Math.random() < 0.65 ? 4 : 5;
-  return 4;
+  if (L < 15) {
+    // Lv.11–14：開放 5★；Slot 0 保底 1★/2★ 快單
+    if (oIdx === 0) return Math.random() < 0.6 ? 1 : 2;
+    if (oIdx === 1) return Math.random() < 0.5 ? 2 : 3;
+    if (oIdx === 2) return Math.random() < 0.5 ? 3 : 4;
+    if (oIdx === 3) return Math.random() < 0.65 ? 4 : 5;
+    return 4;
+  }
+  // v17：Lv.15+ 提高 3–5★ 比例；Slot 0 仍保底 1★/2★ 快單，避免全是難單
+  if (oIdx === 0) return Math.random() < 0.55 ? 1 : 2;
+  if (oIdx === 1) return Math.random() < 0.28 ? 2 : 3;
+  if (oIdx === 2) return Math.random() < 0.28 ? 3 : 4;
+  if (oIdx === 3) return Math.random() < 0.38 ? 4 : 5;
+  return Math.random() < 0.45 ? 4 : 5;
 }
 
-// === v16：訂單等級循序漸進 ===
-// 六條線分開記錄「交付過的最高棋子等級」。同一條線交付過 Lv.N，之後這條線的新訂單最高才到 Lv.N+1。
-// 玩家等級未到 15 以前，新訂單以 Lv.2、Lv.3 為主，Lv.4 只偶爾出現（約每 10 件 Lv.2/3 配 1 件 Lv.4），不出 Lv.5 以上。
+// === v17：訂單多樣性與等級節奏 ===
+// 只保留「尚未交付過 Lv.2 → 這條線新需求停在 Lv.2」第一步。
+// 交付過 Lv.2 後，不再用「只准比已交付最高多一級」把高等級需求壓成同一級（例如全變水星）。
+// 玩家 <Lv.15：主線以 Lv.2–5 為主、偶然 Lv.6（約 10:1）；副線以 Lv.2–3 為主、偶然 Lv.4（約 10:1）。
+// 玩家 ≥Lv.15：主線最高 Lv.12、副線最高 Lv.8，依該線交付進度緩升（允許到 delivered+2），並在允許範圍內分散，不總是取頂。
 const ORDER_PACE_SERIES = ['planet', 'zodiac', 'house', 'planet_person', 'zodiac_spirit', 'house_relic'];
-const ORDER_PACE_LV4_CHANCE = 1 / 9.5; // 原本 Lv.4 以上的需求約 1/9.5 保留 Lv.4，整體約每 10 件 Lv.2/3 配 1 件 Lv.4
 const ORDER_PACE_PLAYER_LV = 15;
-const ORDER_PACE_EARLY_CAP = 4;
+const ORDER_PACE_EARLY_OCCASIONAL = 1 / 11; // 約每 10 件常見等級配 1 件偶發等級
+const ORDER_KIND_OF = {
+  planet: 'planet', planet_person: 'planet',
+  zodiac: 'zodiac', zodiac_spirit: 'zodiac',
+  house: 'house', house_relic: 'house'
+};
+const ORDER_MAIN_KEYS = ['planet', 'zodiac', 'house'];
 
 function emptyOrderDeliveredMax() {
   const o = {};
@@ -3961,10 +3976,12 @@ function migrateOrderPaceV16() {
   });
   state.orderDeliveredMax = out;
   state.orderPaceV16 = true;
+  state.orderVarietyV17 = true;
 }
 
 function ensureOrderDeliveredMax() {
   if (!state.orderPaceV16 || !state.orderDeliveredMax || typeof state.orderDeliveredMax !== 'object') migrateOrderPaceV16();
+  if (!state.orderVarietyV17) state.orderVarietyV17 = true;
   return state.orderDeliveredMax;
 }
 
@@ -3978,55 +3995,189 @@ function recordOrderDelivery(order) {
   }
 }
 
-// 這條線目前新訂單允許的最高棋子等級
-function getPacedMaxLvl(series) {
+function orderSeriesDelivered(series) {
   const rec = ensureOrderDeliveredMax();
-  const delivered = Number(rec[series]) || 0;
-  let allowed = Math.max(2, delivered + 1); // 未交付過 Lv.2 的線，最高只出 Lv.2
-  if ((Number(state.level) || 1) < ORDER_PACE_PLAYER_LV) allowed = Math.min(allowed, ORDER_PACE_EARLY_CAP);
-  return Math.min(allowed, getItemMaxLvl(series));
+  return Number(rec[series]) || 0;
 }
 
-function paceOrderLevels(order) {
-  if (!order || !Array.isArray(order.reqs)) return order;
+function orderRandInt(min, max) {
+  const lo = Math.min(min, max);
+  const hi = Math.max(min, max);
+  return lo + Math.floor(Math.random() * (hi - lo + 1));
+}
+
+// 這條線目前新訂單允許的最高棋子等級（用於去重與晚階緩升）
+function getPacedMaxLvl(series) {
+  const delivered = orderSeriesDelivered(series);
+  const top = getItemMaxLvl(series);
+  if (delivered < 2) return 2; // 第一步：未交付 Lv.2 前只出 Lv.2
   const early = (Number(state.level) || 1) < ORDER_PACE_PLAYER_LV;
+  const isSub = !!(SERIES[series] && SERIES[series].isSub);
+  if (early) {
+    if (isSub) return Math.min(top, 4); // 副線偶發到 4
+    return Math.min(top, 6);            // 主線偶發到 6
+  }
+  // Lv.15+：依交付進度緩升（+2），不一次跳到系列上限
+  return Math.min(top, Math.max(2, delivered + 2));
+}
+
+function pickPacedLevelForSeries(series) {
+  const delivered = orderSeriesDelivered(series);
+  const top = getItemMaxLvl(series);
+  if (delivered < 2) return 2;
+  const early = (Number(state.level) || 1) < ORDER_PACE_PLAYER_LV;
+  const isSub = !!(SERIES[series] && SERIES[series].isSub);
+  if (early) {
+    if (isSub) {
+      // 副線：約 10 件 Lv.2/3 配 1 件 Lv.4
+      if (top >= 4 && Math.random() < ORDER_PACE_EARLY_OCCASIONAL) return 4;
+      const hi = Math.min(3, top);
+      return hi <= 2 ? 2 : (Math.random() < 0.5 ? 2 : hi);
+    }
+    // 主線：約 10 件 Lv.2–5 配 1 件 Lv.6，並在 2–5 之間分散
+    if (top >= 6 && Math.random() < ORDER_PACE_EARLY_OCCASIONAL) return 6;
+    const hi = Math.min(5, top);
+    return orderRandInt(2, Math.max(2, hi));
+  }
+  // Lv.15+：在 [2, pacedMax] 分散，不總是取頂
+  const cap = getPacedMaxLvl(series);
+  return orderRandInt(2, Math.max(2, cap));
+}
+
+function collectOrderBoardContext(excludeSlot, buildingOrders) {
+  const kinds = { planet: 0, zodiac: 0, house: 0 };
+  const items = new Set();
+  const source = Array.isArray(buildingOrders)
+    ? buildingOrders
+    : (Array.isArray(state.orders) ? state.orders : []);
+  for (let i = 0; i < source.length; i++) {
+    if (!Array.isArray(buildingOrders) && excludeSlot != null && i === excludeSlot) continue;
+    const o = source[i];
+    if (!o || !Array.isArray(o.reqs)) continue;
+    for (const r of o.reqs) {
+      if (!r || !r.series) continue;
+      const kind = ORDER_KIND_OF[r.series];
+      if (kind) kinds[kind] = (kinds[kind] || 0) + 1;
+      items.add(r.series + '_' + Number(r.lvl));
+    }
+  }
+  return { kinds, items };
+}
+
+function pickMainSeriesVaried(boardCtx) {
+  const kinds = (boardCtx && boardCtx.kinds) || {};
+  let best = Infinity;
+  const pool = [];
+  for (const k of ORDER_MAIN_KEYS) {
+    const n = Number(kinds[k]) || 0;
+    if (n < best) { best = n; pool.length = 0; pool.push(k); }
+    else if (n === best) pool.push(k);
+  }
+  return pool[Math.floor(Math.random() * pool.length)] || ORDER_MAIN_KEYS[0];
+}
+
+function paceOrderLevels(order, boardCtx) {
+  if (!order || !Array.isArray(order.reqs)) return order;
   const reqs = order.reqs.map(r => ({ ...r }));
+  // 先依節奏重抽等級（早階分散 2–5／偶 6；晚階在允許範圍分散）
   reqs.forEach((r) => {
     if (!r || !SERIES[r.series]) return;
-    const cap = getPacedMaxLvl(r.series);
     let lvl = Math.floor(Number(r.lvl) || 1);
-    if (lvl <= 1) return; // Lv.1 需求維持原樣
-    if (early) {
-      if (lvl > cap) lvl = cap;          // 先降到目前允許的等級
-      if (lvl >= 4 && cap >= 4) {
-        // Lv.4 只偶爾出現：約 1/11 保留 Lv.4，其餘改為 Lv.2 或 Lv.3
-        lvl = Math.random() < ORDER_PACE_LV4_CHANCE ? 4 : (Math.random() < 0.5 ? 2 : 3);
-      }
-    } else if (lvl > cap) {
-      lvl = cap;                          // Lv.15 以後：超過允許等級就降到允許的最高等級（一次只多一級）
-    }
-    r.lvl = lvl;
+    if (lvl <= 1) return; // Lv.1 需求維持原樣（教學／特殊單）
+    r.lvl = pickPacedLevelForSeries(r.series);
   });
-  // 降級後若同一張訂單出現兩件完全相同的需求，嘗試把後一件改成另一個允許的等級
+  // 同一張訂單內避免兩件完全相同；必要時換等級或換同類型系列
   for (let i = 1; i < reqs.length; i++) {
     const r = reqs[i];
     if (!r || !SERIES[r.series] || r.lvl <= 1) continue;
     const dup = reqs.slice(0, i).some(o => o && o.series === r.series && Number(o.lvl) === Number(r.lvl));
     if (!dup) continue;
     const cap = getPacedMaxLvl(r.series);
-    const top = early ? Math.min(cap, 3) : cap;
     const used = new Set(reqs.filter((o, j) => j !== i && o && o.series === r.series).map(o => Number(o.lvl)));
     let fixed = false;
-    for (let alt = top; alt >= 2; alt--) {
-      if (!used.has(alt)) { r.lvl = alt; fixed = true; break; }
+    const alts = [];
+    for (let alt = 2; alt <= cap; alt++) if (!used.has(alt)) alts.push(alt);
+    if (alts.length) {
+      r.lvl = alts[Math.floor(Math.random() * alts.length)];
+      fixed = true;
     }
-    // 這條線目前只允許 Lv.2，無法用等級區分：改為另一條同類型（主線換主線、副線換副線）且不重複的系列，仍是 Lv.2
-    if (!fixed && Number(r.lvl) === 2) {
+    if (!fixed) {
       const isSub = !!SERIES[r.series].isSub;
       const group = ORDER_PACE_SERIES.filter(k => !!SERIES[k].isSub === isSub);
       const taken = new Set(reqs.filter((o, j) => j !== i && o).map(o => o.series + '_' + Number(o.lvl)));
-      const choices = group.filter(k => k !== r.series && !taken.has(k + '_2') && getPacedMaxLvl(k) >= 2);
-      if (choices.length) r.series = choices[Math.floor(Math.random() * choices.length)];
+      const choices = group.filter(k => k !== r.series && getPacedMaxLvl(k) >= 2 && !taken.has(k + '_2'));
+      if (choices.length) {
+        r.series = choices[Math.floor(Math.random() * choices.length)];
+        r.lvl = pickPacedLevelForSeries(r.series);
+      }
+    }
+  }
+  // 與欄上其他訂單去重：同一件（系列+等級）已有時，改等級或改系列
+  if (boardCtx && boardCtx.items) {
+    const usedItems = new Set(boardCtx.items);
+    const usedKinds = { planet: 0, zodiac: 0, house: 0, ...(boardCtx.kinds || {}) };
+    for (let i = 0; i < reqs.length; i++) {
+      const r = reqs[i];
+      if (!r || !SERIES[r.series] || Number(r.lvl) <= 1) continue;
+      const key = r.series + '_' + Number(r.lvl);
+      if (!usedItems.has(key)) {
+        usedItems.add(key);
+        const kind = ORDER_KIND_OF[r.series];
+        if (kind) usedKinds[kind] = (usedKinds[kind] || 0) + 1;
+        continue;
+      }
+      const cap = getPacedMaxLvl(r.series);
+      const localUsed = new Set(reqs.filter((o, j) => j !== i && o && o.series === r.series).map(o => Number(o.lvl)));
+      let fixed = false;
+      const lvlPool = [];
+      for (let alt = 2; alt <= cap; alt++) {
+        if (localUsed.has(alt)) continue;
+        if (!usedItems.has(r.series + '_' + alt)) lvlPool.push(alt);
+      }
+      if (lvlPool.length) {
+        r.lvl = lvlPool[Math.floor(Math.random() * lvlPool.length)];
+        fixed = true;
+      }
+      if (!fixed) {
+        const isSub = !!SERIES[r.series].isSub;
+        const preferKind = (() => {
+          let best = Infinity; const pool = [];
+          for (const k of ORDER_MAIN_KEYS) {
+            const n = Number(usedKinds[k]) || 0;
+            if (n < best) { best = n; pool.length = 0; pool.push(k); }
+            else if (n === best) pool.push(k);
+          }
+          return pool[Math.floor(Math.random() * pool.length)];
+        })();
+        const group = ORDER_PACE_SERIES.filter(k => !!SERIES[k].isSub === isSub);
+        // 優先換到目前較少的主類
+        const ranked = group.slice().sort((a, b) => {
+          const ka = ORDER_KIND_OF[a] || a; const kb = ORDER_KIND_OF[b] || b;
+          const pa = (ka === preferKind ? 0 : 1) + (Number(usedKinds[ka]) || 0);
+          const pb = (kb === preferKind ? 0 : 1) + (Number(usedKinds[kb]) || 0);
+          return pa - pb;
+        });
+        for (const cand of ranked) {
+          if (cand === r.series) continue;
+          const cCap = getPacedMaxLvl(cand);
+          for (let tryN = 0; tryN < 6; tryN++) {
+            const lv = pickPacedLevelForSeries(cand);
+            if (lv < 2 || lv > cCap) continue;
+            const ck = cand + '_' + lv;
+            const localClash = reqs.some((o, j) => j !== i && o && o.series === cand && Number(o.lvl) === lv);
+            if (!usedItems.has(ck) && !localClash) {
+              r.series = cand;
+              r.lvl = lv;
+              fixed = true;
+              break;
+            }
+          }
+          if (fixed) break;
+        }
+      }
+      usedItems.add(r.series + '_' + Number(r.lvl));
+      const kind = ORDER_KIND_OF[r.series];
+      if (kind) usedKinds[kind] = (usedKinds[kind] || 0) + 1;
     }
   }
   order.reqs = reqs;
@@ -4034,9 +4185,6 @@ function paceOrderLevels(order) {
 }
 
 function makeOrder(starOrDiff, opts = {}) {
-  const mainKeys = ['planet', 'zodiac', 'house'];
-  const pickMain = () => mainKeys[Math.floor(Math.random() * mainKeys.length)];
-
   let isCosmic = !!opts.isCosmic;
   let stars = 1;
   if (typeof starOrDiff === 'number') {
@@ -4056,20 +4204,12 @@ function makeOrder(starOrDiff, opts = {}) {
 
   if ((Number(state.level) || 1) <= 10 && stars > 4) stars = 4;
 
-  const EASY_NPCS = [1, 3];
-  const MID_NPCS = [2, 4, 7, 8];
-  const HARD_NPCS = [5, 6];
-  const BOSS_NPCS = [0, 9];
-
-  const npcPoolForStar = (s) => {
-    if (s === 1) return EASY_NPCS;
-    if (s === 2) return MID_NPCS;
-    if (s === 3) return [...MID_NPCS, ...HARD_NPCS];
-    if (s === 4) return [...HARD_NPCS, ...BOSS_NPCS];
-    return BOSS_NPCS;
-  };
+  // v17：星使不再依星級分池，10 位都有機會出現（教學固定訂單不經此路徑）
+  const ALL_NPCS = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9];
 
   const randInt = (min, max) => min + Math.floor(Math.random() * (max - min + 1));
+  const boardCtx = opts.boardCtx || null;
+  const pickMain = () => pickMainSeriesVaried(boardCtx);
 
   const buildCandidate = () => {
     const pickPlanetLvlForNpc = (npcIdx, minLvl, maxLvl) => {
@@ -4087,7 +4227,7 @@ function makeOrder(starOrDiff, opts = {}) {
       return { series, lvl };
     };
 
-    const npcIdx = pickNpc(npcPoolForStar(stars));
+    const npcIdx = pickNpc(ALL_NPCS);
     const reward = STAR_ORDER_REWARDS[stars] || STAR_ORDER_REWARDS[1];
     let reqs = [];
 
@@ -4095,7 +4235,7 @@ function makeOrder(starOrDiff, opts = {}) {
       const max1 = (Number(state.level) || 1) <= 2 ? 4 : 5;
       reqs = [pickReqForNpc(npcIdx, pickMain(), 2, max1)];
     } else if (stars === 2) {
-      // v13：2★ 改為一件 Lv.2–5 + 一件 Lv.4–7（從零合成最多約 80 體力）
+      // v13：2★ 改為一件 Lv.2–5 + 一件 Lv.4–7（從零合成最多約 80 體力）；實際等級由 paceOrderLevels 再調
       reqs = [
         pickReqForNpc(npcIdx, pickMain(), 2, 5),
         pickReqForNpc(npcIdx, pickMain(), 4, 7)
@@ -4146,8 +4286,8 @@ function makeOrder(starOrDiff, opts = {}) {
   }
   // v13c：新生成的訂單有 5% 機率，把其中一件主線需求改成對應副線。
   // 只作用於新生成；讀檔不會改寫玩家現有訂單。教學期間不改，避免動到教學訂單。
-  if (typeof isTutorialActive === 'function' && isTutorialActive()) { paceOrderLevels(candidate); return candidate; } // 教學固定訂單不經 makeOrder，不受影響；教學期間其他格的新訂單同樣循序
-  if (Math.random() >= 0.05) { paceOrderLevels(candidate); return candidate; }
+  if (typeof isTutorialActive === 'function' && isTutorialActive()) { paceOrderLevels(candidate, boardCtx); return candidate; } // 教學固定訂單不經 makeOrder；教學期間其他格的新訂單同樣走節奏
+  if (Math.random() >= 0.05) { paceOrderLevels(candidate, boardCtx); return candidate; }
   const subOf = { planet: 'planet_person', zodiac: 'zodiac_spirit', house: 'house_relic' };
   const reqs = Array.isArray(candidate.reqs) ? candidate.reqs : [];
   const mapped = [];
@@ -4155,7 +4295,7 @@ function makeOrder(starOrDiff, opts = {}) {
     const req = reqs[i];
     if (req && subOf[req.series]) mapped.push(i);
   }
-  if (!mapped.length) { paceOrderLevels(candidate); return candidate; }
+  if (!mapped.length) { paceOrderLevels(candidate, boardCtx); return candidate; }
   const within = mapped.filter(i => {
     const sub = subOf[reqs[i].series];
     return (Number(reqs[i].lvl) || 1) <= getItemMaxLvl(sub);
@@ -4167,7 +4307,7 @@ function makeOrder(starOrDiff, opts = {}) {
   const cap = getItemMaxLvl(sub);
   const lvl = Math.min(Number(src.lvl) || 1, cap);
   candidate.reqs = reqs.map((req, i) => i === pick ? { series: sub, lvl } : req);
-  paceOrderLevels(candidate); // 副線改寫後，按副線自己的交付紀錄再限制一次
+  paceOrderLevels(candidate, boardCtx); // 副線改寫後，按副線自己的交付紀錄再限制一次
   return candidate;
 }
 
@@ -4208,15 +4348,19 @@ function tryPlaceCosmicMarker() {
   return true;
 }
 
-function makeOrderForSlot(oIdx) {
+function makeOrderForSlot(oIdx, opts = {}) {
   // v13：宇宙標記改由 tryPlaceCosmicMarker 放到符合星級的現有訂單，不再固定第 5 格
-  return makeOrder(getSlotStarForLevel(oIdx, state.level), { isCosmic: false });
+  // v17：替換單格時不把該格舊單算進系列統計；整批重生時讓後面格子看得到前面新單
+  const buildingOrders = opts.buildingOrders;
+  const excludeSlot = Array.isArray(buildingOrders) ? null : oIdx;
+  const boardCtx = opts.boardCtx || collectOrderBoardContext(excludeSlot, buildingOrders);
+  return makeOrder(getSlotStarForLevel(oIdx, state.level), { isCosmic: false, boardCtx, excludeSlot });
 }
 
 function makeAllOrders() {
   const list = [];
   for (let i = 0; i < ORDER_SLOTS; i++) {
-    list.push(makeOrderForSlot(i));
+    list.push(makeOrderForSlot(i, { buildingOrders: list }));
   }
   return list;
 }
@@ -4261,6 +4405,7 @@ function initNewGame() {
     rpgIntroSeen: false,
     orderDeliveredMax: emptyOrderDeliveredMax(),
     orderPaceV16: true,
+    orderVarietyV17: true,
     muted: prevMuted,
     produceMult: 1
   };
@@ -5622,7 +5767,8 @@ function fulfillOrder(oIdx, cardEl) {
     state.orders[oIdx] = makeOrderForSlot(oIdx);
     // 完成非宇宙單且目前沒有 1★/2★ 時，在剛完成的那格補回快單
     if (!wasCosmic && !hasOneOrTwoStarOrder()) {
-      state.orders[oIdx] = makeOrder(Math.random() < 0.55 ? 1 : 2, { isCosmic: false });
+      const boardCtx = collectOrderBoardContext(oIdx, null);
+      state.orders[oIdx] = makeOrder(Math.random() < 0.55 ? 1 : 2, { isCosmic: false, boardCtx, excludeSlot: oIdx });
     }
     // 宇宙標記放到符合下一張宇宙單星級的現有訂單（含剛補出的那格）
     if ((Number(state.level) || 1) >= 5) {
