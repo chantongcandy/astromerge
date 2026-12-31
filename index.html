@@ -2074,6 +2074,18 @@
       max-height: none;
       aspect-ratio: 7 / 7;
     }
+    /* 宇宙禮物待領列出現時，窄螢幕棋盤改依剩餘高度縮小，避免最底行被底欄蓋住 */
+    #page-board:has(#cosmic-gift-tray.show) .board-wrap {
+      flex: 1 1 auto;
+      min-height: 0;
+      container-type: size;
+    }
+    #page-board:has(#cosmic-gift-tray.show) .board {
+      width: min(100cqw, 100cqh);
+      height: min(100cqw, 100cqh);
+      max-width: 100%;
+      max-height: 100%;
+    }
 
     .info-bar {
       min-height: 36px;
